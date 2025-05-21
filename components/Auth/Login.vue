@@ -209,7 +209,7 @@ const onSubmit = async () => {
       }
     }
     throw new Error('Failed to login');
-  } catch (err) {
+  } catch {
     startError();
     auth.isAuth = false;
     auth.token = '';

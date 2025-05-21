@@ -10,20 +10,22 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@nuxt/ui-pro": "^3.1.2",
+    "@nuxt/content": "3.5.1",
+    "@nuxt/eslint": "1.4.1",
+    "@nuxt/fonts": "0.11.4",
+    "@nuxt/image": "1.10.0",
+    "@nuxt/scripts": "0.11.7",
+    "@nuxt/test-utils": "3.19.0",
+    "@nuxt/ui": "3.1.2",
     "@nuxtjs/eslint-module": "^4.1.0",
-    "@nuxtjs/i18n": "9.5.4",
-    "@pinia-plugin-persistedstate/nuxt": "^1.2.1",
-    "@pinia/nuxt": "^0.11.0",
-    "nuxt": "^3.17.3",
-    "pinia": "^3.0.2",
+    "@unhead/vue": "^2.0.3",
+    "eslint": "^9.0.0",
+    "nuxt": "^3.17.4",
+    "typescript": "^5.6.3",
     "vue": "^3.5.14",
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
-    "@nuxtjs/eslint-config-typescript": "^12.1.0",
-    "@typescript-eslint/eslint-plugin": "^8.32.1",
-    "@typescript-eslint/parser": "^8.32.1",
-    "eslint": "^9.27.0"
+    "vitest": "^3.1.4"
   }
 }

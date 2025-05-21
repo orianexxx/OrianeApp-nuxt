@@ -34,33 +34,34 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {}
   },
-  googleFonts: {
-    display: 'swap',
-    preconnect: true,
-    families: {
-      Orbitron: [400, 500, 700],
-      Inter: '200..700'
-    }
-  },
-  imports: {
-    dirs: [
-      'utils',
-      'stores',
-      'services'
-    ]
+  css: ['~/assets/css/main.css'],
+  uiPro: {
+    license: process.env.NUXT_UI_PRO_LICENSE
   },
   modules: [
+    '@nuxt/content',
+    '@nuxt/eslint',
+    '@nuxt/fonts',
+    '@nuxt/image',
+    '@nuxt/test-utils',
+    '@nuxt/scripts',
     '@nuxt/ui-pro',
     '@pinia/nuxt',
     '@pinia-plugin-persistedstate/nuxt',
     '@nuxtjs/i18n',
     '@nuxtjs/eslint-module'
   ],
+  imports: {
+    dirs: [
+      'utils',
+      'stores',
+    ]
+  },
   piniaPersistedstate: {
     storage: 'localStorage'
   },
   i18n: {
-    langDir: 'locales/',
+    langDir: '../locales/',
     defaultLocale: 'en',
     locales: [
       { code: 'en', iso: 'en-US', file: 'en.ts' },
@@ -88,8 +89,4 @@ export default defineNuxtConfig({
       ]
     },
   },
-  eslint: {
-    lintOnStart: false,
-    formatter: 'prettier'
-  }
 })
