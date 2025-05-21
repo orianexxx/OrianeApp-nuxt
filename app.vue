@@ -1,5 +1,5 @@
 <template>
-  <div
+  <UApp
     class="transition-all duration-500 ease-in-out bg-gray-200
       dark:bg-gray-800 relative overflow-hidden min-h-screen"
   >
@@ -9,15 +9,10 @@
     />
     <div class="transition-colors duration-300 ease-in-out">
       <NuxtLayout>
-        <UNotifications
-          :ui="{
-            position: 'bottom-12'
-          }"
-        />
         <NuxtPage />
       </NuxtLayout>
     </div>
-  </div>
+  </UApp>
 </template>
 
 <script setup>
