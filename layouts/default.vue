@@ -1,10 +1,10 @@
 <template>
   <div class="min-h-screen">
-    <LayoutHeader />
+    <!-- <LayoutHeader /> -->
     <UContainer class="h-fit">
-      <CommonBgVideoYoutube>
+      <!-- <CommonBgVideoYoutube> -->
         <slot />
-      </CommonBgVideoYoutube>
+      <!-- </CommonBgVideoYoutube> -->
     </UContainer>
     <LayoutFooter />
   </div>

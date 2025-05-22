@@ -1,7 +1,7 @@
 <template>
   <UPopover mode="hover" class="z-50">
     <CommonBtnIcon :icon="selectedLang.icon" />
-    <template #panel>
+    <template #content>
       <div class="px-2 py-1">
         <div
           v-for="(e, i) in langs"

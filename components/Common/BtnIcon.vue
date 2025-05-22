@@ -15,7 +15,7 @@
     <UIcon
       v-if="icon"
       :name="icon"
-      class="h-5 w-5"
+      class="h-4 w-4"
       :class="iconClass"
     />
     <slot />

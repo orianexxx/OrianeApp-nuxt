@@ -10,7 +10,7 @@
       icon="i-heroicons-lock-closed-solid"
       class="!text-red-600 dark:!text-red-400"
     />
-    <template #panel>
+    <template #content>
       <div class="p-2">
         <CommonBtnGradient
           v-if="auth.isAuth"

@@ -5,29 +5,29 @@
     :popper="{ placement: 'top-end'}"
   >
     <CommonBtnIcon :icon="audioIcon" />
-    <template #panel>
+    <template #content>
       <div class="p-4 w-52">
         <div class="w-full">
-          <UFormGroup :label="$t('volumeFX')" class="w-full">
-            <URange
+          <UFormField :label="$t('volumeFX')" class="w-full">
+            <USlider
               v-model="ui.volumeFX"
               :max="1"
               :step="audioSteps"
               :min="0"
             />
-          </UFormGroup>
-          <UFormGroup
+          </UFormField>
+          <UFormField
             v-if="ui.showVideo"
             :label="$t('volumeVideo')"
             class="w-full mt-4"
           >
-            <URange
+            <USlider
               v-model="ui.volumeVideo"
               :max="1"
               :step="audioSteps"
               :min="0"
             />
-          </UFormGroup>
+          </UFormField>
         </div>
       </div>
     </template>

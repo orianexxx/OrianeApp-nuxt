@@ -1,11 +1,10 @@
 <template>
   <UPopover mode="hover" class="z-50">
     <CommonBtnIcon :icon="themeIcon" />
-    <template #panel>
+    <template #content>
       <div class="p-2">
         <div class="my-1 transform hover:scale-110">
           <UButton
-            :color="colorMode.preference === 'light' ? 'primary' : 'gray'"
             variant="ghost"
             :icon="iconSun"
             class="px-1 text-center"
@@ -14,7 +13,6 @@
         </div>
         <div class="my-1 transform hover:scale-110">
           <UButton
-            :color="colorMode.preference === 'dark' ? 'primary' : 'gray'"
             variant="ghost"
             :icon="iconMoon"
             class="px-1 text-center"
@@ -24,7 +22,6 @@
         <div class="border-b my-2 border-gray-300 dark:border-gray-700" />
         <div class="my-1 transform hover:scale-110">
           <UButton
-            :color="colorMode.preference === 'system' ? 'primary' : 'gray'"
             variant="ghost"
             :icon="iconSystem"
             class="px-1 text-center"

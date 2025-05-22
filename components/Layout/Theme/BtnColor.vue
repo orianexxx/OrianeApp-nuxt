@@ -1,7 +1,7 @@
 <template>
   <UPopover mode="hover" class="z-50">
     <CommonBtnIcon icon="i-heroicons-paint-brush-solid" />
-    <template #panel>
+    <template #content>
       <UCard class="bg-gray-100 dark:bg-gray-900 -m-1">
         <template #header>
           <div class="mb-3 -mt-2">
@@ -231,7 +231,7 @@
                 {{ ui.trunOnRGB ? 'ON' : 'OFF' }}
               </span>
             </span>
-            <UToggle v-model="ui.trunOnRGB" />
+            <USwitch v-model="ui.trunOnRGB" />
           </div>
           <div
             class="flex justify-between items-center p-2"
@@ -242,7 +242,7 @@
               {{ $t('flashlight') }}
               <span class="pl-[9px]">{{ ui.flashlight ? 'ON' : 'OFF' }}</span>
             </span>
-            <UToggle v-model="ui.flashlight" />
+            <USwitch v-model="ui.flashlight" />
           </div>
         </template>
       </UCard>

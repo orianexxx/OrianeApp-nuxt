@@ -6,7 +6,7 @@
     :ui="{ container: ui.showVideo ? '!-mr-3' : '!-mr-4' }"
   >
     <CommonBtnIcon :icon="videoIcon" />
-    <template #panel>
+    <template #content>
       <transition name="video-options" mode="in-out">
         <div
           v-if="ui.showVideoOptions"
@@ -15,7 +15,7 @@
         >
           <div v-if="ui.showVideo" class="py-2 pb-1">
             <div class="flex w-full">
-              <UFormGroup :label="$t('videoURL')" class="w-10/12 px-2 pt-2">
+              <UFormField :label="$t('videoURL')" class="w-10/12 px-2 pt-2">
                 <UInput
                   ref="videoInputRef"
                   :key="ui.videoKey"
@@ -26,7 +26,7 @@
                   @focus="scrollToEnd"
                   @input="scrollToEnd"
                 />
-              </UFormGroup>
+              </UFormField>
               <div class="pt-8 w-2/12">
                 <div v-if="showAddURL">
                   <UTooltip :text="$t('btn.add')">
@@ -51,14 +51,14 @@
               </div>
             </div>
             <div class="flex p-2 w-full mb-2">
-              <UFormGroup :label="$t('videoOpacity')" class="w-full">
-                <URange
+              <UFormField :label="$t('videoOpacity')" class="w-full">
+                <USlider
                   v-model="ui.videoOpacity"
                   :max="1"
                   :step="0.05"
                   :min="0"
                 />
-              </UFormGroup>
+              </UFormField>
             </div>
           </div>
         </div>
@@ -115,7 +115,7 @@
           class="p-2 h-12 transition-transform ease-in-out duration-500"
           :class="ui.showVideo ? '-rotate-90 ml-1' : 'rotate-0'"
         >
-          <UToggle
+          <USwitcher
             v-model="ui.showVideo"
             :class="ui.showVideo
               ? 'translate-y-2 -translate-x-1 -mr-2'

@@ -39,7 +39,7 @@
         class="space-y-4 pt-4"
         @submit="onSubmit"
       >
-        <UFormGroup
+        <UFormField
           :label="$t('user')"
           :ui="{ label: { base: '!text-black dark:!text-white' } }"
         >
@@ -56,9 +56,9 @@
               base: '!bg-white/80 dark:!bg-black/80'
             }"
           />
-        </UFormGroup>
+        </UFormField>
         <transition name="fade">
-          <UFormGroup
+          <UFormField
             v-if="validUsername"
             :label="$t('pass')"
             :ui="{ label: { base: '!text-black dark:!text-white' } }"
@@ -77,7 +77,7 @@
                 base: '!bg-white/80 dark:!bg-black/80'
               }"
             />
-          </UFormGroup>
+          </UFormField>
         </transition>
         <transition name="fade">
           <div
