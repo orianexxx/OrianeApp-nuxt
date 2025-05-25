@@ -1,6 +1,6 @@
 <template>
   <footer
-    class="z-50 fixed h-12 w-full bg-gray-100/60 dark:bg-gray-900/60
+    class="z-50 fixed h-12 w-full bg-neutral-100/60 dark:bg-neutral-900/60
       bottom-0 border-primary-500/70 pt-1"
   >
     <CommonContainer class="flex justify-between items-center h-full">

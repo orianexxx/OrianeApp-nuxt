@@ -15,13 +15,13 @@ export default defineNuxtConfig({
         },
         {
           name: 'description',
-          content: 'INNOCV Smart Doc AI'
+          content: 'Oriane App'
         }
       ],
       link: [
         {
           rel: 'icon',
-          href: 'favicon.png',
+          href: 'oriane_favicon.png',
           color: '#000000'
         }
       ]
@@ -40,7 +40,6 @@ export default defineNuxtConfig({
   },
   modules: [
     '@nuxt/content',
-    '@nuxt/eslint',
     '@nuxt/fonts',
     '@nuxt/image',
     '@nuxt/test-utils',
@@ -49,7 +48,8 @@ export default defineNuxtConfig({
     '@nuxtjs/i18n',
     '@pinia/nuxt',
     '@pinia-plugin-persistedstate/nuxt',
-    '@nuxtjs/eslint-module'
+    '@nuxt/eslint'
+    // '@nuxtjs/eslint-module'
   ],
   imports: {
     dirs: [

@@ -2,7 +2,7 @@
   <div
     :class="{ dark: ui.isDark }"
     :style="primaryStyle"
-    class="relative p-4 bg-white dark:bg-gray-900 rounded"
+    class="relative p-4 bg-white dark:bg-neutral-900 rounded"
   >
     <pre class="text-left text-sm json-pre break-all">
       <code ref="codeBlock" class="-mt-3 -mb-7" />

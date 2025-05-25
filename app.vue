@@ -1,7 +1,7 @@
 <template>
   <UApp
-    class="transition-all duration-500 ease-in-out bg-gray-200
-      dark:bg-gray-800 relative overflow-hidden min-h-screen"
+    class="transition-all duration-500 ease-in-out bg-neutral-200
+      dark:bg-neutral-800 relative overflow-hidden min-h-screen"
   >
     <CommonCursorLight
       :color="ui.primary"

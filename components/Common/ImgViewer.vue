@@ -14,14 +14,14 @@
           :src="imageSrc!"
           :alt="alt ?? 'Image'"
           class="max-w-full max-h-full rounded-lg shadow-md transition-all
-            duration-500 opacity-100 dark:shadow-gray-700 cursor-pointer"
+            duration-500 opacity-100 dark:shadow-neutral-700 cursor-pointer"
           @load="onLoad"
           @error="onError"
           @click="isModalOpen = true"
         />
         <div
           v-if="metadata"
-          class="text-sm mt-2 text-center text-gray-600 dark:text-gray-300
+          class="text-sm mt-2 text-center text-neutral-600 dark:text-neutral-300
             transition-colors"
         >
           <div v-if="showName && metadata.name">
@@ -88,15 +88,15 @@
             <UButton
               v-if="downloadUrl"
               variant="ghost"
-              color="gray"
-              class="hover:shadow-sm !shadow-gray-400/80
-                dark:hover:bg-gray-800/80 active:shadow-inner
+              color="neutral"
+              class="hover:shadow-sm !shadow-neutral-400/80
+                dark:hover:bg-neutral-800/80 active:shadow-inner
                 transition-all duration-300 ease-in-out border
                 active:duration-500 active:!opacity-80 !ring-0
                 focus-visible:!ring-0 border-transparent
-                hover:dark:border-gray-600 active:bg-white
-                dark:active:bg-gray-900 dark:shadow-gray-800
-                hover:border-gray-200"
+                hover:dark:border-neutral-600 active:bg-white
+                dark:active:bg-neutral-900 dark:shadow-neutral-800
+                hover:border-neutral-200"
               icon="i-heroicons-document-arrow-down-20-solid"
               @click="onDownloadFile"
             />

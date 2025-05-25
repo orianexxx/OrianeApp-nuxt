@@ -19,7 +19,7 @@
             @click="setTheme('dark')"
           />
         </div>
-        <div class="border-b my-2 border-gray-300 dark:border-gray-700" />
+        <div class="border-b my-2 border-neutral-300 dark:border-neutral-700" />
         <div class="my-1 transform hover:scale-110">
           <UButton
             variant="ghost"

@@ -7,7 +7,7 @@ export const useUIStore = defineStore('smartdoc.ui', {
     logoURL: 'https://www.innocv.com/',
     isDark: false,
     primary: 'slate',
-    gray: 'stone',
+    neutral: 'stone',
     flashlight: true,
     trunOnRGB: true,
     locale: 'es' as ISO639,

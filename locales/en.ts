@@ -1,10 +1,10 @@
 /* eslint-disable max-len */
 export default {
-  title: 'INNOCV Smart Doc AI',
+  title: 'Oriane App',
   description: '',
   header: {},
   footer: {
-    copyright: '© INNOCV Smart Doc AI. All rights reserved.'
+    copyright: '© Oriane Inc. All rights reserved.'
   },
   name: 'Name',
   addName: 'Add name for the new document type',

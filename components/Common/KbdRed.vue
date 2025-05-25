@@ -8,7 +8,7 @@
       <UKbd
         :value="text"
         :ui="{
-          base: 'text-white !dark:text-gray-200',
+          base: 'text-white !dark:text-neutral-200',
           background: '!bg-red-600 !dark:bg-red-400'
         }"
         @click="onClick ? onClick() : null"
@@ -20,7 +20,7 @@
       v-else
       :value="text"
       :ui="{
-        base: '!text-white !dark:text-gray-200',
+        base: '!text-white !dark:text-neutral-200',
         background: '!bg-red-500 !dark:bg-red-500',
         ring: '!ring-red-600 !dark:ring-red-400',
       }"

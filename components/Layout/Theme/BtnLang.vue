@@ -11,7 +11,7 @@
             ? 'bg-primary hover:scale-100' : ''"
         >
           <UButton
-            color="gray"
+            color="neutral"
             variant="ghost"
             :icon="e.icon"
             class="text-center !bg-transparent"

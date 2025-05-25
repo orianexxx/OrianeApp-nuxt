@@ -8,7 +8,7 @@
     </div>
     <UButton
       variant="ghost"
-      color="gray"
+      color="neutral"
       :disabled="isDisabled"
       :loading="pending"
       class="h-8 w-8 p-1.5"

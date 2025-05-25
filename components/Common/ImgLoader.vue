@@ -12,7 +12,7 @@
     </div>
     <CommonLoaderSimple :is-loading="props.isLoading" />
     <USkeleton
-      class="bg-gray-300/80 dark:bg-gray-800/80 w-full rounded-lg transition-all
+      class="bg-neutral-300/80 dark:bg-neutral-800/80 w-full rounded-lg transition-all
         duration-500 ease-in-out"
       :class="[
         props.isError ? 'animate-none' : '',

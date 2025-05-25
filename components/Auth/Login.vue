@@ -2,7 +2,7 @@
   <div
     class="w-96 sm:w-[520px] space-y-6 border
       backdrop-filter backdrop-blur-xl rounded-2xl border-primary-500
-      transition-all duration-500 !bg-gray-200/20 dark:!bg-gray-800/20
+      transition-all duration-500 !bg-neutral-200/20 dark:!bg-neutral-800/20
       shadow-lg shadow-primary-700/40 dark:shadow-primary-300/40
       rounded-tl-none rounded-br-none px-8 sm:px-12"
     :style="{ height: panelHeight }"

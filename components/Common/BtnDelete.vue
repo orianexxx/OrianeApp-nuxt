@@ -1,7 +1,7 @@
 <template>
   <UButton
     variant="solid"
-    :color="disabled || (hoverEffect && !isHovering) ? 'gray' : 'red'"
+    :color="disabled || (hoverEffect && !isHovering) ? 'neutral' : 'red'"
     icon="i-heroicons-trash-20-solid"
     :disabled="disabled"
     :class="disabled ? '!opacity-40' : 'opacity-100'"

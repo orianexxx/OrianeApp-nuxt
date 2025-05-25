@@ -2,7 +2,7 @@
   <UButton
     variant="solid"
     :disabled="disabled"
-    :color="disabled ? 'gray' : 'green'"
+    :color="disabled ? 'neutral' : 'green'"
     icon="i-heroicons-plus-20-solid"
     class="pl-4 pr-6 transition-colors duration-300 ease-in-out"
   >

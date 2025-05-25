@@ -3,7 +3,7 @@
     icon="i-heroicons-pencil-square-solid"
     type="submit"
     :disabled="disabled"
-    :color="disabled ? 'gray' : 'blue'"
+    :color="disabled ? 'neutral' : 'blue'"
     :class="disabled ? '!opacity-40' : 'opacity-100'"
     class="px-6 pr-7 transition-colors duration-300 ease-in-out"
   >

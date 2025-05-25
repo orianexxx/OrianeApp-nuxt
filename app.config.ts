@@ -9,7 +9,7 @@ export default defineAppConfig({
   ui: {
     colors: {
       primary: 'purple',
-      gray: 'zinc',
+      neutral: 'zinc',
       cool: 'blue',
       slate: 'slate',
     }

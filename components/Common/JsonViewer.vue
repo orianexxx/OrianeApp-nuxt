@@ -1,7 +1,7 @@
 <template>
   <div
     :class="{ 'dark': ui.isDark }"
-    class="relative p-4 bg-white dark:bg-gray-900 rounded"
+    class="relative p-4 bg-white dark:bg-neutral-900 rounded"
   >
     <pre class="text-left text-sm json-pre break-all">
       <code ref="codeBlock" class="-mt-3 -mb-7" />
@@ -40,8 +40,8 @@ watchEffect(() => {
 <style>
 :root {
   /* Light mode colors */
-  --color-comment-light: #9ca3af; /* Gray-400 */
-  --color-punctuation-light: #374151; /* Gray-700 */
+  --color-comment-light: #9ca3af; /* neutral-400 */
+  --color-punctuation-light: #374151; /* neutral-700 */
   --color-property-light: #f97316; /* Orange-500 */
   --color-string-light: #f43f5e; /* Rose-500 */
   --color-number-light: #60a5fa; /* Blue-400 */
@@ -52,7 +52,7 @@ watchEffect(() => {
   --color-variable-light: #6366f1; /* Indigo-500 */
   /* Dark mode colors */
   --color-comment-dark: #6366f1; /* Indigo-500 */
-  --color-punctuation-dark: #d1d5db; /* Gray-400 */
+  --color-punctuation-dark: #d1d5db; /* neutral-400 */
   --color-property-dark: #34d399; /* Green-500 */
   --color-string-dark: #ec4899; /* Pink-500 */
   --color-number-dark: #ef4444; /* Red-500 */

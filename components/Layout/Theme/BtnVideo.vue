@@ -65,7 +65,7 @@
       </transition>
       <div
         v-if="ui.showVideo && ui.showVideoOptions"
-        class="border-b border-gray-200 dark:border-gray-800"
+        class="border-b border-neutral-200 dark:border-neutral-800"
       />
       <div
         class="w-full flex p-2"
@@ -82,7 +82,7 @@
               class="h-10 w-10 m-1 mr-2 px-2 rounded-full flex justify-center"
               :class="ui.showVideoOptions
                 ? '!border !border-primary-500 !text-primary-500'
-                : 'hover:text-gray-500'"
+                : 'hover:text-neutral-500'"
               @click="() => ui.showVideoOptions = !ui.showVideoOptions"
             />
             <div
@@ -90,13 +90,13 @@
             >
               <UButton
                 variant="ghost"
-                color="gray"
+                color="neutral"
                 icon="i-material-symbols-skip-previous-rounded"
                 @click="ui.prevVideo(youtubePlayer)"
               />
               <UButton
                 variant="ghost"
-                color="gray"
+                color="neutral"
                 :icon="ui.isPlaying
                   ? 'i-heroicons-pause-circle-16-solid'
                   : 'i-heroicons-play-circle-16-solid'"
@@ -104,7 +104,7 @@
               />
               <UButton
                 variant="ghost"
-                color="gray"
+                color="neutral"
                 icon="i-material-symbols-skip-next-rounded"
                 @click="ui.nextVideo(youtubePlayer)"
               />
@@ -115,7 +115,7 @@
           class="p-2 h-12 transition-transform ease-in-out duration-500"
           :class="ui.showVideo ? '-rotate-90 ml-1' : 'rotate-0'"
         >
-          <USwitcher
+          <USwitch
             v-model="ui.showVideo"
             :class="ui.showVideo
               ? 'translate-y-2 -translate-x-1 -mr-2'

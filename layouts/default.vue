@@ -2,9 +2,9 @@
   <div class="min-h-screen">
     <!-- <LayoutHeader /> -->
     <UContainer class="h-fit">
-      <!-- <CommonBgVideoYoutube> -->
+      <CommonBgVideoGrid>
         <slot />
-      <!-- </CommonBgVideoYoutube> -->
+      </CommonBgVideoGrid>
     </UContainer>
     <LayoutFooter />
   </div>

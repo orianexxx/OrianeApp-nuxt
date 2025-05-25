@@ -1,6 +1,6 @@
 <template>
   <div
-    class="w-full dark:bg-gray-400 bg-gray-600 rounded-full h-1.5
+    class="w-full dark:bg-neutral-400 bg-neutral-600 rounded-full h-1.5
       transition-all duration-500 ease-in-out"
     :class="progressBar === 0 && props.transparent ? '!bg-transparent' : ''"
   >

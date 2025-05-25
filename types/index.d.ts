@@ -11,7 +11,7 @@ type MultiType = string | number | boolean | object | null | undefined;
 type ISO639 = 'en' | 'es' | 'fr' | 'it' | 'pt' | 'ch';
 
 type Color = 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' |    
-  'indigo' | 'purple' | 'pink' | 'gray' | 'white' | 'black' | 'transparent';
+  'indigo' | 'purple' | 'pink' | 'neutral' | 'white' | 'black' | 'transparent';
 
 type AppColor = 'primary' | 'secondary' | 'success' | 'error' | 'warning';
 
