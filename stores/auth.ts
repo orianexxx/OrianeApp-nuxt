@@ -1,4 +1,4 @@
-export const useAuthStore = defineStore('smartdoc.auth', {
+export const useAuthStore = defineStore('oriane.auth', {
   persist: true,
   state: () => ({
     isAuth: false,

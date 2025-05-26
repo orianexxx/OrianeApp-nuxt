@@ -1,6 +1,6 @@
 <template>
   <UPopover mode="hover" class="z-50">
-    <CommonBtnIcon :icon="selectedLang.icon" />
+    <CommonBtnIcon :icon="selectedLang.icon" class="rounded-full"/>
     <template #content>
       <div class="px-2 py-1">
         <div

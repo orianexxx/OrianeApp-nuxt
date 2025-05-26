@@ -1,12 +1,14 @@
 import videos from 'assets/vid/links.json';
 
-export const useUIStore = defineStore('smartdoc.ui', {
+export const useUIStore = defineStore('oriane.ui', {
   persist: true,
   state: () => ({
     key: 0,
     logoURL: 'https://www.innocv.com/',
     isDark: false,
     primary: 'slate',
+    secondary: 'purple',
+    background: 'stone-900',
     neutral: 'stone',
     flashlight: true,
     trunOnRGB: true,

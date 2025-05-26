@@ -4,10 +4,10 @@
 
 <script setup lang="ts">
 
-const { auth } = useStore();
+// const { auth } = useStore();
 
-if (auth.isAuth && auth.token.length > 12) {
-  navigateTo('/');
-}
+// if (auth.isAuth && auth.token.length > 12) {
+//   navigateTo('/');
+// }
 
 </script>

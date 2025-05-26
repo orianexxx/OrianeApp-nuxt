@@ -1,50 +1,63 @@
 <template>
   <ClientOnly>
-    <div
-      class="relative flex items-center justify-center h-[88vh] w-full
-        overflow-hidden z-0"
-    >
+    <div class="fullscreen-video-scroller fixed inset-0 overflow-hidden bg-transparent">
       <div
-        v-show="ui.showVideo"
-        :key="ui.videoKey"
+        v-if="ui.showVideo && allVideoUrls.length === 0"
+        class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-red-900/80 text-white p-4 text-center"
       >
-        <video
-          v-show="showFirstVideo"
-          ref="video1Ref"
-          autoplay
-          muted
-          loop
-          :style="`opacity: ${ui.videoOpacity}%`"
-          class="fixed top-0 left-0 h-screen w-screen z-[-1] object-cover
-            transition-opacity duration-500 ease-in-out"
-          :class="[
-            isBlurred ? 'blur' : 'no-blur',
-            changeVideoOnClick ? 'cursor-pointer' : ''
-          ]"
-          @click="getVideo"
-          @loadeddata="handleVideoLoaded"
-        >
-          <source :src="video1" type="video/mp4">
-          {{ $t('error.video') }}
-        </video>
-        <video
-          v-show="!showFirstVideo"
-          ref="video2Ref"
-          autoplay
-          muted
-          loop
-          class="fixed top-0 left-0 h-screen w-screen cursor-pointer z-[-1]
-            object-cover transition-opacity duration-500 ease-in-out"
-          :class="isBlurred ? 'blur' : 'no-blur'"
-          :style="`opacity: ${ui.videoOpacity}%`"
-          @click="getVideo"
-          @loadeddata="handleVideoLoaded"
-        >
-          <source :src="video2" type="video/mp4">
-          {{ $t('error.video') }}
-        </video>
+        <p class="text-xl font-semibold mb-2">Video Configuration Error!</p>
+        <p>The video list is empty. Please check:</p>
+        <ul class="list-disc list-inside text-left mt-1">
+          <li>The file <code class="bg-black/10 px-1 rounded">src/assets/vid/links.json</code> exists.</li>
+          <li>It contains a valid JSON array of video URL strings.</li>
+          <li>The array is not empty.</li>
+        </ul>
       </div>
-      <div>
+      <div
+        ref="columnsWrapperRef"
+        class="columns-wrapper flex h-full w-full"
+        :style="{ opacity: ui.videoOpacity }"
+      >
+        <div
+          v-for="(column, colIndex) in columnsData"
+          :key="`col-${colIndex}`"
+          class="video-column relative h-full flex-1 overflow-hidden"
+        >
+          <div
+            class="scrolling-content flex flex-col"
+            :class="column.animationClass"
+            :style="{ animationDuration: `${column.animationDuration}s` }"
+          >
+            <div
+              v-for="videoItem in column.videos"
+              :key="videoItem.uniqueId"
+              class="phone-video-item w-full shrink-0 p-1"
+              :style="{ height: `${phoneVideoItemHeightPx}px` }"
+              @mouseenter="handleVideoMouseEnter"
+              @mouseleave="handleVideoMouseLeave"
+            >
+              <video
+                :src="videoItem.src"
+                muted loop playsinline
+                class="h-full w-full rounded-md object-cover"
+                :class="videoLoadedStates[videoItem.uniqueId] ? 'no-blur-custom' : 'blur-custom'"
+                @loadedmetadata="onVideoLoaded(videoItem.uniqueId)"
+              >
+                <source :src="videoItem.src" type="video/mp4">
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-if="!ui.showVideo" class="absolute inset-0 z-[-1] flex items-center justify-center bg-black/10">
+        <p class="text-white/70">{{ $t('info.no_videos_available_check_console') }}</p>
+      </div>
+
+      <div
+        v-if="$slots.default"
+        class="content-overlay pointer-events-none absolute inset-0 z-10 flex h-full w-full items-center justify-center"
+      >
         <slot />
       </div>
     </div>
@@ -52,87 +65,267 @@
 </template>
 
 <script setup lang="ts">
+import allVideosFromJson from '@/assets/vid/links.json';
 
-const { changeVideoOnClick } = defineProps<{
-  changeVideoOnClick?: boolean
-}>();
-
-const NO_REPEAT = 40;
 
 const { ui } = useStore();
 
-const key = ref(0);
-const video1 = ref(ui.videoURL);
-const video2 = ref(ui.videoURL);
-const showFirstVideo = ref(true);
-const isBlurred = ref(true);
+interface VideoItem {
+  id: string;
+  uniqueId: string;
+  src: string;
+}
 
-const video1Ref = ref<HTMLVideoElement | null>(null);
-const video2Ref = ref<HTMLVideoElement | null>(null);
+interface ColumnData {
+  videos: VideoItem[];
+  animationClass: string;
+  animationDuration: number;
+}
 
-watch(() => ui.iVideo, async (i) => {
-  const i2 = i >= ui.videos.length ? 0 : i + 1;
-  ui.videoURL = ui.videos[i];
-  video1.value = ui.videos[i];
-  video2.value = ui.videos[i2];
-  await nextTick();
+const props = defineProps({
+  numColumns: {
+    type: Number,
+    default: 6,
+  },
+  scrollDurationSec: {
+    type: Number,
+    default: 60,
+  },
+  phoneAspectWidth: {
+    type: Number,
+    default: 9,
+  },
+  phoneAspectHeight: {
+    type: Number,
+    default: 16,
+  },
+  screensPerColumn: {
+    type: Number,
+    default: 1.5,
+  }
 });
 
-watch(video1, (v) => {
-  ui.videoURL = v;
-});
+const allVideoUrls: string[] = Array.isArray(allVideosFromJson) ? allVideosFromJson : [];
 
-const lastRandoms: number[] = [];
-const getVideo = () => {
-  if (!changeVideoOnClick) {
-    return;
-  }
-  const ln = ui.videos.length;
-  let n = getRandomInt(ln);
-  while (lastRandoms.includes(n)) {
-    n = getRandomInt(ln);
-  }
-  ui.iVideo = n;
-  lastRandoms.push(n);
-  if (lastRandoms.length > NO_REPEAT) {
-    lastRandoms.shift();
-  }
-  isBlurred.value = true;
+const columnsWrapperRef = ref<HTMLDivElement | null>(null);
+const phoneVideoItemHeightPx = ref(250);
+const videoLoadedStates = ref<Record<string, boolean>>({});
+let videoUIDCounter = 0;
+
+const onVideoLoaded = (uniqueId: string) => {
   setTimeout(() => {
-    if (showFirstVideo.value) {
-      video2.value = ui.videos[n];
-    } else {
-      video1.value = ui.videos[n];
-      ui.videoURL = ui.videos[n];
+    if (videoLoadedStates.value.hasOwnProperty(uniqueId)) {
+        videoLoadedStates.value[uniqueId] = true;
     }
-    showFirstVideo.value = !showFirstVideo.value;
-    key.value++;
-  }, 500);
-};
-
-const handleVideoLoaded = () => {
-  setTimeout(() => {
-    isBlurred.value = false;
   }, 300);
 };
+
+const columnsData = ref<ColumnData[]>([]);
+
+const calculateLayoutAndVideos = async () => {
+  if (!ui.showVideo) {
+    columnsData.value = [];
+    return;
+  }
+
+  await nextTick();
+
+  if (!columnsWrapperRef.value) {
+    columnsData.value = [];
+    return;
+  }
+
+  if (props.numColumns <= 0 || allVideoUrls.length === 0) {
+    columnsData.value = [];
+    return;
+  }
+
+  const wrapperWidth = columnsWrapperRef.value.offsetWidth;
+  const wrapperHeight = columnsWrapperRef.value.offsetHeight;
+
+  if (wrapperWidth === 0 || wrapperHeight === 0) {
+    columnsData.value = [];
+    return;
+  }
+
+  const columnWidth = wrapperWidth / props.numColumns;
+
+  if (props.phoneAspectWidth <= 0 || props.phoneAspectHeight <= 0 || columnWidth <= 0) {
+      columnsData.value = [];
+      return;
+  }
+
+  const calculatedPhoneVideoItemHeightPx = (columnWidth / props.phoneAspectWidth) * props.phoneAspectHeight;
+
+  if (calculatedPhoneVideoItemHeightPx <= 0) {
+    columnsData.value = [];
+    return;
+  }
+  phoneVideoItemHeightPx.value = calculatedPhoneVideoItemHeightPx;
+
+  const videosNeededPerScreenHeight = Math.ceil(wrapperHeight / phoneVideoItemHeightPx.value);
+  const videosToDisplayPerColumnSet = Math.max(1, Math.ceil(videosNeededPerScreenHeight * props.screensPerColumn));
+
+  const newColumnsData: ColumnData[] = [];
+  let globalVideoIndex = 0;
+  videoUIDCounter = 0;
+  const newVideoLoadedStates: Record<string, boolean> = {};
+
+  const minDuration = 60;
+  const maxDuration = 120;
+
+  for (let i = 0; i < props.numColumns; i++) {
+    const columnVideoSet: VideoItem[] = [];
+    for (let j = 0; j < videosToDisplayPerColumnSet; j++) {
+      const src = allVideoUrls[globalVideoIndex % allVideoUrls.length];
+      const uniqueId = `vid-col${i}-item${j}-uid${videoUIDCounter++}`;
+      columnVideoSet.push({
+        id: `col${i}-item${j}-${src.length > 10 ? src.slice(-10) : src}`,
+        uniqueId: uniqueId,
+        src: src,
+      });
+      newVideoLoadedStates[uniqueId] = false;
+      globalVideoIndex++;
+    }
+
+    if (columnVideoSet.length > 0) {
+        const duplicatedSet = columnVideoSet.map(v => ({
+            ...v,
+            uniqueId: `vid-col${i}-dup${v.id.split('-').pop()}-uid${videoUIDCounter++}`
+        }));
+
+        const randomAnimationDuration = Math.random() * (maxDuration - minDuration) + minDuration;
+
+        newColumnsData.push({
+          videos: [...columnVideoSet, ...duplicatedSet],
+          animationClass: i % 2 === 0 ? 'animate-scroll-up' : 'animate-scroll-down',
+          animationDuration: randomAnimationDuration,
+        });
+
+        duplicatedSet.forEach(v_dup => {
+            newVideoLoadedStates[v_dup.uniqueId] = false;
+        });
+    }
+  }
+  videoLoadedStates.value = newVideoLoadedStates;
+  columnsData.value = newColumnsData;
+};
+
+const handleVideoMouseEnter = (event: MouseEvent) => {
+  const videoItemElement = event.currentTarget as HTMLElement;
+  const scrollingContentElement = videoItemElement.parentElement as HTMLElement | null;
+
+  // Pause column animation
+  if (scrollingContentElement) {
+    scrollingContentElement.style.animationPlayState = 'paused';
+  }
+
+  // Play video
+  const videoElement = videoItemElement.querySelector('video');
+  if (videoElement) {
+    const playPromise = videoElement.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(error => {
+        console.warn("Video play failed or was interrupted:", error);
+      });
+    }
+  }
+};
+
+const handleVideoMouseLeave = (event: MouseEvent) => {
+  const videoItemElement = event.currentTarget as HTMLElement;
+  const scrollingContentElement = videoItemElement.parentElement as HTMLElement | null;
+
+  // Resume column animation
+  if (scrollingContentElement) {
+    scrollingContentElement.style.animationPlayState = 'running';
+  }
+
+  // Pause video
+  const videoElement = videoItemElement.querySelector('video');
+  if (videoElement) {
+    videoElement.pause();
+  }
+};
+
+onMounted(() => {
+  calculateLayoutAndVideos();
+  window.addEventListener('resize', calculateLayoutAndVideos);
+
+  watch(() => ui.showVideo, (newVal) => {
+      if (newVal) {
+          calculateLayoutAndVideos();
+      } else {
+          columnsData.value = [];
+      }
+  }, { immediate: false });
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', calculateLayoutAndVideos);
+});
+
+watch(() => [props.numColumns, props.phoneAspectWidth, props.phoneAspectHeight, props.screensPerColumn], () => {
+  if (ui.showVideo) {
+      calculateLayoutAndVideos();
+  }
+}, { deep: true });
+
+const $t = (key: string) => key;
 
 </script>
 
 <style scoped>
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.5s;
-}
-.fade-enter-from, .fade-leave-to {
-  opacity: 0;
+.fullscreen-video-scroller {
+  /* This container is fixed and covers the screen */
 }
 
-.blur {
-  filter: blur(10px);
-  transition: filter 1s;
+.video-column .scrolling-content {
+  will-change: transform; /* Performance hint for animations */
 }
 
-.no-blur {
-  filter: blur(0);
-  transition: filter 0.5s;
+.animate-scroll-up {
+  animation-name: scrollUp;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.animate-scroll-down {
+  animation-name: scrollDown;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes scrollUp {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes scrollDown {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.phone-video-item video {
+  transition: opacity 0.7s ease-in-out, filter 0.7s ease-in-out;
+}
+
+.blur-custom {
+  filter: blur(8px);
+}
+.no-blur-custom {
+  filter: blur(0px);
+}
+
+.content-overlay > * {
+  pointer-events: auto;
 }
 </style>

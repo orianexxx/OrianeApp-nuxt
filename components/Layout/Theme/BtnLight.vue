@@ -1,6 +1,6 @@
 <template>
   <UPopover mode="hover" class="z-50">
-    <CommonBtnIcon :icon="themeIcon" />
+    <CommonBtnIcon :icon="themeIcon" class="rounded-full"/>
     <template #content>
       <div class="p-2">
         <div class="my-1 transform hover:scale-110">

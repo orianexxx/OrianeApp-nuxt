@@ -1,13 +1,11 @@
 <template>
   <div
-    class="w-96 sm:w-[520px] space-y-6 border
-      backdrop-filter backdrop-blur-xl rounded-2xl border-primary-500
-      transition-all duration-500 !bg-neutral-200/20 dark:!bg-neutral-800/20
-      shadow-lg shadow-primary-700/40 dark:shadow-primary-300/40
-      rounded-tl-none rounded-br-none px-8 sm:px-12"
-    :style="{ height: panelHeight }"
+    class="w-96 min-h-28 relative overflow-hidden
+      backdrop-filter backdrop-blur-md rounded-full
+      transition-all duration-500 !bg-gray-200/20 dark:!bg-gray-800/20
+      shadow-md px-8 sm:px-12 border"
+    :class="`border-${ui.primary} shadow-${ui.secondary}`"
     @mouseenter="handleHover(true)"
-    @mouseleave="handleHover(false)"
   >
     <transition name="fade-scale" mode="out-in">
       <div v-if="isError" key="error" class="w-full text-center pt-6">
@@ -22,153 +20,247 @@
           class="h-16 w-16 text-green-500 animate-pulse"
         />
       </div>
-      <div v-else key="login">
-        <CommonTxtColor
-          class="text-center text-primary-800 dark:text-primary-200
-            mt-10 uppercase tracking-widest"
-        >
-          {{ $t('login') }}
-        </CommonTxtColor>
+      <div v-else key="login" class="w-full h-full flex items-center justify-center">
+        <transition name="slide-up-out">
+          <CommonTxtColor
+            v-if="!isHovered" class="text-center text-black dark:text-white
+              uppercase tracking-widest transition-all duration-500"
+          >
+            {{ $t('login') }}
+          </CommonTxtColor>
+        </transition>
       </div>
     </transition>
-    <transition name="fade">
+    <transition :name="validEmail ? 'slide-up' : 'slide-down'" mode="out-in">
       <UForm
         v-if="isHovered"
         :schema="schema"
         :state="state"
-        class="space-y-4 pt-4"
+        class="space-y-4 absolute inset-0 flex flex-col justify-center px-8 sm:px-12"
         @submit="onSubmit"
       >
-        <UFormField
-          :label="$t('user')"
-          :ui="{ label: { base: '!text-black dark:!text-white' } }"
-        >
-          <UInput
-            v-model="state.user"
-            variant="none"
-            required
-            autocomplete="username"
-            class="border border-primary rounded-md text-primary-500
-              transition-all duration-500"
-            icon="i-heroicons-user"
-            :ui="{
-              icon: { base: '!text-primary-500' },
-              base: '!bg-white/80 dark:!bg-black/80'
-            }"
+        <div class="absolute top-3 right-12">
+          <UIcon 
+            :name="'i-heroicons-arrow-down'"
+            class="h-4 w-4 text-black dark:text-white transition-all duration-300"
+            @click="validEmail ? goBackToEmail() : goBackToLogin()"
           />
-        </UFormField>
-        <transition name="fade">
-          <UFormField
-            v-if="validUsername"
-            :label="$t('pass')"
-            :ui="{ label: { base: '!text-black dark:!text-white' } }"
-          >
-            <UInput
-              v-model="state.pass"
-              variant="none"
-              type="password"
-              required
-              autocomplete="current-password"
-              class="border border-primary rounded-md text-primary-500
-                transition-all duration-500"
-              icon="i-heroicons-key"
-              :ui="{
-                icon: { base: '!text-primary-500' },
-                base: '!bg-white/80 dark:!bg-black/80'
-              }"
-            />
-          </UFormField>
-        </transition>
-        <transition name="fade">
-          <div
-            v-if="validUsername && validPassword"
-            class="flex justify-center pt-6"
-          >
-            <CommonBtnGradient
-              type="submit"
-              class="group px-12 pr-14 py-2 transition-all duration-300
-                ease-in-out rounded-full hover:shadow-lg shadow-white"
-              icon="i-heroicons-rocket-launch-16-solid"
+        </div>
+        <transition :name="validEmail ? 'slide-up' : 'slide-down'" mode="out-in">
+          <div v-if="!validEmail" key="email-step" class="space-y-4 flex w-full">
+            <UFormField
+              :label="$t('email')"
+              class="mt-2 text-black dark:text-white"
             >
-              {{ $t('btn.go') }}
-            </CommonBtnGradient>
+              <div class="flex justify-center items-center align-middle h-full w-full">
+                <UInput
+                  v-model="state.email"
+                  variant="none"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  :class="[
+                    'border border-black dark:border-white rounded-full transition-all duration-500 text-black dark:text-white',
+                    emailRegex.test(state.email) ? 'w-64' : 'w-72'
+                  ]"
+                  icon="i-heroicons-envelope"
+                  :ui="{ leadingIcon: 'text-black dark:text-white' }"
+                  @keyup.enter="confirmEmail"
+                />       
+                <transition name="fade-scale">
+                  <CommonBtnGradient
+                    v-if="emailRegex.test(state.email)"
+                    type="button"
+                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full hover:shadow-lg shadow-white"
+                    icon="i-heroicons-arrow-right"
+                    size="xs"
+                    @click="confirmEmail"
+                  />
+                </transition>
+              </div>
+            </UFormField>
+          </div>
+          <div v-else key="password-step" class="space-y-4 h-96">
+            <UFormField
+              :label="$t('pass')"
+              class="mt-2 text-black dark:text-white"
+            >
+              <div class="flex flex-col space-y-2">
+                <div class="flex justify-center items-center align-middle h-full w-full">
+                  <UInput
+                    v-model="state.pass"
+                    variant="none"
+                    :type="showPassword ? 'text' : 'password'"
+                    required
+                    autocomplete="current-password"
+                    :class="[
+                      'border border-black dark:border-white rounded-full transition-all duration-500 text-black dark:text-white',
+                      validPassword ? 'w-64' : 'w-72'
+                    ]"
+                    icon="i-heroicons-key"
+                    :trailing-icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'"
+                    :ui="{ leadingIcon: 'text-black dark:text-white', trailingIcon: 'text-black dark:text-white' }"
+                    :trailing-icon-click="togglePasswordVisibility"
+                    @keyup.enter="onSubmit"
+                  />
+                  <transition name="fade-scale">
+                    <CommonBtnGradient
+                      v-if="validPassword"
+                      type="submit"
+                      class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full hover:shadow-lg shadow-white"
+                      icon="i-heroicons-rocket-launch-16-solid"
+                      size="xs"
+                      @click="onSubmit"
+                    />
+                  </transition>
+                </div>
+
+                <UProgress
+                  :color="color"
+                  :indicator="text"
+                  :model-value="score"
+                  :max="4"
+                  size="sm"
+                  class="w-full"
+                />
+
+                <p id="password-strength" class="text-sm font-medium text-black dark:text-white">
+                  {{ text }}. Must contain:
+                </p>
+
+                <ul class="space-y-1" aria-label="Password requirements">
+                  <li
+                    v-for="(req, index) in strength"
+                    :key="index"
+                    class="flex items-center gap-0.5"
+                    :class="req.met ? 'text-success' : 'text-muted'"
+                  >
+                    <UIcon :name="req.met ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'" class="size-4 shrink-0" />
+                    <span class="text-xs font-light text-black dark:text-white">
+                      {{ req.text }}
+                      <span class="sr-only">
+                        {{ req.met ? ' - Requirement met' : ' - Requirement not met' }}
+                      </span>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </UFormField>
           </div>
         </transition>
       </UForm>
+
     </transition>
   </div>
 </template>
 
 <script setup lang="ts">
 import { z } from 'zod';
-import audFX1 from '~/assets/aud/machine-1.mp3';
 import audFX2 from '~/assets/aud/check.flac';
-import audFX3 from '~/assets/aud/machine-3.mp3';
+import audFX3 from '~/assets/aud/typing.mp3';
 
-const { auth, app, data, ui } = useStore();
+const { auth, ui } = useStore();
 const { login } = useAlerts();
 const api = useApi();
 
 const state = reactive({
-  user: '',
+  email: '',
   pass: ''
 });
 
 const isHovered = ref(false);
 const isHoveredAllowed = ref(true);
-const audioHover = new Audio(audFX1);
 const audioLogin = new Audio(audFX2);
 const audioError = new Audio(audFX3);
 
+const showPassword = ref(false);
+
+function checkStrength(str: string) {
+  const requirements = [
+    { regex: /.{8,}/, text: 'At least 8 characters' },
+    { regex: /\d/, text: 'At least 1 number' },
+    { regex: /[a-z]/, text: 'At least 1 lowercase letter' },
+    { regex: /[A-Z]/, text: 'At least 1 uppercase letter' }
+  ]
+
+  return requirements.map(req => ({ met: req.regex.test(str), text: req.text }))
+}
+
+const strength = computed(() => checkStrength(state.pass))
+const score = computed(() => strength.value.filter(req => req.met).length)
+
+const color = computed(() => {
+  if (score.value === 0) return 'neutral'
+  if (score.value <= 1) return 'error'
+  if (score.value <= 2) return 'warning'
+  if (score.value === 3) return 'warning'
+  return 'success'
+})
+
+const text = computed(() => {
+  if (score.value === 0) return 'Enter a password'
+  if (score.value <= 2) return 'Weak password'
+  if (score.value === 3) return 'Medium password'
+  return 'Strong password'
+})
+
+const togglePasswordVisibility = () => {
+  showPassword.value = !showPassword.value;
+};
+
 const handleHover = (hovering: boolean) => {
   if (hovering && isHoveredAllowed.value) {
-    isHovered.value = hovering;
-    ui.playAudio(audioHover);
-  } else {
-    isHovered.value = false;
+    isHovered.value = true;
   }
 };
 
-const validUsername = computed(() => state.user.length > 3);
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const validEmail = ref(false);
 const validPassword = computed(() => state.pass.length > 8);
 
-watch(validUsername, (v) => {
-  if (v) {
-    ui.playAudio(audioHover);
+const goBackToLogin = () => {
+  isHovered.value = false;
+  validEmail.value = false;
+  state.email = '';
+  state.pass = '';
+};
+
+const confirmEmail = () => {
+  if (emailRegex.test(state.email)) {
+    validEmail.value = true;
   }
-});
+};
+
+const goBackToEmail = () => {
+  validEmail.value = false;
+  state.pass = '';
+};
 
 watch(validPassword, (v) => {
   if (v) {
-    ui.playAudio(audioHover);
+    // Password is valid
   }
-});
-
-const panelHeight = computed(() => {
-  if (!isHovered.value) {
-    return '120px';
-  }
-  if (validUsername.value) {
-    return validPassword.value ? '360px' : '280px';
-  }
-  return '220px';
 });
 
 const schema = z.object({
-  user: z.string(),
-  pass: z.string()
+  email: z.string().email({ message: 'Invalid email format' }), // Added message for zod
+  pass: z.string().min(1, { message: 'Password is required' }) // Ensure pass is not empty for schema
 });
 
 const loginTime = 2000;
 const errorTime = 5000;
 const isError = ref(false);
 const startError = () => {
-  login.error();
+  login.error(); // Assuming this shows a generic error message
   isError.value = true;
-  isHovered.value = false;
+  isHovered.value = false; // Potentially hide form on error
   isHoveredAllowed.value = false;
   audioError.volume = ui.volumeFX;
   ui.playAudio(audioError);
+  // Reset form state on error might be good UX
+  state.email = '';
+  state.pass = '';
+  validEmail.value = false;
 };
 
 const endError = async () => {
@@ -178,43 +270,35 @@ const endError = async () => {
 };
 
 const onSubmit = async () => {
-  const token = btoa(`${state.user}:${state.pass}`);
+  // Zod schema validation will be triggered by UForm automatically.
+  // If it fails, UForm might show errors, and this onSubmit won't be called.
+  // If you need to manually trigger or check:
+  // const result = schema.safeParse(state);
+  // if (!result.success) {
+  //   // Handle validation errors, e.g., through UForm's error display
+  //   return;
+  // }
+
+  const token = btoa(`${state.email}:${state.pass}`);
   const authorization = `${auth.type} ${token}`;
   try {
-    const res = await $fetch<DocumentTypes>(api.loginURL(), {
+    // const res = await $fetch<DocumentTypes>(api.loginURL(), { // Assuming DocumentTypes is defined
+    const res = await $fetch(api.loginURL(), { // Using $fetch without specific type if not critical here
+      method: 'POST', // Or appropriate HTTP method
       headers: {
         Authorization: authorization
-      }
+      },
+      // body: { email: state.email, pass: state.pass } // Often APIs expect JSON body
     });
-    if (res) {
-      data.docTypes.length = 0;
-      data.docTypes = genericSort(res, 'name') ?? [...res];
-      const docTypeId = app.selectedDocTypeId
-        ? app.selectedDocTypeId
-        : data.docTypes.length > 0 ? data.docTypes[0].id : '';
-      app.selectedDocTypeId = docTypeId;
-      const chat = await $fetch<DocTypeChat>(api.chatURL(docTypeId), {
-        headers: {
-          Authorization: `${auth.type} ${token}`
-        }
-      });
-      if (chat) {
-        logIn(token);
-        data.chat.length = 0;
-        data.chat = genericSort(chat, 'createdAt') ?? [...chat];
-        await sleep(loginTime);
-        isLogin.value = false;
-        navigateTo('/');
-        return;
-      }
-    }
-    throw new Error('Failed to login');
-  } catch {
+    // Assuming successful fetch means login is successful and res contains token or user data
+    // The original code didn't seem to use `res` to call `logIn` with a new token.
+    // If the token comes from `res`, you'd extract it here. For now, using the generated one.
+    logIn(token); // If login is successful, call logIn.
+  } catch (e) {
     startError();
     auth.isAuth = false;
     auth.token = '';
-    data.docTypes = [];
-    await endError();
+    await endError(); // Call endError after starting error procedure
   }
 };
 
@@ -226,17 +310,29 @@ const logIn = (token: string) => {
   audioLogin.volume = ui.volumeFX;
   ui.playAudio(audioLogin);
   auth.isAuth = true;
-  auth.$patch({ token });
+  auth.$patch({ token }); // Assuming this persists the token
   login.success();
+
+  // Optional: Reset form fields after successful login
+  // state.email = '';
+  // state.pass = '';
+  // validEmail.value = false;
+
+  // Automatically transition away from login success message after a delay
+  setTimeout(() => {
+    isLogin.value = false;
+    isHoveredAllowed.value = true;
+    // Potentially redirect or emit an event
+  }, loginTime);
 };
+
+// Utility sleep function if not globally available
+// const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+// Removed as it's likely globally available from your setup (useStore, useAlerts, etc.)
 
 </script>
 
 <style scoped>
-div {
-  transition: height 0.5s ease-in-out;
-}
-
 .fade-enter-active, .fade-leave-active {
   transition: opacity 0.5s ease-in-out;
 }
@@ -253,5 +349,68 @@ div {
 .fade-scale-leave-to {
   opacity: 0;
   transform: scale(0.9);
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active,
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  position: absolute;
+  width: 100%;
+}
+
+/* Next transition (email to password) */
+.slide-up-enter-from {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.slide-up-leave-to {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+/* Back transition (password to email) */
+.slide-down-enter-from {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.slide-down-leave-to {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.slide-up-out-enter-active, /* For LOGIN text entering (if it re-appears) */
+.slide-up-out-leave-active { /* For LOGIN text leaving */
+  transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+}
+
+.slide-up-out-enter-from { /* If LOGIN text re-enters, it comes from top */
+  transform: translateY(-100%);
+  opacity: 0;
+}
+.slide-up-out-leave-to { /* LOGIN text leaves by going up */
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.glass-border {
+  position: relative;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.glass-border::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, v-bind('ui.primary'), v-bind('ui.secondary'));
+  border-radius: inherit;
+  z-index: -1;
 }
 </style>

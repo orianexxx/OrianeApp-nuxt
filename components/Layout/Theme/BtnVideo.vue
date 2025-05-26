@@ -3,9 +3,8 @@
     mode="hover"
     class="z-50"
     :popper="{ placement: 'top-end'}"
-    :ui="{ container: ui.showVideo ? '!-mr-3' : '!-mr-4' }"
   >
-    <CommonBtnIcon :icon="videoIcon" />
+    <CommonBtnIcon :icon="videoIcon" class="rounded-full"/>
     <template #content>
       <transition name="video-options" mode="in-out">
         <div
@@ -14,52 +13,28 @@
           :class="ui.showVideo ? 'w-60 video-options-show' : 'w-16'"
         >
           <div v-if="ui.showVideo" class="py-2 pb-1">
-            <div class="flex w-full">
-              <UFormField :label="$t('videoURL')" class="w-10/12 px-2 pt-2">
-                <UInput
-                  ref="videoInputRef"
-                  :key="ui.videoKey"
-                  v-model="ui.videoURL"
-                  variant="none"
-                  class="border border-primary rounded-md text-primary-500"
-                  :ui="{ icon: { base: '!text-primary-500' } }"
-                  @focus="scrollToEnd"
-                  @input="scrollToEnd"
-                />
-              </UFormField>
-              <div class="pt-8 w-2/12">
-                <div v-if="showAddURL">
-                  <UTooltip :text="$t('btn.add')">
-                    <CommonBtnIcon
-                      icon="i-heroicons-plus-16-solid"
-                      class="!border h-[34px] w-[32px]
-                        hover:!border-primary-500"
-                      @click="ui.addVideo(ui.videoURL)"
-                    />
-                  </UTooltip>
-                </div>
-                <div v-else>
-                  <UTooltip :text="$t('btn.rmv')">
-                    <CommonBtnIcon
-                      icon="i-heroicons-minus-16-solid"
-                      class="!border h-[34px] w-[32px]
-                        hover:!border-primary-500"
-                      @click="ui.rmvVideo(ui.videoURL)"
-                    />
-                  </UTooltip>
-                </div>
-              </div>
-            </div>
-            <div class="flex p-2 w-full mb-2">
-              <UFormField :label="$t('videoOpacity')" class="w-full">
-                <USlider
-                  v-model="ui.videoOpacity"
-                  :max="1"
-                  :step="0.05"
-                  :min="0"
-                />
-              </UFormField>
-            </div>
+            <UFormField
+              :label="$t('videoOpacity')"
+              class="w-full p-1"
+            >
+              <USlider
+                v-model="ui.videoOpacity"
+                :max="1"
+                :step="0.05"
+                :min="0"
+              />
+            </UFormField>
+            <UFormField
+              :label="$t('volumeVideo')"
+              class="w-full p-1"
+            >
+              <USlider
+                v-model="ui.volumeVideo"
+                :max="1"
+                :step="1"
+                :min="0"
+              />
+            </UFormField>
           </div>
         </div>
       </transition>

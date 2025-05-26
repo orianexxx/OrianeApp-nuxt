@@ -29,15 +29,30 @@ export default defineNuxtConfig({
     pageTransition: { name: 'page', mode: 'out-in' }
   },
   nitro: {
-    preset: 'bun'
+    preset: 'bun',
+    routeRules: {
+      '/api/**': { ssr: false },
+      '/api/secure/**': { appMiddleware: ['auth'] }
+    }
   },
   runtimeConfig: {
-    public: {}
+    public: {},
+    adminServer: process.env.NUXT_ADMIN_SERVER,
+    cognito: {
+      region: process.env.COGNITO_REGION,
+      userPoolId: process.env.COGNITO_USER_POOL_ID,
+      clientId: process.env.COGNITO_CLIENT_ID,
+      // (if you later use a client secret)
+      clientSecret: process.env.COGNITO_CLIENT_SECRET || '',
+      redirectUri: process.env.COGNITO_REDIRECT_URI || 'http://localhost:3000/api/auth/callback',
+      logoutUri: process.env.COGNITO_LOGOUT_URI || 'http://localhost:3000'
+    },
+    jwtCookieName: process.env.JWT_COOKIE_NAME || 'auth_token'
   },
-  css: ['~/assets/css/main.css'],
   uiPro: {
     license: process.env.NUXT_UI_PRO_LICENSE
   },
+  css: ['~/assets/css/main.css'],
   modules: [
     '@nuxt/content',
     '@nuxt/fonts',

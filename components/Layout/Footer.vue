@@ -1,33 +1,26 @@
 <template>
-  <footer
-    class="z-50 fixed h-12 w-full bg-neutral-100/60 dark:bg-neutral-900/60
-      bottom-0 border-primary-500/70 pt-1"
-  >
-    <CommonContainer class="flex justify-between items-center h-full">
-      <div class="text-sm opacity-70 mx-2 flex">
-        <span class="sm:block hidden">
-          {{ year }} {{ $t('footer.copyright') }}
+  <footer class="bg-transparent fixed bottom-0 w-full h-12 flex items-center justify-center">
+    <div 
+      class="text-sm opacity-70 mx-2 flex text-gray-500 font-semibold hover:dark:text-white
+        hover:text-black"
+    >
+      <span class="sm:block hidden">
+        {{ year }} {{ $t('footer.copyright') }}
+      </span>
+      <span class="sm:block hidden">
+        &nbsp;v.{{ version }}
+      </span>
+      <UTooltip
+        :text="`${$t('footer.copyright')}`"
+        class="sm:hidden block cursor-pointer"
+      >
+        <span>
+          © {{ year }} v.{{ version }}
         </span>
-        <span class="sm:block hidden">
-          &nbsp;v.{{ version }}
-        </span>
-        <UTooltip
-          :text="`${$t('footer.copyright')}`"
-          :ui="{ base: '[@media(pointer:coarse)]:!block' }"
-          class="sm:hidden block cursor-pointer"
-        >
-          <span>
-            © {{ year }} v.{{ version }}
-          </span>
-        </UTooltip>
-      </div>
-      <div class="flex">
-        <LayoutTheme />
-      </div>
-    </CommonContainer>
+      </UTooltip>
+    </div>
   </footer>
 </template>
-
 <script setup lang="ts">
 
 const config = useRuntimeConfig();

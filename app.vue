@@ -1,7 +1,8 @@
 <template>
   <UApp
-    class="transition-all duration-500 ease-in-out bg-neutral-200
-      dark:bg-neutral-800 relative overflow-hidden min-h-screen"
+    class="transition-all duration-500 ease-in-out
+      relative overflow-hidden min-h-screen"
+    :class="`!bg-${ui.background} dark:!bg-${ui.background}`"
   >
     <CommonCursorLight
       :color="ui.primary"
@@ -22,9 +23,9 @@ const { ui } = useStore();
 </script>
 
 <style>
-body {
+/* body {
   font-family: 'Orbitron', sans-serif;
-}
+} */
 .page-enter-active,
 .page-leave-active {
   transition: all 0.6s;
