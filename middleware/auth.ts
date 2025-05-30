@@ -1,4 +1,3 @@
-// middleware/auth.global.ts
 export default defineNuxtRouteMiddleware(async (to) => {
   // Skip middleware on server side for initial load, let useAuth handle it client-side
   // or if you want SSR auth check, you'd need to adapt useAuth or call /api/auth/me here server-side
