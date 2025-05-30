@@ -1,12 +1,11 @@
 <template>
-  <aside
+  <div
     :class="[
-      'flex flex-col justify-between h-screen transition-all duration-300 fixed left-0 top-0 z-40',
+      'flex flex-col justify-between h-screen transition-all duration-300',
       collapsed ? 'w-20' : 'w-64',
       'bg-gray-900 text-white shadow-lg'
     ]"
   >
-    <!-- Top: Toggle + Logo/User -->
     <div class="flex flex-col items-center py-4">
       <UButton
         icon="i-heroicons-bars-3"
@@ -22,7 +21,6 @@
       </div>
     </div>
 
-    <!-- Middle: Navigation -->
     <nav class="flex-1 flex flex-col gap-2 mt-8">
       <SidebarLink
         icon="i-heroicons-magnifying-glass"
@@ -44,7 +42,6 @@
       />
     </nav>
 
-    <!-- Bottom: Credits -->
     <div class="flex flex-col items-center mb-6">
       <div
         class="text-xs text-gray-400 bg-gray-800 rounded px-3 py-2 w-11/12 text-center truncate"
@@ -54,50 +51,24 @@
         <span v-if="!collapsed">{{ creditsText }}</span>
       </div>
     </div>
-  </aside>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import LayoutLogo from '@/components/Layout/Logo.vue'
 import { UButton, UAvatar, UIcon } from '@nuxt/ui'
-
-// SidebarLink is a local subcomponent for navigation links
-const SidebarLink = defineComponent({
-  props: {
-    icon: String,
-    label: String,
-    to: String,
-    collapsed: Boolean
-  },
-  setup(props) {
-    return () => (
-      <NuxtLink
-        to={props.to}
-        class={[
-          'flex items-center gap-3 px-4 py-2 rounded transition-colors',
-          'hover:bg-gray-800',
-          props.collapsed ? 'justify-center' : 'justify-start'
-        ]}
-      >
-        <UIcon name={props.icon} class="text-lg" />
-        {!props.collapsed && <span class="text-sm">{props.label}</span>}
-      </NuxtLink>
-    )
-  }
-})
+import SidebarLink from './SidebarLink.vue'
 
 const collapsed = ref(false)
 
 function toggleSidebar() {
   collapsed.value = !collapsed.value
-  // Optionally persist state in localStorage
   if (typeof window !== 'undefined') {
     localStorage.setItem('sidebar-collapsed', String(collapsed.value))
   }
 }
 
-// Load persisted state
 if (typeof window !== 'undefined') {
   const persisted = localStorage.getItem('sidebar-collapsed')
   if (persisted !== null) collapsed.value = persisted === 'true'
