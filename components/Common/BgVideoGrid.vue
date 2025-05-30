@@ -25,8 +25,8 @@
         >
           <div
             class="scrolling-content flex flex-col"
-            :class="column.animationClass"
-            :style="{ animationDuration: `${column.animationDuration}s` }"
+            :class="auth.isAuth ? '' : column.animationClass"
+            :style="{ animationDuration: auth.isAuth ? '0s' : `${column.animationDuration}s` }"
           >
             <div
               v-for="videoItem in column.videos"
@@ -68,7 +68,7 @@
 import allVideosFromJson from '@/assets/vid/links.json';
 
 
-const { ui } = useStore();
+const { ui, auth } = useStore();
 
 interface VideoItem {
   id: string;

@@ -5,7 +5,10 @@ export const useAuthStore = defineStore('oriane.auth', {
     token: {
       accessToken: '',
       idToken: '',
-      refreshToken: ''
+      refreshToken: '',
+      issuedAt: null,
+      expiresIn: 0,
+      expiresAt: null
     },
     user: {
       id: '',
@@ -20,7 +23,10 @@ export const useAuthStore = defineStore('oriane.auth', {
       this.token = {
         accessToken: '',
         idToken: '',
-        refreshToken: ''
+        refreshToken: '',
+        issuedAt: null,
+        expiresIn: 0,
+        expiresAt: null
       };
       this.user = {
         id: '',

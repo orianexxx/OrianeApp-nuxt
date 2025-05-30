@@ -12,6 +12,34 @@ import { defineEventHandler, readBody, setCookie, createError } from 'h3';
 import type { H3Event } from 'h3';
 import { createHmac } from 'crypto';
 
+interface RuntimeConfigCognito {
+  region: string;
+  clientId: string;
+  clientSecret?: string;
+  userPoolId: string;
+}
+
+interface MyRuntimeConfig {
+  cognito: RuntimeConfigCognito;
+}
+
+interface IdTokenPayload {
+  sub: string;
+  email_verified?: boolean;
+  iss: string;
+  'cognito:username': string;
+  origin_jti?: string;
+  aud: string;
+  event_id: string;
+  token_use: 'id';
+  auth_time: number;
+  exp: number;
+  iat: number;
+  jti?: string;
+  email?: string;
+  [key: string]: string | number | boolean | undefined;
+}
+
 function calculateSecretHash(
   username: string,
   clientId: string,
@@ -22,17 +50,42 @@ function calculateSecretHash(
   return hmac.digest('base64');
 }
 
+function parseIdTokenPayload(idToken: string): IdTokenPayload | null {
+  try {
+    const payloadBase64 = idToken.split('.')[1];
+    if (!payloadBase64) {
+      return null;
+    }
+    const decodedPayload = Buffer.from(payloadBase64, 'base64').toString('utf-8');
+    return JSON.parse(decodedPayload) as IdTokenPayload;
+  } catch (e) {
+    console.error("Failed to parse IdToken payload:", e);
+    return null;
+  }
+}
+
 export default defineEventHandler(async (event: H3Event) => {
-  const runtimeConfig = useRuntimeConfig(event);
+  const runtimeConfig = useRuntimeConfig(event) as MyRuntimeConfig;
   const { cognito } = runtimeConfig;
 
-  if (!cognito || !cognito.region || !cognito.clientId || !cognito.userPoolId || !cognito.clientSecret) {
-    console.error('Cognito configuration is missing or incomplete. Required: region, clientId, userPoolId, clientSecret.');
+  if (!cognito || !cognito.region || !cognito.clientId || !cognito.userPoolId) {
+    console.error('Cognito configuration is missing or incomplete. Required: region, clientId, userPoolId.');
     throw createError({
       statusCode: 500,
       statusMessage: 'Server configuration error.',
     });
   }
+  // If clientSecret is mandatory for this setup, this check is fine.
+  // If it's optional (some app clients might not have a secret), this check should be removed or made conditional.
+  // Based on your provided code, it seems clientSecret is expected.
+  if (cognito.clientSecret === undefined) { // Check for undefined specifically if it can be an empty string intentionally
+     console.error('Cognito clientSecret is missing in configuration.');
+     throw createError({
+      statusCode: 500,
+      statusMessage: 'Server configuration error: Client secret missing.',
+    });
+  }
+
 
   const body = await readBody(event);
   const { email, pass } = body;
@@ -57,7 +110,7 @@ export default defineEventHandler(async (event: H3Event) => {
     },
   };
 
-  if (cognito.clientSecret) {
+  if (cognito.clientSecret) { // This handles if clientSecret is an empty string vs undefined
     if (!authParams.AuthParameters) {
       authParams.AuthParameters = {};
     }
@@ -75,6 +128,24 @@ export default defineEventHandler(async (event: H3Event) => {
     if (response.AuthenticationResult) {
       const { AccessToken, IdToken, RefreshToken, ExpiresIn } = response.AuthenticationResult;
 
+      if (!AccessToken || !IdToken) {
+        throw createError({
+            statusCode: 500,
+            statusMessage: 'Authentication successful but tokens are missing.',
+        });
+      }
+      
+      const idTokenPayload = parseIdTokenPayload(IdToken);
+      const userId = idTokenPayload?.sub;
+
+      if (!userId) {
+        console.error('Failed to extract userId (sub) from IdToken.');
+        throw createError({
+            statusCode: 500,
+            statusMessage: 'Authentication successful but failed to process user identity.',
+        });
+      }
+
       const secureCookieOptions = {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -82,26 +153,33 @@ export default defineEventHandler(async (event: H3Event) => {
         path: '/',
       };
 
-      if (AccessToken) {
-        setCookie(event, 'oriane_access_token', AccessToken, {
-          ...secureCookieOptions,
-          maxAge: ExpiresIn || 3600,
-        });
-      }
-      if (IdToken) {
-        setCookie(event, 'oriane_id_token', IdToken, {
-          ...secureCookieOptions,
-          maxAge: ExpiresIn || 3600,
-        });
-      }
+      setCookie(event, 'oriane_access_token', AccessToken, {
+        ...secureCookieOptions,
+        maxAge: ExpiresIn || 3600,
+      });
+      
+      setCookie(event, 'oriane_id_token', IdToken, {
+        ...secureCookieOptions,
+        maxAge: ExpiresIn || 3600,
+      });
+
       if (RefreshToken) {
         setCookie(event, 'oriane_refresh_token', RefreshToken, {
           ...secureCookieOptions,
-          maxAge: 30 * 24 * 60 * 60,
+          maxAge: 30 * 24 * 60 * 60, // 30 days example
         });
       }
       
-      return { success: true, message: 'Login successful.' };
+      return {
+        success: true,
+        message: 'Login successful.',
+        email: email,
+        userId: userId,
+        accessToken: AccessToken,
+        idToken: IdToken,
+        refreshToken: RefreshToken || null,
+        expiresIn: ExpiresIn || 3600,
+      };
 
     } else if (response.ChallengeName) {
       throw createError({
@@ -136,12 +214,12 @@ export default defineEventHandler(async (event: H3Event) => {
     } else if (error instanceof UserNotConfirmedException) {
       throw createError({
         statusCode: 403,
-        statusMessage: error.message || 'User account is not confirmed.',
-        data: { code: error.name }
+        statusMessage: error.message || 'User account is not confirmed. Please check your email.',
+        data: { code: error.name, email: email } // Optionally return email for client to offer resend
       });
     } else if (error instanceof PasswordResetRequiredException) {
       throw createError({
-        statusCode: 400,
+        statusCode: 400, // Or a custom code indicating password reset needed
         statusMessage: error.message || 'Password reset is required for this user.',
         data: { code: error.name }
       });

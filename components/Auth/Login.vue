@@ -4,7 +4,7 @@
       backdrop-filter backdrop-blur-md rounded-full
       transition-all duration-500 !bg-gray-200/20 dark:!bg-gray-800/20
       shadow-sm hover:shadow-smpx-8 sm:px-12 border"
-    :class="[`border-${ui.color.primary} shadow-${ui.color.secondary}`, validEmail && !emailExists ? '!rounded-[80px] h-60' : 'h-28']"
+    :class="[`border-${ui.color.primary} shadow-${ui.color.secondary}`, validEmail && (!emailExists || forgotNewPassword)  ? '!rounded-[55px] h-60' : 'h-28']"
     @mouseenter="handleHover(true)"
   >
     <transition name="fade-scale" mode="out-in">
@@ -82,7 +82,7 @@
               </div>
             </UFormField>
           </div>
-          <div v-else-if="emailExists && emailConfirmed" key="password-login-step" class="space-y-4 flex w-full">
+          <div v-else-if="emailExists && emailConfirmed && (!forgotPasswordStep && !forgotNewPassword)" key="password-login-step" class="space-y-4 flex w-full">
             <UFormField
               :label="$t('auth.pass')"
               class="mt-2 text-black dark:text-white"
@@ -117,9 +117,17 @@
                   />
                 </transition>
               </div>
+              <div
+                v-if="wrongPassword"
+                class="pt-2 text-xs text-black dark:text-white/80 flex justify-center items-center align-middle w-full cursor-pointer"
+                :class="`hover:text-${ui.color.primary}`"
+                @click="forgotPassword"
+              >
+                {{ $t('auth.forgotPass') }}
+              </div>
             </UFormField>
           </div>
-          <div v-else-if="emailExists && !emailConfirmed" key="email-not-confirmed-step" class="space-y-4 flex w-full">
+          <div v-else-if="emailExists && (!emailConfirmed || forgotPasswordStep)" key="email-not-confirmed-step" class="space-y-4 flex w-full">
             <UFormField
               :label="$t('auth.verificationCode')"
               class="mt-2 text-black dark:text-white"
@@ -144,7 +152,7 @@
                     :class="`shadow-${ui.color.primary}`"
                     icon="i-heroicons-arrow-right"
                     size="xs"
-                    @click="confirmEmailCode"
+                    @click="forgotPasswordStep ? verifyForgotasswordCode() : confirmEmailCode()"
                   />
                 </transition>
               </div>
@@ -153,16 +161,16 @@
               </p>
             </UFormField>
           </div>
-          <div v-else-if="!signedUp" key="password-signup-step" class="space-y-4">
+          <div v-else-if="!signedUp || forgotNewPassword" key="password-signup-step" class="space-y-4">
             <div class="absolute top-3 right-12">
               <UIcon 
-                :name="'i-heroicons-arrow-left'"
+                :name="'i-heroicons-x-mark'"
                 class="h-4 w-4 text-black dark:text-white transition-all duration-300"
                 @click="goBackToEmail()"
               />
             </div>
             <UFormField
-              :label="$t('auth.createPass')"
+              :label="forgotNewPassword ? $t('auth.newPass') : $t('auth.createPass')"
               class="mt-2 text-black dark:text-white"
             >
               <div class="flex flex-col space-y-2">
@@ -192,7 +200,7 @@
                       :class="`shadow-${ui.color.primary} hover:bg-${ui.color.primary} hover:text-white border-none`"
                       icon="i-heroicons-rocket-launch-16-solid"
                       size="xs"
-                      @click="signUp"
+                      @click="forgotNewPassword ? resetPassword() : signUp()"
                     />
                   </transition>
                 </div>
@@ -223,11 +231,11 @@
               </div>
             </UFormField>
           </div>
-          <div v-else-if="signedUp" key="signed-up-step" class="space-y-4 flex w-full">
+          <!-- <div v-else-if="signedUp" key="signed-up-step" class="space-y-4 flex w-full">
             <p class="text-black dark:text-white">
               {{ $t('auth.signedUp') }}
             </p> 
-          </div>
+          </div> -->
         </transition>
       </UForm>
 
@@ -245,7 +253,6 @@ const { auth, ui } = useStore();
 const { login } = useAlerts();
 const { login: loginAuth } = useAuth();
 const api = useApi();
-
 
 const state = reactive({
   email: '',
@@ -276,8 +283,8 @@ const checkPasswordValidity = (str: string) => {
 }
 
 const validPassword = computed(() => checkPasswordValidity(state.pass).every(req => req.met));
-const score = computed(() => checkPasswordValidity(state.pass).filter(req => req.met).length)
-
+const score = computed(() => checkPasswordValidity(state.pass).filter(req => req.met).length);
+const wrongPassword = ref(false);
 
 const color = computed(() => {
   if (score.value === 0) return 'neutral'
@@ -326,6 +333,8 @@ const confirmEmail = async () => {
     if (res.isConfirmed) {
       emailConfirmed.value = true;
     }
+    signedUp.value = false;
+    validEmail.value = true;
   }
 };
 
@@ -347,26 +356,103 @@ const confirmEmailCode = async () => {
 const signedUp = ref(false);
 
 const signUp = async () => {
-  const res = await $fetch('api/auth/signup', {
+  const res = await $fetch<{ success: boolean }>('api/auth/signup', {
     method: 'POST',
     body: {
       email: state.email,
       pass: state.pass
     } 
   });
-  console.log(res);
-  signedUp.value = true;
+  if (res.success) {
+    signedUp.value = true;
+    emailExists.value = true;
+    emailConfirmed.value = false;
+  }
 };
 
 const logIn = async () => {
-  const res = await $fetch('api/auth/login', {
+  try {
+    const res = await $fetch<{
+      success: boolean,
+      accessToken: string,
+      idToken: string,
+      refreshToken: string,
+      expiresIn: number,
+      user: {
+        email: string,
+        type: string,
+        createdAt: Date
+      }
+    }>('api/auth/login', {
+      method: 'POST',
+      body: {
+        email: state.email,
+        pass: state.pass
+      } 
+    });
+    if (res.success) {
+      auth.isAuth = true;
+      auth.token = {
+        accessToken: res.accessToken,
+        idToken: res.idToken,
+        refreshToken: res.refreshToken,
+        issuedAt: new Date(),
+        expiresIn: res.expiresIn,
+        expiresAt: new Date(res.expiresIn * 1000)
+      };
+      auth.user = res.user;
+      login.success();
+      navigateTo('/');
+    }
+    
+  } catch {
+    wrongPassword.value = true;
+    login.error();
+  }
+};
+
+const forgotPasswordStep = ref(false);
+const forgotNewPassword = ref(false);
+
+const verifyForgotasswordCode = () => {
+  const codeRegex = /^[0-9]{6}$/;
+  if (codeRegex.test(emailCode.value)) {
+    forgotNewPassword.value = true;
+    forgotPasswordStep.value = false;
+  }
+}
+
+const forgotPassword = async () => {
+  state.pass = '';
+  forgotPasswordStep.value = true;
+  await $fetch<{ success: boolean }>('api/auth/forgot-password', {
     method: 'POST',
     body: {
-      email: state.email,
-      pass: state.pass
-    } 
+      email: state.email
+    }
   });
-  console.log(res);
+};
+
+const resetPassword = async () => {
+  try {
+    const res = await $fetch<{ success: boolean }>('api/auth/reset-password', {
+      method: 'POST',
+      body: {
+        email: state.email,
+        code: emailCode.value,
+        newPassword: state.pass
+      }
+    });
+    if (res.success) {
+      emailConfirmed.value = true;
+      forgotNewPassword.value = false;
+      return;
+    }
+  } catch {
+    login.error();
+    forgotNewPassword.value = false;
+    forgotPasswordStep.value = true;
+  }
 };
 
 const goBackToEmail = () => {

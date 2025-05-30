@@ -9,9 +9,11 @@ export default {
   auth: {
     email: 'Email',
     pass: 'Password',
-    createPass: 'Create a secure password',
+    createPass: 'Create a secure password to sign up',
     verificationCode: 'Email verification code',
     verificationCodeDescription: 'Please, enter the verification code sent to your email',
+    forgotPass: 'I forgot my password',
+    newPass: 'Create a new strong password',
   },
   name: 'Name',
   email: 'Email',

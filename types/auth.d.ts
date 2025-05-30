@@ -15,4 +15,7 @@ interface AuthToken {
   accessToken: string;
   idToken: string;
   refreshToken: string;
+  issuedAt: Date | null;
+  expiresIn: number;
+  expiresAt: Date | null;
 }
