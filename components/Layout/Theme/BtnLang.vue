@@ -1,5 +1,5 @@
 <template>
-  <UPopover mode="hover" class="z-50">
+  <UPopover class="z-50">
     <CommonBtnIcon :icon="selectedLang.icon" class="rounded-full"/>
     <template #content>
       <div class="px-2 py-1">
@@ -29,18 +29,20 @@ const { locale } = useI18n();
 const { ui } = useStore();
 const langs = useLangs();
 
+
+
 const selectedLang = ref(langs[ui.iLocale]);
 
 watch(selectedLang, (v) => {
   ui.locale = v.value;
-  locale.value = v.value;
+  locale.value = v.value as LangCode;
   langs.forEach((lang: LangOption, i: number) => {
     if (lang.value === v.value) { ui.iLocale = i; }
   });
 }, { immediate: true });
 
 onMounted(() => {
-  locale.value = ui.locale;
+  locale.value = ui.locale as LangCode;
   selectedLang.value = langs[ui.iLocale];
 });
 

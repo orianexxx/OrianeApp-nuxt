@@ -1,7 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-05-15',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   ssr: false,
   app: {
     baseURL: '/',
@@ -42,19 +42,17 @@ export default defineNuxtConfig({
       region: process.env.COGNITO_REGION,
       userPoolId: process.env.COGNITO_USER_POOL_ID,
       clientId: process.env.COGNITO_CLIENT_ID,
-      // (if you later use a client secret)
       clientSecret: process.env.COGNITO_CLIENT_SECRET || '',
       redirectUri: process.env.COGNITO_REDIRECT_URI || 'http://localhost:3000/api/auth/callback',
-      logoutUri: process.env.COGNITO_LOGOUT_URI || 'http://localhost:3000'
+      logoutUri: process.env.COGNITO_LOGOUT_URI || 'http://localhost:3000/api/auth/logout'
     },
-    jwtCookieName: process.env.JWT_COOKIE_NAME || 'auth_token'
+    jwtCookieName: process.env.JWT_COOKIE_NAME || 'oriane_auth'
   },
   uiPro: {
     license: process.env.NUXT_UI_PRO_LICENSE
   },
   css: ['~/assets/css/main.css'],
   modules: [
-    '@nuxt/content',
     '@nuxt/fonts',
     '@nuxt/image',
     '@nuxt/test-utils',
@@ -76,7 +74,7 @@ export default defineNuxtConfig({
     storage: 'localStorage'
   },
   i18n: {
-    langDir: '../locales/',
+    langDir: '../i18n',
     defaultLocale: 'en',
     locales: [
       { code: 'en', iso: 'en-US', file: 'en.ts' },

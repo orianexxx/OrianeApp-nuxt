@@ -1,4 +1,4 @@
-/* eslint-disable max-len */
+ 
 export default {
   title: 'Oriane App',
   description: '',
@@ -7,6 +7,8 @@ export default {
     copyright: '© Oriane Inc. Todos los derechos reservados.'
   },
   name: 'Nombre',
+  email: 'Email',
+  pass: 'Contraseña',
   addName: 'Agregar nombre del nuevo tipo de documento',
   prompt: 'Prompt',
   addPrompt: 'Agregar la solicitud para el nuevo tipo de documento',
@@ -19,8 +21,6 @@ export default {
   loading: 'Cargando',
   login: 'Iniciar sesión',
   logout: 'Cerrar sesión',
-  user: 'Nombre de usuario',
-  pass: 'Contraseña',
   processQueue: 'Procesando la cola',
   docType: 'Tipo de documento',
   newType: 'Nuevo tipo de documento',

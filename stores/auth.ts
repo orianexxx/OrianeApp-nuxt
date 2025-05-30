@@ -1,19 +1,34 @@
 export const useAuthStore = defineStore('oriane.auth', {
   persist: true,
-  state: () => ({
+  state: (): AuthState => ({
     isAuth: false,
-    type: 'Basic',
-    token: '',
-    user: {}
+    token: {
+      accessToken: '',
+      idToken: '',
+      refreshToken: ''
+    },
+    user: {
+      id: '',
+      email: '',
+      type: '',
+      createdAt: null
+    }
   }),
   actions: {
     logout () {
       this.isAuth = false;
-      this.token = '';
-      this.user = {};
+      this.token = {
+        accessToken: '',
+        idToken: '',
+        refreshToken: ''
+      };
+      this.user = {
+        id: '',
+        email: '',
+        type: '',
+        createdAt: null
+      };
       navigateTo('/login');
     }
   }
 });
-
-export default useAuthStore;

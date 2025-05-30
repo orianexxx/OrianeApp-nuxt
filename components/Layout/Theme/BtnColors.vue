@@ -1,5 +1,5 @@
 <template>
-  <UPopover  id="btn-theme-colors" key="btn-th-colors" class="z-50" :ui="{ content: `bg-${ui.background}`, header: `bg-${ui.background}`}">
+  <UPopover  id="btn-theme-colors" key="btn-th-colors" class="z-50" :ui="{ content: `bg-${ui.background}` }">
     <CommonBtnIcon icon="i-heroicons-paint-brush-solid" class="rounded-full" />
     <template #content>
       <UCard :class="`!bg-${ui.background} dark:!bg-${ui.background}`">

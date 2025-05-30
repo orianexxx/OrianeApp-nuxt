@@ -114,7 +114,7 @@ let videoUIDCounter = 0;
 
 const onVideoLoaded = (uniqueId: string) => {
   setTimeout(() => {
-    if (videoLoadedStates.value.hasOwnProperty(uniqueId)) {
+    if (Object.prototype.hasOwnProperty.call(videoLoadedStates.value, uniqueId)) {
         videoLoadedStates.value[uniqueId] = true;
     }
   }, 300);

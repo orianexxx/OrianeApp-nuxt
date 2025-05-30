@@ -3,8 +3,8 @@
     class="w-96 min-h-28 relative overflow-hidden
       backdrop-filter backdrop-blur-md rounded-full
       transition-all duration-500 !bg-gray-200/20 dark:!bg-gray-800/20
-      shadow-md px-8 sm:px-12 border"
-    :class="`border-${ui.primary} shadow-${ui.secondary}`"
+      shadow-xs hover:shadow-md px-8 sm:px-12 border"
+    :class="[`border-${ui.primary} shadow-${ui.secondary}`, validEmail ? '!rounded-4xl h-80' : 'h-28']"
     @mouseenter="handleHover(true)"
   >
     <transition name="fade-scale" mode="out-in">
@@ -20,14 +20,17 @@
           class="h-16 w-16 text-green-500 animate-pulse"
         />
       </div>
-      <div v-else key="login" class="w-full h-full flex items-center justify-center">
+      <div v-else key="login" class="w-full h-full flex flex-col items-center justify-center">
         <transition name="slide-up-out">
-          <CommonTxtColor
-            v-if="!isHovered" class="text-center text-black dark:text-white
-              uppercase tracking-widest transition-all duration-500"
-          >
-            {{ $t('login') }}
-          </CommonTxtColor>
+          <div v-if="!isHovered" class="flex items-center justify-center gap-2 h-28">
+            <img :src="OrianeLogo" alt="Oriane Logo" class="h-10 w-10" >
+            <CommonTxtColor
+              class="text-center text-black dark:text-white text-4xl font-extrabold
+              uppercase tracking-widest transition-all duration-500 ml-2"
+            >
+              ORIANE
+            </CommonTxtColor>
+          </div>
         </transition>
       </div>
     </transition>
@@ -59,19 +62,17 @@
                   type="email"
                   required
                   autocomplete="email"
-                  :class="[
-                    'border border-black dark:border-white rounded-full transition-all duration-500 text-black dark:text-white',
-                    emailRegex.test(state.email) ? 'w-64' : 'w-72'
-                  ]"
+                  class="shadow-sm shadow-black dark:shadow-primary rounded-full transition-all duration-500"
+                  :class="emailRegex.test(state.email) ? 'w-64' : 'w-72'"
                   icon="i-heroicons-envelope"
-                  :ui="{ leadingIcon: 'text-black dark:text-white' }"
+                  :ui="{ leadingIcon: 'text-black dark:text-primary' }"
                   @keyup.enter="confirmEmail"
                 />       
                 <transition name="fade-scale">
-                  <CommonBtnGradient
+                  <CommonBtnIcon
                     v-if="emailRegex.test(state.email)"
                     type="button"
-                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full hover:shadow-lg shadow-white"
+                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm shadow-white"
                     icon="i-heroicons-arrow-right"
                     size="xs"
                     @click="confirmEmail"
@@ -80,7 +81,38 @@
               </div>
             </UFormField>
           </div>
-          <div v-else key="password-step" class="space-y-4 h-96">
+          <div v-else-if="emailExists" key="password-login-step" class="space-y-4 flex w-full">
+            <UFormField
+              :label="$t('email')"
+              class="mt-2 text-black dark:text-white"
+            >
+              <div class="flex justify-center items-center align-middle h-full w-full">
+                <UInput
+                  v-model="state.email"
+                  variant="none"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  class="shadow-sm shadow-black dark:shadow-primary rounded-full transition-all duration-500"
+                  :class="emailRegex.test(state.email) ? 'w-64' : 'w-72'"
+                  icon="i-heroicons-envelope"
+                  :ui="{ leadingIcon: 'text-black dark:text-primary' }"
+                  @keyup.enter="confirmEmail"
+                />       
+                <transition name="fade-scale">
+                  <CommonBtnIcon
+                    v-if="emailRegex.test(state.email)"
+                    type="button"
+                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm shadow-white"
+                    icon="i-heroicons-arrow-right"
+                    size="xs"
+                    @click="confirmEmail"
+                  />
+                </transition>
+              </div>
+            </UFormField>
+          </div>
+          <div v-else key="password-signup-step" class="space-y-4">
             <UFormField
               :label="$t('pass')"
               class="mt-2 text-black dark:text-white"
@@ -158,9 +190,11 @@
 import { z } from 'zod';
 import audFX2 from '~/assets/aud/check.flac';
 import audFX3 from '~/assets/aud/typing.mp3';
+import OrianeLogo from '~/public/Oriane.svg';
 
 const { auth, ui } = useStore();
 const { login } = useAlerts();
+const { login: loginAuth } = useAuth();
 const api = useApi();
 
 const state = reactive({
@@ -217,6 +251,7 @@ const handleHover = (hovering: boolean) => {
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const validEmail = ref(false);
 const validPassword = computed(() => state.pass.length > 8);
+const emailExists = ref(false);
 
 const goBackToLogin = () => {
   isHovered.value = false;
@@ -225,9 +260,15 @@ const goBackToLogin = () => {
   state.pass = '';
 };
 
-const confirmEmail = () => {
+const confirmEmail = async () => {
   if (emailRegex.test(state.email)) {
     validEmail.value = true;
+    emailExists.value = await $fetch<boolean>('api/auth/email', {
+      method: 'POST',
+      body: {
+        email: state.email
+      }
+    });
   }
 };
 
@@ -293,7 +334,7 @@ const onSubmit = async () => {
     // Assuming successful fetch means login is successful and res contains token or user data
     // The original code didn't seem to use `res` to call `logIn` with a new token.
     // If the token comes from `res`, you'd extract it here. For now, using the generated one.
-    logIn(token); // If login is successful, call logIn.
+    loginAuth({ username: state.email, password: state.pass }); // If login is successful, call logIn.
   } catch (e) {
     startError();
     auth.isAuth = false;
@@ -303,28 +344,28 @@ const onSubmit = async () => {
 };
 
 const isLogin = ref(false);
-const logIn = (token: string) => {
-  isLogin.value = true;
-  isHovered.value = false;
-  isHoveredAllowed.value = false;
-  audioLogin.volume = ui.volumeFX;
-  ui.playAudio(audioLogin);
-  auth.isAuth = true;
-  auth.$patch({ token }); // Assuming this persists the token
-  login.success();
+// const logIn = (token: string) => {
+//   isLogin.value = true;
+//   isHovered.value = false;
+//   isHoveredAllowed.value = false;
+//   audioLogin.volume = ui.volumeFX;
+//   ui.playAudio(audioLogin);
+//   auth.isAuth = true;
+//   auth.$patch({ token }); // Assuming this persists the token
+//   login.success();
 
-  // Optional: Reset form fields after successful login
-  // state.email = '';
-  // state.pass = '';
-  // validEmail.value = false;
+//   // Optional: Reset form fields after successful login
+//   // state.email = '';
+//   // state.pass = '';
+//   // validEmail.value = false;
 
-  // Automatically transition away from login success message after a delay
-  setTimeout(() => {
-    isLogin.value = false;
-    isHoveredAllowed.value = true;
-    // Potentially redirect or emit an event
-  }, loginTime);
-};
+//   // Automatically transition away from login success message after a delay
+//   setTimeout(() => {
+//     isLogin.value = false;
+//     isHoveredAllowed.value = true;
+//     // Potentially redirect or emit an event
+//   }, loginTime);
+// };
 
 // Utility sleep function if not globally available
 // const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
