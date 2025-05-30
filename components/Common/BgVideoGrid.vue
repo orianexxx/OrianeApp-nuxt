@@ -26,7 +26,10 @@
           <div
             class="scrolling-content flex flex-col"
             :class="auth.isAuth ? '' : column.animationClass"
-            :style="{ animationDuration: auth.isAuth ? '0s' : `${column.animationDuration}s` }"
+            :style="{
+              animationDuration: auth.isAuth ? '0s' : `${column.animationDuration}s`,
+              transform: auth.isAuth ? `translateY(${columnPositions[colIndex] ?? 0}px)` : ''
+            }"
           >
             <div
               v-for="videoItem in column.videos"
@@ -110,6 +113,7 @@ const allVideoUrls: string[] = Array.isArray(allVideosFromJson) ? allVideosFromJ
 const columnsWrapperRef = ref<HTMLDivElement | null>(null);
 const phoneVideoItemHeightPx = ref(250);
 const videoLoadedStates = ref<Record<string, boolean>>({});
+const columnPositions = ref<Record<number, number>>({});
 let videoUIDCounter = 0;
 
 const onVideoLoaded = (uniqueId: string) => {
@@ -248,6 +252,23 @@ const handleVideoMouseLeave = (event: MouseEvent) => {
   }
 };
 
+// Function to capture current column positions
+const captureColumnPositions = () => {
+  const columns = document.querySelectorAll('.scrolling-content');
+  columns.forEach((col, index) => {
+    const transform = window.getComputedStyle(col).transform;
+    const matrix = new DOMMatrix(transform);
+    columnPositions.value[index] = matrix.m42; // Get the Y translation value
+  });
+};
+
+// Watch for auth changes
+watch(() => auth.isAuth, (newVal) => {
+  if (newVal) {
+    captureColumnPositions();
+  }
+});
+
 onMounted(() => {
   calculateLayoutAndVideos();
   window.addEventListener('resize', calculateLayoutAndVideos);
@@ -276,9 +297,6 @@ const $t = (key: string) => key;
 </script>
 
 <style scoped>
-.fullscreen-video-scroller {
-  /* This container is fixed and covers the screen */
-}
 
 .video-column .scrolling-content {
   will-change: transform; /* Performance hint for animations */

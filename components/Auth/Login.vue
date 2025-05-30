@@ -251,8 +251,6 @@ import OrianeLogo from '~/public/Oriane.svg';
 
 const { auth, ui } = useStore();
 const { login } = useAlerts();
-const { login: loginAuth } = useAuth();
-const api = useApi();
 
 const state = reactive({
   email: '',
@@ -267,7 +265,6 @@ const emailConfirmed = ref(false);
 const isHovered = ref(false);
 const isHoveredAllowed = ref(true);
 const audioLogin = new Audio(audFX2);
-const audioError = new Audio(audFX3);
 
 const showPassword = ref(false);
 
@@ -401,6 +398,7 @@ const logIn = async () => {
         expiresAt: new Date(res.expiresIn * 1000)
       };
       auth.user = res.user;
+      audioLogin.play();
       login.success();
       navigateTo('/');
     }
@@ -460,99 +458,10 @@ const goBackToEmail = () => {
   state.pass = '';
 };
 
-watch(validPassword, (v) => {
-  if (v) {
-    // Password is valid
-  }
-});
-
 const schema = z.object({
   email: z.string().email({ message: 'Invalid email format' }), // Added message for zod
   pass: z.string().min(1, { message: 'Password is required' }) // Ensure pass is not empty for schema
 });
-
-const loginTime = 2000;
-const errorTime = 5000;
-const isError = ref(false);
-const startError = () => {
-  login.error(); // Assuming this shows a generic error message
-  isError.value = true;
-  isHovered.value = false; // Potentially hide form on error
-  isHoveredAllowed.value = false;
-  audioError.volume = ui.volumeFX;
-  ui.playAudio(audioError);
-  // Reset form state on error might be good UX
-  state.email = '';
-  state.pass = '';
-  validEmail.value = false;
-};
-
-const endError = async () => {
-  await sleep(errorTime);
-  isError.value = false;
-  isHoveredAllowed.value = true;
-};
-
-const onSubmit = async () => {
-  // Zod schema validation will be triggered by UForm automatically.
-  // If it fails, UForm might show errors, and this onSubmit won't be called.
-  // If you need to manually trigger or check:
-  // const result = schema.safeParse(state);
-  // if (!result.success) {
-  //   // Handle validation errors, e.g., through UForm's error display
-  //   return;
-  // }
-
-  const token = btoa(`${state.email}:${state.pass}`);
-  const authorization = `${auth.type} ${token}`;
-  try {
-    // const res = await $fetch<DocumentTypes>(api.loginURL(), { // Assuming DocumentTypes is defined
-    const res = await $fetch(api.loginURL(), { // Using $fetch without specific type if not critical here
-      method: 'POST', // Or appropriate HTTP method
-      headers: {
-        Authorization: authorization
-      },
-      // body: { email: state.email, pass: state.pass } // Often APIs expect JSON body
-    });
-    // Assuming successful fetch means login is successful and res contains token or user data
-    // The original code didn't seem to use `res` to call `logIn` with a new token.
-    // If the token comes from `res`, you'd extract it here. For now, using the generated one.
-    loginAuth({ username: state.email, password: state.pass }); // If login is successful, call logIn.
-  } catch (e) {
-    startError();
-    auth.isAuth = false;
-    auth.token = '';
-    await endError(); // Call endError after starting error procedure
-  }
-};
-
-const isLogin = ref(false);
-// const logIn = (token: string) => {
-//   isLogin.value = true;
-//   isHovered.value = false;
-//   isHoveredAllowed.value = false;
-//   audioLogin.volume = ui.volumeFX;
-//   ui.playAudio(audioLogin);
-//   auth.isAuth = true;
-//   auth.$patch({ token }); // Assuming this persists the token
-//   login.success();
-
-//   // Optional: Reset form fields after successful login
-//   // state.email = '';
-//   // state.pass = '';
-//   // validEmail.value = false;
-
-//   // Automatically transition away from login success message after a delay
-//   setTimeout(() => {
-//     isLogin.value = false;
-//     isHoveredAllowed.value = true;
-//     // Potentially redirect or emit an event
-//   }, loginTime);
-// };
-
-// Utility sleep function if not globally available
-// const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-// Removed as it's likely globally available from your setup (useStore, useAlerts, etc.)
 
 </script>
 
