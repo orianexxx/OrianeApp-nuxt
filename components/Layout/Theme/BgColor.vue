@@ -2,7 +2,7 @@
   <UPopover v-model="isOpen" class="z-50">
     <UButton 
       class="w-5 h-5 rounded-full border-2 z-50"
-      :class="`bg-${ui.primary}`"
+      :class="`bg-${ui.color.background}`"
     />
     <template #content>
       <div class="p-2 px-4">

@@ -1,5 +1,6 @@
 {
-  "name": "nuxt-app",
+  "name": "oriane-app",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,12 +11,12 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.817.0",
     "@iconify-json/circle-flags": "^1.2.5",
     "@iconify-json/line-md": "^1.2.5",
     "@iconify-json/material-symbols": "^1.1.61",
     "@iconify-json/pepicons-pop": "^1.1.8",
     "@iconify-json/svg-spinners": "^1.2.2",
-    "@nuxt/content": "^3.5.1",
     "@nuxt/eslint": "^1.4.1",
     "@nuxt/fonts": "^0.11.4",
     "@nuxt/image": "^1.10.0",
@@ -28,6 +29,7 @@
     "@pinia/nuxt": "^0.11.0",
     "@tweenjs/tween.js": "^25.0.0",
     "@unhead/vue": "^2.0.3",
+    "aws-jwt-verify": "^5.1.0",
     "cookie": "^1.0.2",
     "ejs": "^3.1.10",
     "eslint": "^9.0.0",

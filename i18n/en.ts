@@ -1,4 +1,4 @@
-/* eslint-disable max-len */
+ 
 export default {
   title: 'Oriane App',
   description: '',
@@ -6,7 +6,19 @@ export default {
   footer: {
     copyright: '© Oriane Inc. All rights reserved.'
   },
+  auth: {
+    email: 'Email',
+    pass: 'Password',
+    createPass: 'Create a secure password to sign up',
+    verificationCode: 'Email verification code',
+    verificationCodeDescription: 'Please, enter the verification code sent to your email',
+    forgotPass: 'I forgot my password',
+    newPass: 'Create a new strong password',
+  },
   name: 'Name',
+  email: 'Email',
+  pass: 'Password',
+  createPass: 'Create a secure password',
   addName: 'Add name for the new document type',
   prompt: 'Prompt',
   addPrompt: 'Add the prompt for the new document type',
@@ -19,8 +31,6 @@ export default {
   loading: 'Loading',
   login: 'Login',
   logout: 'Logout',
-  user: 'Username',
-  pass: 'Password',
   processQueue: 'Processing queue',
   docType: 'Document type',
   newType: 'New document type',
@@ -133,7 +143,6 @@ export default {
     deleteType: {
       success: {
         title: 'Document type deleted successfully',
-        desc: 'The document type was deleted successfully'
       },
       error: {
         title: 'Error deleting document type',

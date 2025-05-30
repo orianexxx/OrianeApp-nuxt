@@ -1,5 +1,5 @@
 <template>
-  <UPopover mode="hover" class="z-50">
+  <UPopover class="z-50">
     <CommonBtnIcon :icon="themeIcon" class="rounded-full"/>
     <template #content>
       <div class="p-2">

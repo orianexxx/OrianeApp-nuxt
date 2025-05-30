@@ -25,8 +25,11 @@
         >
           <div
             class="scrolling-content flex flex-col"
-            :class="column.animationClass"
-            :style="{ animationDuration: `${column.animationDuration}s` }"
+            :class="auth.isAuth ? '' : column.animationClass"
+            :style="{
+              animationDuration: auth.isAuth ? '0s' : `${column.animationDuration}s`,
+              transform: auth.isAuth ? `translateY(${columnPositions[colIndex] ?? 0}px)` : `translateY(${columnPositions[colIndex] ?? 0}px)`
+            }"
           >
             <div
               v-for="videoItem in column.videos"
@@ -68,7 +71,7 @@
 import allVideosFromJson from '@/assets/vid/links.json';
 
 
-const { ui } = useStore();
+const { ui, auth } = useStore();
 
 interface VideoItem {
   id: string;
@@ -110,11 +113,12 @@ const allVideoUrls: string[] = Array.isArray(allVideosFromJson) ? allVideosFromJ
 const columnsWrapperRef = ref<HTMLDivElement | null>(null);
 const phoneVideoItemHeightPx = ref(250);
 const videoLoadedStates = ref<Record<string, boolean>>({});
+const columnPositions = ref<Record<number, number>>({});
 let videoUIDCounter = 0;
 
 const onVideoLoaded = (uniqueId: string) => {
   setTimeout(() => {
-    if (videoLoadedStates.value.hasOwnProperty(uniqueId)) {
+    if (Object.prototype.hasOwnProperty.call(videoLoadedStates.value, uniqueId)) {
         videoLoadedStates.value[uniqueId] = true;
     }
   }, 300);
@@ -248,6 +252,25 @@ const handleVideoMouseLeave = (event: MouseEvent) => {
   }
 };
 
+// Function to capture current column positions
+const captureColumnPositions = () => {
+  const columns = document.querySelectorAll('.scrolling-content');
+  columns.forEach((col, index) => {
+    const transform = window.getComputedStyle(col).transform;
+    const matrix = new DOMMatrix(transform);
+    columnPositions.value[index] = matrix.m42; // Get the Y translation value
+    // Set the current position for the animation
+    (col as HTMLElement).style.setProperty('--current-position', `${(matrix.m42 / col.clientHeight) * 100}%`);
+  });
+};
+
+// Watch for auth changes
+watch(() => auth.isAuth, (newVal) => {
+  if (newVal) {
+    captureColumnPositions();
+  }
+});
+
 onMounted(() => {
   calculateLayoutAndVideos();
   window.addEventListener('resize', calculateLayoutAndVideos);
@@ -276,9 +299,6 @@ const $t = (key: string) => key;
 </script>
 
 <style scoped>
-.fullscreen-video-scroller {
-  /* This container is fixed and covers the screen */
-}
 
 .video-column .scrolling-content {
   will-change: transform; /* Performance hint for animations */
@@ -298,19 +318,19 @@ const $t = (key: string) => key;
 
 @keyframes scrollUp {
   0% {
-    transform: translateY(0%);
+    transform: translateY(var(--current-position, 0%));
   }
   100% {
-    transform: translateY(-50%);
+    transform: translateY(calc(var(--current-position, 0%) - 50%));
   }
 }
 
 @keyframes scrollDown {
   0% {
-    transform: translateY(-50%);
+    transform: translateY(var(--current-position, -50%));
   }
   100% {
-    transform: translateY(0%);
+    transform: translateY(calc(var(--current-position, -50%) + 50%));
   }
 }
 

@@ -1,7 +1,7 @@
 <template>
   <footer class="bg-transparent fixed bottom-0 w-full h-12 flex items-center justify-center">
     <div 
-      class="text-sm opacity-70 mx-2 flex text-gray-500 font-semibold hover:dark:text-white
+      class="text-sm opacity-70 mx-2 flex text-black dark:text-white font-semibold hover:dark:text-white
         hover:text-black"
     >
       <span class="sm:block hidden">

@@ -2,13 +2,15 @@ declare module 'prismjs';
 declare module 'dompurify';
 
 interface Window {
-  YT: any;
+  YT: unknown;
   onYouTubeIframeAPIReady: () => void;
 }
 
+type $t = (key: string) => string;
+
 type MultiType = string | number | boolean | object | null | undefined;
 
-type ISO639 = 'en' | 'es' | 'fr' | 'it' | 'pt' | 'ch';
+type LangCode = 'en' | 'es' | 'fr';
 
 type Color = 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' |    
   'indigo' | 'purple' | 'pink' | 'neutral' | 'white' | 'black' | 'transparent';
@@ -24,7 +26,7 @@ interface YMD {
 }
 
 interface LangOption {
-  value: ISO639;
+  value: LangCode;
   label: string;
   icon: string;
 }

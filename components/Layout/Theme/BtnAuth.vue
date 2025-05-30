@@ -1,5 +1,5 @@
 <template>
-  <UPopover mode="hover" class="z-50">
+  <UPopover class="z-50">
     <CommonBtnIcon
       v-if="auth.isAuth"
       icon="i-heroicons-lock-open-16-solid"

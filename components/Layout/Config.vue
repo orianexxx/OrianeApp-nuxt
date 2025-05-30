@@ -5,12 +5,21 @@
         justify-center items-center border-gray-500/10 p-2 border rounded-full"
     >
       <LayoutTheme />
+      <div v-if="auth.isAuth" class="ml-4">
+        <UButton
+          icon="i-heroicons-arrow-right-on-rectangle"
+          variant="ghost"
+          size="sm"
+          class="text-gray-500 dark:text-gray-400 rounded-full"
+          @click="auth.logout"
+        />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 
-
+const { auth } = useStore();
 
 </script>
