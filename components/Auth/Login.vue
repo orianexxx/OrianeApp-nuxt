@@ -3,8 +3,8 @@
     class="w-96 min-h-28 relative overflow-hidden
       backdrop-filter backdrop-blur-md rounded-full
       transition-all duration-500 !bg-gray-200/20 dark:!bg-gray-800/20
-      shadow-xs hover:shadow-md px-8 sm:px-12 border"
-    :class="[`border-${ui.primary} shadow-${ui.secondary}`, validEmail ? '!rounded-4xl h-80' : 'h-28']"
+      shadow-sm hover:shadow-smpx-8 sm:px-12 border"
+    :class="[`border-${ui.color.primary} shadow-${ui.color.secondary}`, validEmail && !emailExists ? '!rounded-[80px] h-60' : 'h-28']"
     @mouseenter="handleHover(true)"
   >
     <transition name="fade-scale" mode="out-in">
@@ -44,7 +44,7 @@
       >
         <div class="absolute top-3 right-12">
           <UIcon 
-            :name="'i-heroicons-arrow-down'"
+            :name="'i-heroicons-x-mark'"
             class="h-4 w-4 text-black dark:text-white transition-all duration-300"
             @click="validEmail ? goBackToEmail() : goBackToLogin()"
           />
@@ -52,7 +52,7 @@
         <transition :name="validEmail ? 'slide-up' : 'slide-down'" mode="out-in">
           <div v-if="!validEmail" key="email-step" class="space-y-4 flex w-full">
             <UFormField
-              :label="$t('email')"
+              :label="$t('auth.email')"
               class="mt-2 text-black dark:text-white"
             >
               <div class="flex justify-center items-center align-middle h-full w-full">
@@ -62,17 +62,18 @@
                   type="email"
                   required
                   autocomplete="email"
-                  class="shadow-sm shadow-black dark:shadow-primary rounded-full transition-all duration-500"
-                  :class="emailRegex.test(state.email) ? 'w-64' : 'w-72'"
+                  class="shadow-sm rounded-full transition-all duration-500"
+                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-${ui.color.primary}`]"
                   icon="i-heroicons-envelope"
-                  :ui="{ leadingIcon: 'text-black dark:text-primary' }"
+                  :ui="{ leadingIcon: `text-${ui.color.primary}` }"
                   @keyup.enter="confirmEmail"
                 />       
                 <transition name="fade-scale">
                   <CommonBtnIcon
                     v-if="emailRegex.test(state.email)"
                     type="button"
-                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm shadow-white"
+                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
+                    :class="`shadow-${ui.color.primary}`"
                     icon="i-heroicons-arrow-right"
                     size="xs"
                     @click="confirmEmail"
@@ -81,40 +82,87 @@
               </div>
             </UFormField>
           </div>
-          <div v-else-if="emailExists" key="password-login-step" class="space-y-4 flex w-full">
+          <div v-else-if="emailExists && emailConfirmed" key="password-login-step" class="space-y-4 flex w-full">
             <UFormField
-              :label="$t('email')"
+              :label="$t('auth.pass')"
               class="mt-2 text-black dark:text-white"
             >
               <div class="flex justify-center items-center align-middle h-full w-full">
                 <UInput
-                  v-model="state.email"
+                  v-model="state.pass"
                   variant="none"
-                  type="email"
+                  :type="showPassword ? 'text' : 'password'"
                   required
-                  autocomplete="email"
-                  class="shadow-sm shadow-black dark:shadow-primary rounded-full transition-all duration-500"
-                  :class="emailRegex.test(state.email) ? 'w-64' : 'w-72'"
-                  icon="i-heroicons-envelope"
-                  :ui="{ leadingIcon: 'text-black dark:text-primary' }"
-                  @keyup.enter="confirmEmail"
-                />       
+                  autocomplete="current-password"
+                  :class="[
+                    'shadow-sm rounded-full transition-all duration-500 text-black dark:text-white',
+                    validPassword ? 'w-64' : 'w-72',
+                    `shadow-${ui.color.primary}`
+                  ]"
+                  icon="i-heroicons-key"
+                  :trailing-icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'"
+                  :ui="{ leadingIcon: `text-${ui.color.primary}`, trailingIcon: 'text-black dark:text-white' }"
+                  :trailing-icon-click="togglePasswordVisibility"
+                  @keyup.enter="logIn"
+                />
                 <transition name="fade-scale">
                   <CommonBtnIcon
-                    v-if="emailRegex.test(state.email)"
-                    type="button"
-                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm shadow-white"
-                    icon="i-heroicons-arrow-right"
+                    v-if="validPassword"
+                    type="submit"
+                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm !border-t"
+                    :class="`shadow-${ui.color.primary} hover:bg-${ui.color.primary}/70 hover:!text-white !border-${ui.color.secondary}`"
+                    icon="i-heroicons-rocket-launch-16-solid"
                     size="xs"
-                    @click="confirmEmail"
+                    @click="logIn"
                   />
                 </transition>
               </div>
             </UFormField>
           </div>
-          <div v-else key="password-signup-step" class="space-y-4">
+          <div v-else-if="emailExists && !emailConfirmed" key="email-not-confirmed-step" class="space-y-4 flex w-full">
             <UFormField
-              :label="$t('pass')"
+              :label="$t('auth.verificationCode')"
+              class="mt-2 text-black dark:text-white"
+            >
+              <div class="flex justify-center items-center align-middle h-full w-full">
+                <UInput
+                  v-model="emailCode"
+                  type="password"
+                  variant="none"
+                  required
+                  class="shadow-sm rounded-full transition-all duration-500"
+                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-${ui.color.primary}`]"
+                  icon="i-heroicons-check-circle"
+                  :ui="{ leadingIcon: `text-${ui.color.primary}` }"
+                  @keyup.enter="confirmEmailCode"
+                />       
+                <transition name="fade-scale">
+                  <CommonBtnIcon
+                    v-if="emailRegex.test(state.email)"
+                    type="button"
+                    class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
+                    :class="`shadow-${ui.color.primary}`"
+                    icon="i-heroicons-arrow-right"
+                    size="xs"
+                    @click="confirmEmailCode"
+                  />
+                </transition>
+              </div>
+              <p class="mt-2 w-full text-xs text-black dark:text-white/80">
+                {{ $t('auth.verificationCodeDescription') }}
+              </p>
+            </UFormField>
+          </div>
+          <div v-else-if="!signedUp" key="password-signup-step" class="space-y-4">
+            <div class="absolute top-3 right-12">
+              <UIcon 
+                :name="'i-heroicons-arrow-left'"
+                class="h-4 w-4 text-black dark:text-white transition-all duration-300"
+                @click="goBackToEmail()"
+              />
+            </div>
+            <UFormField
+              :label="$t('auth.createPass')"
               class="mt-2 text-black dark:text-white"
             >
               <div class="flex flex-col space-y-2">
@@ -126,43 +174,39 @@
                     required
                     autocomplete="current-password"
                     :class="[
-                      'border border-black dark:border-white rounded-full transition-all duration-500 text-black dark:text-white',
-                      validPassword ? 'w-64' : 'w-72'
+                      'shadow-sm rounded-full transition-all duration-500 text-black dark:text-white',
+                      validPassword ? 'w-64' : 'w-72',
+                      `shadow-${ui.color.primary}`
                     ]"
                     icon="i-heroicons-key"
                     :trailing-icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'"
-                    :ui="{ leadingIcon: 'text-black dark:text-white', trailingIcon: 'text-black dark:text-white' }"
+                    :ui="{ leadingIcon: `text-${ui.color.primary}`, trailingIcon: 'text-black dark:text-white' }"
                     :trailing-icon-click="togglePasswordVisibility"
                     @keyup.enter="onSubmit"
                   />
                   <transition name="fade-scale">
-                    <CommonBtnGradient
+                    <CommonBtnIcon
                       v-if="validPassword"
                       type="submit"
-                      class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full hover:shadow-lg shadow-white"
+                      class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
+                      :class="`shadow-${ui.color.primary} hover:bg-${ui.color.primary} hover:text-white border-none`"
                       icon="i-heroicons-rocket-launch-16-solid"
                       size="xs"
-                      @click="onSubmit"
+                      @click="signUp"
                     />
                   </transition>
                 </div>
-
                 <UProgress
                   :color="color"
                   :indicator="text"
                   :model-value="score"
-                  :max="4"
-                  size="sm"
+                  :max="5"
+                  size="xs"
                   class="w-full"
                 />
-
-                <p id="password-strength" class="text-sm font-medium text-black dark:text-white">
-                  {{ text }}. Must contain:
-                </p>
-
                 <ul class="space-y-1" aria-label="Password requirements">
                   <li
-                    v-for="(req, index) in strength"
+                    v-for="(req, index) in checkPasswordValidity(state.pass)"
                     :key="index"
                     class="flex items-center gap-0.5"
                     :class="req.met ? 'text-success' : 'text-muted'"
@@ -178,6 +222,11 @@
                 </ul>
               </div>
             </UFormField>
+          </div>
+          <div v-else-if="signedUp" key="signed-up-step" class="space-y-4 flex w-full">
+            <p class="text-black dark:text-white">
+              {{ $t('auth.signedUp') }}
+            </p> 
           </div>
         </transition>
       </UForm>
@@ -197,10 +246,16 @@ const { login } = useAlerts();
 const { login: loginAuth } = useAuth();
 const api = useApi();
 
+
 const state = reactive({
   email: '',
   pass: ''
 });
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const validEmail = ref(false);
+const emailExists = ref(false);
+const emailConfirmed = ref(false);
 
 const isHovered = ref(false);
 const isHoveredAllowed = ref(true);
@@ -209,19 +264,20 @@ const audioError = new Audio(audFX3);
 
 const showPassword = ref(false);
 
-function checkStrength(str: string) {
+const checkPasswordValidity = (str: string) => {
   const requirements = [
     { regex: /.{8,}/, text: 'At least 8 characters' },
     { regex: /\d/, text: 'At least 1 number' },
     { regex: /[a-z]/, text: 'At least 1 lowercase letter' },
-    { regex: /[A-Z]/, text: 'At least 1 uppercase letter' }
+    { regex: /[A-Z]/, text: 'At least 1 uppercase letter' },
+    { regex: /[!@#$%^&*]/, text: 'At least 1 special character (!@#$%^&*)' }
   ]
-
   return requirements.map(req => ({ met: req.regex.test(str), text: req.text }))
 }
 
-const strength = computed(() => checkStrength(state.pass))
-const score = computed(() => strength.value.filter(req => req.met).length)
+const validPassword = computed(() => checkPasswordValidity(state.pass).every(req => req.met));
+const score = computed(() => checkPasswordValidity(state.pass).filter(req => req.met).length)
+
 
 const color = computed(() => {
   if (score.value === 0) return 'neutral'
@@ -248,11 +304,6 @@ const handleHover = (hovering: boolean) => {
   }
 };
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const validEmail = ref(false);
-const validPassword = computed(() => state.pass.length > 8);
-const emailExists = ref(false);
-
 const goBackToLogin = () => {
   isHovered.value = false;
   validEmail.value = false;
@@ -262,14 +313,60 @@ const goBackToLogin = () => {
 
 const confirmEmail = async () => {
   if (emailRegex.test(state.email)) {
-    validEmail.value = true;
-    emailExists.value = await $fetch<boolean>('api/auth/email', {
+    const res = await $fetch<{ exists: boolean, isConfirmed: boolean }>('api/auth/email', {
       method: 'POST',
       body: {
         email: state.email
       }
     });
+    if (res.exists) {
+      emailExists.value = true;
+      validEmail.value = true;
+    }
+    if (res.isConfirmed) {
+      emailConfirmed.value = true;
+    }
   }
+};
+
+const emailCode = ref('');
+
+const confirmEmailCode = async () => {
+  const res = await $fetch<{ success: boolean }>('api/auth/confirm-email', {
+    method: 'POST',
+    body: {
+      email: state.email,
+      code: emailCode.value
+    }
+  });
+  if (res.success) {
+    emailConfirmed.value = true;
+  }
+};
+
+const signedUp = ref(false);
+
+const signUp = async () => {
+  const res = await $fetch('api/auth/signup', {
+    method: 'POST',
+    body: {
+      email: state.email,
+      pass: state.pass
+    } 
+  });
+  console.log(res);
+  signedUp.value = true;
+};
+
+const logIn = async () => {
+  const res = await $fetch('api/auth/login', {
+    method: 'POST',
+    body: {
+      email: state.email,
+      pass: state.pass
+    } 
+  });
+  console.log(res);
 };
 
 const goBackToEmail = () => {

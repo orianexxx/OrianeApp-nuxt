@@ -4,6 +4,12 @@ export const useUIStore = defineStore('oriane.ui', {
     key: 0,
     logoURL: 'https://oriane.xyz/',
     isDark: false,
+    color: {
+      primary: 'slate-500',
+      secondary: 'purple-500',
+      background: 'stone-900',
+      neutral: 'stone-500',
+    },
     primary: 'slate',
     secondary: 'purple',
     background: 'stone-900',

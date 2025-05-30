@@ -6,6 +6,8 @@ interface Window {
   onYouTubeIframeAPIReady: () => void;
 }
 
+type $t = (key: string) => string;
+
 type MultiType = string | number | boolean | object | null | undefined;
 
 type LangCode = 'en' | 'es' | 'fr';

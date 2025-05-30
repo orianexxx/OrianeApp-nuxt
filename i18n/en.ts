@@ -6,9 +6,17 @@ export default {
   footer: {
     copyright: '© Oriane Inc. All rights reserved.'
   },
+  auth: {
+    email: 'Email',
+    pass: 'Password',
+    createPass: 'Create a secure password',
+    verificationCode: 'Email verification code',
+    verificationCodeDescription: 'Please, enter the verification code sent to your email',
+  },
   name: 'Name',
   email: 'Email',
   pass: 'Password',
+  createPass: 'Create a secure password',
   addName: 'Add name for the new document type',
   prompt: 'Prompt',
   addPrompt: 'Add the prompt for the new document type',

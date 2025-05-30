@@ -65,11 +65,17 @@ export default defineEventHandler(async (event: H3Event) => {
     const command = new ListUsersCommand(params);
     const response = await cognitoClient.send(command);
 
-    if (response.Users && response.Users.length > 0) {
-      return { exists: true };
-    } else {
-      return { exists: false };
+    let exists = false;
+    if (response.Users && response.Users.length > 0 ) {
+      exists = true;
+    } 
+    let isConfirmed = false;
+    if (exists && response?.Users?.[0]?.UserStatus === 'CONFIRMED') {
+      isConfirmed = true;
     }
+
+    return { exists, isConfirmed };
+    
   } catch (error: unknown) {
     console.error('Cognito ListUsers Error:', error);
     // Avoid leaking detailed error information unless necessary for specific client handling.

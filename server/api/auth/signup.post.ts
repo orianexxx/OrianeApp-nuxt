@@ -12,25 +12,9 @@ import { defineEventHandler, readBody, createError } from 'h3';
 import type { H3Event } from 'h3';
 import { createHmac } from 'crypto';
 
-interface RuntimeConfigCognito {
-  region: string;
-  clientId: string;
-  clientSecret?: string;
-  userPoolId: string; // Important for sign-up, though not directly in SignUpCommand
-}
-
-interface MyRuntimeConfig {
-  cognito: RuntimeConfigCognito;
-  // other runtime configs
-}
-
 interface SignUpRequestBody {
   email: string;
-  password: string;
-  given_name?: string;
-  family_name?: string;
-  // Add other attributes you want to collect during sign-up
-  // phone_number?: string; // Example: remember to format E.164
+  pass: string;
 }
 
 function calculateSecretHash(
@@ -44,10 +28,10 @@ function calculateSecretHash(
 }
 
 export default defineEventHandler(async (event: H3Event) => {
-  const runtimeConfig = useRuntimeConfig(event) as MyRuntimeConfig;
+  const runtimeConfig = useRuntimeConfig(event);
   const { cognito } = runtimeConfig;
 
-  if (!cognito || !cognito.region || !cognito.clientId || !cognito.userPoolId) {
+  if (!cognito || !cognito.region || !cognito.clientId || !cognito.userPoolId || !cognito.clientSecret) {
     console.error('Cognito configuration is missing or incomplete for sign-up.');
     throw createError({
       statusCode: 500,
@@ -56,16 +40,15 @@ export default defineEventHandler(async (event: H3Event) => {
   }
 
   const body = await readBody<SignUpRequestBody>(event);
-  const { email, password, given_name, family_name } = body; // Destructure other attributes as needed
+  const { email, pass } = body; // Destructure other attributes as needed
 
-  if (!email || typeof email !== 'string' || !password || typeof password !== 'string') {
+  if (!email || typeof email !== 'string' || !pass || typeof pass !== 'string') {
     throw createError({
       statusCode: 400,
       statusMessage: 'Email and password are required and must be strings.',
     });
   }
 
-  // Basic email format validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(email)) {
     throw createError({
@@ -74,10 +57,7 @@ export default defineEventHandler(async (event: H3Event) => {
     });
   }
 
-  // Basic password policy check (example: at least 8 chars).
-  // Your Cognito User Pool has its own password policy which will be enforced.
-  // This client-side/server-side check is for early feedback.
-  if (password.length < 8) {
+  if (pass.length < 8) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Password must be at least 8 characters long.',
@@ -90,24 +70,12 @@ export default defineEventHandler(async (event: H3Event) => {
 
   const userAttributes: AttributeType[] = [
     { Name: 'email', Value: email },
-    // Add other attributes. Ensure they are defined in your User Pool.
   ];
-
-  if (given_name) {
-    userAttributes.push({ Name: 'given_name', Value: given_name });
-  }
-  if (family_name) {
-    userAttributes.push({ Name: 'family_name', Value: family_name });
-  }
-  // if (phone_number) {
-  //   userAttributes.push({ Name: 'phone_number', Value: phone_number });
-  // }
-
 
   const signUpParams: SignUpCommandInput = {
     ClientId: cognito.clientId,
     Username: email, // Using email as the username
-    Password: password,
+    Password: pass,
     UserAttributes: userAttributes,
   };
 

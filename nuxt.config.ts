@@ -42,7 +42,7 @@ export default defineNuxtConfig({
       region: process.env.COGNITO_REGION,
       userPoolId: process.env.COGNITO_USER_POOL_ID,
       clientId: process.env.COGNITO_CLIENT_ID,
-      clientSecret: process.env.COGNITO_CLIENT_SECRET || '',
+      clientSecret: process.env.COGNITO_CLIENT_SECRET,
       redirectUri: process.env.COGNITO_REDIRECT_URI || 'http://localhost:3000/api/auth/callback',
       logoutUri: process.env.COGNITO_LOGOUT_URI || 'http://localhost:3000/api/auth/logout'
     },

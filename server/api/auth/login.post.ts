@@ -12,18 +12,6 @@ import { defineEventHandler, readBody, setCookie, createError } from 'h3';
 import type { H3Event } from 'h3';
 import { createHmac } from 'crypto';
 
-interface RuntimeConfigCognito {
-  region: string;
-  clientId: string;
-  clientSecret?: string;
-  userPoolId: string; // Though not directly used in login command, good to have for consistency
-}
-
-interface MyRuntimeConfig {
-  cognito: RuntimeConfigCognito;
-  // other runtime configs
-}
-
 function calculateSecretHash(
   username: string,
   clientId: string,
@@ -35,11 +23,11 @@ function calculateSecretHash(
 }
 
 export default defineEventHandler(async (event: H3Event) => {
-  const runtimeConfig = useRuntimeConfig(event) as MyRuntimeConfig;
+  const runtimeConfig = useRuntimeConfig(event);
   const { cognito } = runtimeConfig;
 
-  if (!cognito || !cognito.region || !cognito.clientId) {
-    console.error('Cognito configuration is missing or incomplete.');
+  if (!cognito || !cognito.region || !cognito.clientId || !cognito.userPoolId || !cognito.clientSecret) {
+    console.error('Cognito configuration is missing or incomplete. Required: region, clientId, userPoolId, clientSecret.');
     throw createError({
       statusCode: 500,
       statusMessage: 'Server configuration error.',
@@ -47,12 +35,12 @@ export default defineEventHandler(async (event: H3Event) => {
   }
 
   const body = await readBody(event);
-  const { username, password } = body;
+  const { email, pass } = body;
 
-  if (!username || typeof username !== 'string' || !password || typeof password !== 'string') {
+  if (!email || typeof email !== 'string' || !pass || typeof pass !== 'string') {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Username and password are required and must be strings.',
+      statusMessage: 'Email and password are required and must be strings.',
     });
   }
 
@@ -64,15 +52,17 @@ export default defineEventHandler(async (event: H3Event) => {
     AuthFlow: AuthFlowType.USER_PASSWORD_AUTH,
     ClientId: cognito.clientId,
     AuthParameters: {
-      USERNAME: username,
-      PASSWORD: password,
+      USERNAME: email,
+      PASSWORD: pass,
     },
   };
 
   if (cognito.clientSecret) {
-    if (!authParams.AuthParameters) authParams.AuthParameters = {}; // Should be initialized already
+    if (!authParams.AuthParameters) {
+      authParams.AuthParameters = {};
+    }
     authParams.AuthParameters.SECRET_HASH = calculateSecretHash(
-      username,
+      email,
       cognito.clientId,
       cognito.clientSecret
     );
@@ -93,21 +83,21 @@ export default defineEventHandler(async (event: H3Event) => {
       };
 
       if (AccessToken) {
-        setCookie(event, 'cognito_access_token', AccessToken, {
+        setCookie(event, 'oriane_access_token', AccessToken, {
           ...secureCookieOptions,
           maxAge: ExpiresIn || 3600,
         });
       }
       if (IdToken) {
-        setCookie(event, 'cognito_id_token', IdToken, {
+        setCookie(event, 'oriane_id_token', IdToken, {
           ...secureCookieOptions,
           maxAge: ExpiresIn || 3600,
         });
       }
       if (RefreshToken) {
-        setCookie(event, 'cognito_refresh_token', RefreshToken, {
+        setCookie(event, 'oriane_refresh_token', RefreshToken, {
           ...secureCookieOptions,
-          maxAge: 30 * 24 * 60 * 60, // 30 days example
+          maxAge: 30 * 24 * 60 * 60,
         });
       }
       
@@ -116,7 +106,7 @@ export default defineEventHandler(async (event: H3Event) => {
     } else if (response.ChallengeName) {
       throw createError({
         statusCode: 401,
-        statusMessage: 'Login challenge presented, which is not handled by this basic login flow.',
+        statusMessage: `Login challenge presented: ${response.ChallengeName}. This flow requires additional steps.`,
         data: {
           challengeName: response.ChallengeName,
           session: response.Session,
@@ -125,7 +115,7 @@ export default defineEventHandler(async (event: H3Event) => {
     } else {
       throw createError({
         statusCode: 500,
-        statusMessage: 'Authentication failed: No authentication result or challenge received.',
+        statusMessage: 'Authentication failed: Unexpected response structure from Cognito.',
       });
     }
   } catch (error: unknown) {
@@ -134,7 +124,7 @@ export default defineEventHandler(async (event: H3Event) => {
     if (error instanceof NotAuthorizedException) {
       throw createError({
         statusCode: 401,
-        statusMessage: error.message || 'Incorrect username or password.',
+        statusMessage: error.message || 'Incorrect email or password.',
         data: { code: error.name }
       });
     } else if (error instanceof UserNotFoundException) {
@@ -151,21 +141,22 @@ export default defineEventHandler(async (event: H3Event) => {
       });
     } else if (error instanceof PasswordResetRequiredException) {
       throw createError({
-        statusCode: 400, // Or another appropriate code
+        statusCode: 400,
         statusMessage: error.message || 'Password reset is required for this user.',
         data: { code: error.name }
       });
     } else if (error instanceof Error && error.message.includes("configured with secret but SECRET_HASH was not received")) {
        throw createError({
         statusCode: 400,
-        statusMessage: "Client is configured with a secret, but SECRET_HASH was not correctly provided or calculated. Check server configuration if a client secret is used.",
-        data: { code: 'MissingSecretHash' } // Custom code
+        statusMessage: "Client is configured with a secret, but SECRET_HASH was not correctly provided or calculated. Check server configuration.",
+        data: { code: 'MissingOrInvalidSecretHash' }
       });
     }
     
+    const errorMessage = (error instanceof Error && error.message) ? error.message : 'An unexpected error occurred during login.';
     throw createError({
       statusCode: 500,
-      statusMessage: 'An unexpected error occurred during login.',
+      statusMessage: errorMessage,
       data: { code: (error instanceof Error) ? error.name : 'UnknownError' }
     });
   }
