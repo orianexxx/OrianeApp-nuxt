@@ -20,7 +20,7 @@
           class="h-16 w-16 text-green-500 animate-pulse"
         />
       </div>
-      <div v-else key="login" class="w-full h-full flex flex-col items-center justify-center">
+      <div v-else key="OrianeWelcome" class="w-full h-full flex flex-col items-center justify-center">
         <transition name="slide-up-out">
           <div v-if="!isHovered" class="flex items-center justify-center gap-2 h-28">
             <img :src="OrianeLogo" alt="Oriane Logo" class="h-10 w-10" >
@@ -40,7 +40,6 @@
         :schema="schema"
         :state="state"
         class="space-y-4 absolute inset-0 flex flex-col justify-center px-8 sm:px-12"
-        @submit="onSubmit"
       >
         <div class="absolute top-3 right-12">
           <UIcon 
@@ -82,7 +81,11 @@
               </div>
             </UFormField>
           </div>
-          <div v-else-if="emailExists && emailConfirmed && (!forgotPasswordStep && !forgotNewPassword)" key="password-login-step" class="space-y-4 flex w-full">
+          <div 
+            v-else-if="emailExists && emailConfirmed && (!forgotPasswordStep && !forgotNewPassword && !isLogin && !isError)"
+            key="password-login-step"
+            class="space-y-4 flex w-full"
+          >
             <UFormField
               :label="$t('auth.pass')"
               class="mt-2 text-black dark:text-white"
@@ -127,7 +130,7 @@
               </div>
             </UFormField>
           </div>
-          <div v-else-if="emailExists && (!emailConfirmed || forgotPasswordStep)" key="email-not-confirmed-step" class="space-y-4 flex w-full">
+          <div v-else-if="emailExists && (!emailConfirmed || forgotPasswordStep) && !isLogin && !isError" key="email-not-confirmed-step" class="space-y-4 flex w-full">
             <UFormField
               :label="$t('auth.verificationCode')"
               class="mt-2 text-black dark:text-white"
@@ -161,7 +164,7 @@
               </p>
             </UFormField>
           </div>
-          <div v-else-if="!signedUp || forgotNewPassword" key="password-signup-step" class="space-y-4">
+          <div v-else-if="(!signedUp || forgotNewPassword) && !isLogin && !isError" key="password-signup-step" class="space-y-4">
             <div class="absolute top-3 right-12">
               <UIcon 
                 :name="'i-heroicons-x-mark'"
@@ -190,7 +193,7 @@
                     :trailing-icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'"
                     :ui="{ leadingIcon: `text-${ui.color.primary}`, trailingIcon: 'text-black dark:text-white' }"
                     :trailing-icon-click="togglePasswordVisibility"
-                    @keyup.enter="onSubmit"
+                    @keyup.enter="forgotNewPassword ? resetPassword() : signUp()"
                   />
                   <transition name="fade-scale">
                     <CommonBtnIcon
@@ -231,11 +234,6 @@
               </div>
             </UFormField>
           </div>
-          <!-- <div v-else-if="signedUp" key="signed-up-step" class="space-y-4 flex w-full">
-            <p class="text-black dark:text-white">
-              {{ $t('auth.signedUp') }}
-            </p> 
-          </div> -->
         </transition>
       </UForm>
 
@@ -367,6 +365,9 @@ const signUp = async () => {
   }
 };
 
+const isLogin = ref(false);
+const isError = ref(false);
+
 const logIn = async () => {
   try {
     const res = await $fetch<{
@@ -398,15 +399,32 @@ const logIn = async () => {
         expiresAt: new Date(res.expiresIn * 1000)
       };
       auth.user = res.user;
+      isLogin.value = true;
       audioLogin.play();
       login.success();
-      navigateTo('/');
+      setTimeout(() => {
+        navigateTo('/');
+      }, 2000);
+      setTimeout(() => {
+        isLogin.value = false;
+      }, 4000);
+      return;
     }
-    
+    isError.value = true;
   } catch {
     wrongPassword.value = true;
+    isError.value = true;
     login.error();
   }
+  setTimeout(() => {
+    wrongPassword.value = false;
+    forgotPasswordStep.value = false;
+    forgotNewPassword.value = false;
+    isLogin.value = false;
+    isError.value = false;
+    emailExists.value = true;
+    emailConfirmed.value = true;
+  }, 2000);
 };
 
 const forgotPasswordStep = ref(false);

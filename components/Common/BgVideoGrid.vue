@@ -28,7 +28,8 @@
             :class="auth.isAuth ? '' : column.animationClass"
             :style="{
               animationDuration: auth.isAuth ? '0s' : `${column.animationDuration}s`,
-              transform: auth.isAuth ? `translateY(${columnPositions[colIndex] ?? 0}px)` : ''
+              transform: `translateY(${columnPositions[colIndex] ?? 0}px)`,
+              animationPlayState: auth.isAuth ? 'paused' : 'running'
             }"
           >
             <div
@@ -259,6 +260,8 @@ const captureColumnPositions = () => {
     const transform = window.getComputedStyle(col).transform;
     const matrix = new DOMMatrix(transform);
     columnPositions.value[index] = matrix.m42; // Get the Y translation value
+    // Set the start position for the animation
+    col.style.setProperty('--start-position', `${matrix.m42}px`);
   });
 };
 
@@ -306,29 +309,31 @@ const $t = (key: string) => key;
   animation-name: scrollUp;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
+  animation-fill-mode: forwards;
 }
 
 .animate-scroll-down {
   animation-name: scrollDown;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
+  animation-fill-mode: forwards;
 }
 
 @keyframes scrollUp {
-  0% {
-    transform: translateY(0%);
+  from {
+    transform: translateY(var(--start-position, 0px));
   }
-  100% {
-    transform: translateY(-50%);
+  to {
+    transform: translateY(calc(var(--start-position, 0px) - 50%));
   }
 }
 
 @keyframes scrollDown {
-  0% {
-    transform: translateY(-50%);
+  from {
+    transform: translateY(var(--start-position, 0px));
   }
-  100% {
-    transform: translateY(0%);
+  to {
+    transform: translateY(calc(var(--start-position, 0px) + 50%));
   }
 }
 
