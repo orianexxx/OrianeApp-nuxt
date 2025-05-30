@@ -28,8 +28,7 @@
             :class="auth.isAuth ? '' : column.animationClass"
             :style="{
               animationDuration: auth.isAuth ? '0s' : `${column.animationDuration}s`,
-              transform: `translateY(${columnPositions[colIndex] ?? 0}px)`,
-              animationPlayState: auth.isAuth ? 'paused' : 'running'
+              transform: auth.isAuth ? `translateY(${columnPositions[colIndex] ?? 0}px)` : `translateY(${columnPositions[colIndex] ?? 0}px)`
             }"
           >
             <div
@@ -260,8 +259,8 @@ const captureColumnPositions = () => {
     const transform = window.getComputedStyle(col).transform;
     const matrix = new DOMMatrix(transform);
     columnPositions.value[index] = matrix.m42; // Get the Y translation value
-    // Set the start position for the animation
-    col.style.setProperty('--start-position', `${matrix.m42}px`);
+    // Set the current position for the animation
+    (col as HTMLElement).style.setProperty('--current-position', `${(matrix.m42 / col.clientHeight) * 100}%`);
   });
 };
 
@@ -309,31 +308,29 @@ const $t = (key: string) => key;
   animation-name: scrollUp;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-  animation-fill-mode: forwards;
 }
 
 .animate-scroll-down {
   animation-name: scrollDown;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-  animation-fill-mode: forwards;
 }
 
 @keyframes scrollUp {
-  from {
-    transform: translateY(var(--start-position, 0px));
+  0% {
+    transform: translateY(var(--current-position, 0%));
   }
-  to {
-    transform: translateY(calc(var(--start-position, 0px) - 50%));
+  100% {
+    transform: translateY(calc(var(--current-position, 0%) - 50%));
   }
 }
 
 @keyframes scrollDown {
-  from {
-    transform: translateY(var(--start-position, 0px));
+  0% {
+    transform: translateY(var(--current-position, -50%));
   }
-  to {
-    transform: translateY(calc(var(--start-position, 0px) + 50%));
+  100% {
+    transform: translateY(calc(var(--current-position, -50%) + 50%));
   }
 }
 
