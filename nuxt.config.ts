@@ -53,11 +53,11 @@ export default defineNuxtConfig({
   },
   css: ['~/assets/css/main.css'],
   modules: [
+    '@nuxt/ui-pro',
     '@nuxt/fonts',
     '@nuxt/image',
     '@nuxt/test-utils',
     '@nuxt/scripts',
-    '@nuxt/ui-pro',
     '@nuxtjs/i18n',
     '@pinia/nuxt',
     '@pinia-plugin-persistedstate/nuxt',
