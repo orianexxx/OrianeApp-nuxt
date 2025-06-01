@@ -46,7 +46,6 @@
       {{ label }}
     </span>
 
-    <!-- Tooltip for collapsed state -->
     <div 
       v-if="collapsed"
       class="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50"
