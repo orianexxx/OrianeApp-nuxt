@@ -12,8 +12,8 @@
         color="gray"
         variant="ghost"
         class="mb-4"
-        @click="toggleSidebar"
         :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        @click="toggleSidebar"
       />
       <div class="flex items-center justify-center w-full">
         <LayoutLogo v-if="!collapsed" class="h-8 w-auto mx-auto" />
@@ -55,11 +55,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import LayoutLogo from '@/components/Layout/Logo.vue'
-import { UButton, UAvatar, UIcon } from '@nuxt/ui'
-import SidebarLink from './SidebarLink.vue'
-
 const collapsed = ref(false)
 
 function toggleSidebar() {

@@ -31,4 +31,20 @@ import LayoutFooter from '@/components/Layout/Footer.vue'
 
 const route = useRoute()
 const isLoginPage = computed(() => route.path === '/login')
+const sidebarCollapsed = ref(false)
+
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    const updateSidebarState = () => {
+      const persisted = localStorage.getItem('sidebar-collapsed')
+      sidebarCollapsed.value = persisted === 'true'
+    }
+    
+    updateSidebarState()
+    
+    window.addEventListener('storage', updateSidebarState)
+    
+    window.addEventListener('sidebar-toggle', updateSidebarState)
+  }
+})
 </script>

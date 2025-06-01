@@ -11,10 +11,7 @@
     <span v-if="!collapsed" class="text-sm">{{ label }}</span>
   </NuxtLink>
 </template>
-
 <script setup lang="ts">
-import { UIcon } from '@nuxt/ui'
-import { NuxtLink } from '#components'
 
 defineProps<{
   icon: string
