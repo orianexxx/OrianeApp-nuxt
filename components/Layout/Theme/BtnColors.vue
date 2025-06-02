@@ -1,8 +1,16 @@
 <template>
-  <UPopover  id="btn-theme-colors" key="btn-th-colors" class="z-50" :ui="{ content: `bg-${ui.background}` }">
+  <UPopover class="z-50" :ui="{ content: `!bg-${ui.color.background} dark:!bg-${ui.color.background} rounded-lg` }">
     <CommonBtnIcon icon="i-heroicons-paint-brush-solid" class="rounded-full" />
     <template #content>
-      <UCard :class="`!bg-${ui.background} dark:!bg-${ui.background}`">
+      <UCard
+        variant="subtle"
+        :ui="{
+          header: `bg-${ui.color.background} dark:bg-${ui.color.background} rounded-t-lg`,
+          body: `bg-${ui.color.background} dark:bg-${ui.color.background}`,
+          footer: `bg-${ui.color.background} dark:bg-${ui.color.background} rounded-b-lg`,
+          root: `border border-${ui.color.primary} dark:border-${ui.color.primary} divide-${ui.color.primary} dark:divide-${ui.color.primary}`,
+        }"
+      >
         <template #header>
           <div class="w-full text-sm mb-2">
             Theme Colors

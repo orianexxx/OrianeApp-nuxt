@@ -29,8 +29,6 @@ const { locale } = useI18n();
 const { ui } = useStore();
 const langs = useLangs();
 
-
-
 const selectedLang = ref(langs[ui.iLocale]);
 
 watch(selectedLang, (v) => {

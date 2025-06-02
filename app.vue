@@ -2,13 +2,12 @@
   <UApp
     class="transition-all duration-500 ease-in-out
       relative overflow-hidden min-h-screen"
-    :class="`!bg-${ui.background} dark:!bg-${ui.background}`"
   >
     <CommonCursorLight
-      :color="ui.primary"
+      :color="ui.color.secondary"
       :turn-light="ui.flashlight"
     />
-    <div class="transition-colors duration-300 ease-in-out">
+    <div class="transition-colors duration-300 ease-in-out" :class="`bg-${ui.color.background} dark:bg-${ui.color.background}`">
       <NuxtLayout>
         <NuxtPage />
       </NuxtLayout>

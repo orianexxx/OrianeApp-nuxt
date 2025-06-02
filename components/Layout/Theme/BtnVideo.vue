@@ -1,6 +1,5 @@
 <template>
   <UPopover
-    mode="hover"
     class="z-50"
     :popper="{ placement: 'top-end'}"
   >

@@ -1,8 +1,8 @@
 <template>
-  <UPopover id="btn-background-color" key="btn-bg-color" v-model="isOpen" class="z-50" :ui="{ content: `bg-${ui.background}` }">
+  <UPopover class="z-50" :ui="{ content: `bg-${ui.color.background} dark:bg-${ui.color.background} rounded-lg` }">
     <UButton 
       class="w-5 h-5 rounded-full border z-50"
-      :class="`bg-${ui.color.background} hover:bg-${ui.color.background}`"
+      :class="`bg-${ui.color.background} hover:bg-${ui.color.background} dark:bg-${ui.color.background} dark:hover:bg-${ui.color.background}`"
     />
     <template #content>
       <div class="p-2 px-4">
@@ -303,10 +303,9 @@
 <script setup lang="ts">
 
 const { ui } = useStore();
-const isOpen = ref(false);
 
 function updateColor(color: string, shade: string) {
-  ui.color.background = shade ? `${color}-${shade}` : color;
-  isOpen.value = false;
+  ui.color.background = shade ? `${color}-${shade}` : `${color}-500`;
 }
+
 </script>

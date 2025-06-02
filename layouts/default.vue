@@ -1,18 +1,17 @@
 <template>
-  <div class="min-h-screen" :class="`bg-${ui.background} dark:!bg-${ui.background}`">
-    <!-- <LayoutHeader /> -->
-    <UContainer class="h-fit">
-      <CommonBgVideoGrid>
+  <div class="min-h-screen" :class="`bg-${ui.color.background} dark:bg-${ui.color.background}`">
+    <UContainer>
+      <LayoutBgVideoGrid>
         <slot />
-      </CommonBgVideoGrid>
+      </LayoutBgVideoGrid>
     </UContainer>
     <LayoutConfig />
-    <LayoutFooter />
+    <LayoutFooter v-if="!auth.isAuth" />
   </div>
 </template>
 
 <script setup lang="ts">
 
-const { ui } = useStore();
+const { ui, auth } = useStore();
 
 </script>

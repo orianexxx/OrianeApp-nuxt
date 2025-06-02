@@ -15,6 +15,17 @@ export default {
     forgotPass: 'I forgot my password',
     newPass: 'Create a new strong password',
   },
+  loading: {
+    videos: "Loading Videos..."
+  },
+  error: {
+    loading_videos: "Error Loading Videos",
+    no_videos: "No Videos Available",
+    no_videos_in_bucket: "No videos were found in the S3 bucket."
+  },
+  info: {
+    no_videos_available: "No videos available. Check console for details."
+  },
   name: 'Name',
   email: 'Email',
   pass: 'Password',

@@ -1,9 +1,9 @@
 <template>
-  <UPopover id="btn-secondary-color" key="btn-sec-color" v-model="isOpen" class="z-50" :ui="{ content: `bg-${ui.color.background}` }">
+  <UPopover class="z-50" :ui="{ content: `bg-${ui.color.background} dark:bg-${ui.color.background}` }">
     <UButton 
-      :key="key"
+      :key="ui.key"
       class="w-5 h-5 rounded-full border-2 z-50"
-      :class="`!bg-${ui.color.secondary} dark:!bg-${ui.color.secondary} hover:!bg-${ui.color.secondary} dark:hover:!bg-${ui.color.secondary}`"
+      :class="`bg-${ui.color.secondary} dark:bg-${ui.color.secondary} hover:bg-${ui.color.secondary} dark:hover:bg-${ui.color.secondary}`"
     />
     <template #content>
       <div class="p-2 px-4">
@@ -1050,13 +1050,10 @@
 
 const { ui } = useStore();
 const appConfig = useAppConfig();
-const isOpen = ref(false);
-const key = ref(0);
 
 function updateColor(color: string, shade: string) {
   appConfig.ui.colors.secondary = color;
   ui.color.secondary = `${color}-${shade}`;
-  isOpen.value = false;
-  key.value++;
+  ui.key++;
 }
 </script>

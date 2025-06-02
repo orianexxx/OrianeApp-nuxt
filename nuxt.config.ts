@@ -46,6 +46,12 @@ export default defineNuxtConfig({
       redirectUri: process.env.COGNITO_REDIRECT_URI || 'http://localhost:3000/api/auth/callback',
       logoutUri: process.env.COGNITO_LOGOUT_URI || 'http://localhost:3000/api/auth/logout'
     },
+    s3: {
+      bucket: process.env.S3_BUCKET,
+      region: process.env.S3_REGION,
+      accessKeyId: process.env.S3_ACCESS_KEY_ID,
+      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY
+    },
     jwtCookieName: process.env.JWT_COOKIE_NAME || 'oriane_auth'
   },
   uiPro: {
