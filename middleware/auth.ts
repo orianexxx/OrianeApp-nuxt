@@ -13,7 +13,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     await fetchUser();
   }
   
-  const publicPages = ['/login', '/signup', '/forgot-password', '/']; // Add any other public pages
+  const publicPages = ['/login', '/signup', '/forgot-password', '/home']; // Add any other public pages
   const authRequired =!publicPages.includes(to.path);
 
   if (authRequired &&!isAuthenticated.value &&!isLoading.value) {
