@@ -1,9 +1,5 @@
 <template>
   <UPage>
-    <UPageHeader
-      title="Welcome to OrianeApp"
-      description="Your AI-powered search platform"
-    />
     <Home />
   </UPage>
 </template>

@@ -13,7 +13,6 @@
         <NuxtPage />
       </NuxtLayout>
     </div>
-    <UNotifications />
   </UApp>
 </template>
 

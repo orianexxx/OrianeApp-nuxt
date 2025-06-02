@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-screen flex flex-row">
-    <UAside v-if="!isLoginPage">
+    <aside v-if="!isLoginPage">
       <CommonSidebarSidebar />
-    </UAside>
+    </aside>
 
     <div :class="[isLoginPage ? 'w-full' : 'flex-1 ml-20 md:ml-64 transition-all duration-300', 'flex flex-col min-h-screen']">
       <UMain class="flex-1">
