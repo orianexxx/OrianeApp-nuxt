@@ -3,7 +3,10 @@
     <div
       class="z-50 h-10 flex justify-center items-center p-2 hover:border rounded-full"
     >
-      <LayoutTheme />
+      <div class="flex space-x-4">
+        <LayoutBtnTheme />
+        <LayoutBtnLang />
+      </div>
       <div v-if="auth.isAuth" class="ml-4">
         <UButton
           icon="i-heroicons-arrow-right-on-rectangle"
@@ -19,6 +22,6 @@
 
 <script setup lang="ts">
 
-const { ui, auth } = useStore();
+const { auth } = useStore();
 
 </script>

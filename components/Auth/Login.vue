@@ -61,9 +61,9 @@
                   required
                   autocomplete="email"
                   class="shadow-sm rounded-full transition-all duration-500"
-                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`]"
+                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-primary`]"
                   icon="i-heroicons-envelope"
-                  :ui="{ leadingIcon: `text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}` }"
+                  :ui="{ leadingIcon: `text-primary` }"
                   @keyup.enter="confirmEmail"
                 />       
                 <transition name="fade-scale">
@@ -71,7 +71,7 @@
                     v-if="emailRegex.test(state.email)"
                     type="button"
                     class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
-                    :class="`shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`"
+                    :class="`shadow-primary`"
                     icon="i-heroicons-arrow-right"
                     size="xs"
                     @click="confirmEmail"
@@ -99,11 +99,11 @@
                   :class="[
                     'shadow-sm rounded-full transition-all duration-500 text-black dark:text-white',
                     validPassword ? 'w-64' : 'w-72',
-                    `shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`
+                    `shadow-primary`
                   ]"
                   icon="i-heroicons-key"
                   :trailing-icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'"
-                  :ui="{ leadingIcon: `text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`, trailingIcon: 'text-black dark:text-white' }"
+                  :ui="{ leadingIcon: `text-primary`, trailingIcon: 'text-black dark:text-white' }"
                   :trailing-icon-click="togglePasswordVisibility"
                   @keyup.enter="logIn"
                 />
@@ -112,7 +112,7 @@
                     v-if="validPassword"
                     type="submit"
                     class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm !border-t"
-                    :class="`shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary} hover:bg-${ui.color[ui.isDark ? 'dark' : 'light'].primary}/70 hover:!text-white !border-${ui.color[ui.isDark ? 'dark' : 'light'].secondary}`"
+                    :class="`shadow-primary hover:bg-primary/70 hover:!text-white !border-secondary`"
                     icon="i-heroicons-rocket-launch-16-solid"
                     size="xs"
                     @click="logIn"
@@ -122,7 +122,7 @@
               <div
                 v-if="wrongPassword"
                 class="pt-2 text-xs text-black dark:text-white/80 flex justify-center items-center align-middle w-full cursor-pointer"
-                :class="`hover:text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`"
+                :class="`hover:text-primary`"
                 @click="forgotPassword"
               >
                 {{ $t('auth.forgotPass') }}
@@ -141,9 +141,9 @@
                   variant="none"
                   required
                   class="shadow-sm rounded-full transition-all duration-500"
-                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`]"
+                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-primary`]"
                   icon="i-heroicons-check-circle"
-                  :ui="{ leadingIcon: `text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}` }"
+                  :ui="{ leadingIcon: `text-primary` }"
                   @keyup.enter="confirmEmailCode"
                 />       
                 <transition name="fade-scale">
@@ -151,7 +151,7 @@
                     v-if="emailRegex.test(state.email)"
                     type="button"
                     class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
-                    :class="`shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`"
+                    :class="`shadow-primary`"
                     icon="i-heroicons-arrow-right"
                     size="xs"
                     @click="forgotPasswordStep ? verifyForgotasswordCode() : confirmEmailCode()"
@@ -186,11 +186,11 @@
                     :class="[
                       'shadow-sm rounded-full transition-all duration-500 text-black dark:text-white',
                       validPassword ? 'w-64' : 'w-72',
-                      `shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`
+                      `shadow-primary`
                     ]"
                     icon="i-heroicons-key"
                     :trailing-icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'"
-                    :ui="{ leadingIcon: `text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`, trailingIcon: 'text-black dark:text-white' }"
+                    :ui="{ leadingIcon: `text-primary`, trailingIcon: 'text-black dark:text-white' }"
                     :trailing-icon-click="togglePasswordVisibility"
                     @keyup.enter="forgotNewPassword ? resetPassword() : signUp()"
                   />
@@ -199,7 +199,7 @@
                       v-if="validPassword"
                       type="submit"
                       class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
-                      :class="`shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary} hover:bg-${ui.color[ui.isDark ? 'dark' : 'light'].primary} hover:text-white border-none`"
+                      :class="`shadow-primary hover:bg-primary hover:text-white border-none`"
                       icon="i-heroicons-rocket-launch-16-solid"
                       size="xs"
                       @click="forgotNewPassword ? resetPassword() : signUp()"
@@ -243,7 +243,6 @@
 <script setup lang="ts">
 import { z } from 'zod';
 import audFX2 from '~/assets/aud/check.flac';
-import audFX3 from '~/assets/aud/typing.mp3';
 import OrianeLogo from '~/public/Oriane.svg';
 
 const { auth, ui } = useStore();
@@ -547,7 +546,6 @@ const schema = z.object({
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(45deg, v-bind('ui.color[ui.isDark ? 'dark' : 'light'].primary'), v-bind('ui.color[ui.isDark ? 'dark' : 'light'].secondary'));
   border-radius: inherit;
   z-index: -1;
 }

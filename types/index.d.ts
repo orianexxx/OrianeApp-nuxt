@@ -6,7 +6,7 @@ interface Window {
   onYouTubeIframeAPIReady: () => void;
 }
 
-type $t = (key: string) => string;
+declare type $t = (key: string) => string;
 
 type MultiType = string | number | boolean | object | null | undefined;
 
