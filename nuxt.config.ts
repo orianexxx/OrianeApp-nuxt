@@ -6,6 +6,7 @@ export default defineNuxtConfig({
     '@nuxtjs/i18n',
     '@pinia/nuxt',
     '@pinia-plugin-persistedstate/nuxt',
+    '@scalar/nuxt',
   ],
   ssr: false,
   devtools: { enabled: true },
@@ -73,9 +74,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-05-15',
   nitro: {
     preset: 'bun',
-    routeRules: {
-      '/api/**': { ssr: false },
-      '/api/secure/**': { appMiddleware: ['auth'] },
+    experimental: {
+      openAPI: true,
     },
   },
   eslint: {

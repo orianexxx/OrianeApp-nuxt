@@ -36,9 +36,9 @@
 </template>
 
 <script setup lang="ts">
-const iconSun = 'i-hugeicons-moon-02';
-const iconMoon = 'i-line-md-sunny-filled-loop-to-moon-filled-loop-transition';
-const iconSystem = 'i-line-md-computer-twotone';
+const iconSun = 'i-hugeicons-sun-03';
+const iconMoon = 'i-hugeicons-moon-02';
+const iconSystem = 'i-hugeicons-computer';
 
 const { ui } = useStore();
 const colorMode = useColorMode();
