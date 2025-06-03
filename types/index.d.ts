@@ -1,19 +1,9 @@
-// import 'vue-i18n';
+type LangCode = 'en' | 'es' | 'fr';
 
-// declare module 'vue-i18n' {
-//   export interface DefineLocaleMessage {
-//     [key: string]: string
-//   }
-// }
+interface LangOption {
+  value: LangCode;
+  label: string;
+  icon: string;
+}
 
-// declare module '#app' {
-//   interface NuxtApp {
-//     $t: (key: string) => string
-//   }
-// }
-
-// declare module 'vue' {
-//   interface ComponentCustomProperties {
-//     $t: (key: string) => string
-//   }
-// }
+type LangOptions = LangOption[];
