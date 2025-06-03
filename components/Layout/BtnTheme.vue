@@ -4,29 +4,32 @@
       :icon="themeIcon"
     />
     <template #content>
-      <div class="p-2">
-        <div class="my-1 transform hover:scale-110">
+      <div class="p-1">
+        <div class="my-1 transform">
           <UButton
             variant="ghost"
             :icon="iconSun"
-            class="px-1 text-center"
+            class="text-sm text-center rounded-full text-black dark:text-white"
+            :class="colorMode.preference === 'light' ? `!text-primary` : ''"
             @click="setTheme('light')"
           />
         </div>
-        <div class="my-1 transform hover:scale-110">
+        <div class="my-1 transform">
           <UButton
             variant="ghost"
             :icon="iconMoon"
-            class="px-1 text-center"
+            class="text-sm text-center rounded-full text-black dark:text-white"
+            :class="colorMode.preference === 'dark' ? `!text-primary` : ''"
             @click="setTheme('dark')"
           />
         </div>
-        <div class="border-b my-2 border-neutral-300 dark:border-neutral-700" />
-        <div class="my-1 transform hover:scale-110">
+        <div class="border-b my-1 border-neutral-300 dark:border-neutral-700" />
+        <div class="my-1 transform">
           <UButton
             variant="ghost"
             :icon="iconSystem"
-            class="px-1 text-center"
+            class="text-sm text-center rounded-full text-black dark:text-white"
+            :class="colorMode.preference === 'system' ? `!text-primary` : ''"
             @click="setTheme('system')"
           />
         </div>

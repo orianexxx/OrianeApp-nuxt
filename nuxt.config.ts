@@ -6,7 +6,6 @@ export default defineNuxtConfig({
     '@nuxtjs/i18n',
     '@pinia/nuxt',
     '@pinia-plugin-persistedstate/nuxt',
-    '@scalar/nuxt',
   ],
   ssr: false,
   devtools: { enabled: true },
@@ -28,7 +27,7 @@ export default defineNuxtConfig({
       link: [
         {
           rel: 'icon',
-          href: 'oriane_favicon.png',
+          href: '/oriane_favicon.png',
           color: '#000000',
         },
       ],
@@ -87,9 +86,9 @@ export default defineNuxtConfig({
   },
   i18n: {
     locales: [
-      { code: 'en', language: 'en-US', file: 'en.ts' },
-      { code: 'fr', language: 'fr-FR', file: 'fr.ts' },
-      { code: 'es', language: 'es-ES', file: 'es.ts' },
+      { code: 'en', language: 'en-US', file: 'en.json' },
+      { code: 'fr', language: 'fr-FR', file: 'fr.json' },
+      { code: 'es', language: 'es-ES', file: 'es.json' },
     ],
     defaultLocale: 'en',
     strategy: 'no_prefix',

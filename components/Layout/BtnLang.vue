@@ -4,17 +4,17 @@
       :icon="selectedLang?.icon"
     />
     <template #content>
-      <div class="px-2 py-1">
+      <div class="space-y-2 p-2">
         <div
           v-for="(e, i) in langs"
           :key="e.value"
-          class="hover:scale-110 rounded-full my-2 bg-opacity-20"
-          :class="selectedLang?.value === e.value ? `bg-primary hover:scale-100` : ''"
+          class="rounded-full h-6 w-6"
+          :class="selectedLang?.value === e.value ? `bg-black dark:bg-white` : ''"
         >
           <UButton
             variant="ghost"
             :icon="e.icon"
-            class="text-center !bg-transparent"
+            class="text-center !bg-transparent p-0.5"
             @click="selectedLang = langs[i]"
           />
         </div>
@@ -27,10 +27,6 @@
 const { locale } = useI18n();
 const { ui } = useStore();
 const langs = useLangs();
-
-watch(locale, (v) => {
-  console.log(v);
-});
 
 const selectedLang = ref(
   langs.find((lang: LangOption) => lang.value === ui.lang) || langs[0],

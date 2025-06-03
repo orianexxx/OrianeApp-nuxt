@@ -1,0 +1,12 @@
+{
+  "app": "Oriane App",
+  "welcome": "Welcome to the Oriane App",
+  "footer": {
+    "copyright": "All rights reserved",
+    "version": "Version"
+  },
+  "auth": {
+    "login": "Login",
+    "forgotPassword": "Forgot password?"
+  }
+}

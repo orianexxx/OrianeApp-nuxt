@@ -75,9 +75,11 @@ export default defineEventHandler(async (event: H3Event) => {
   }
 
   const body = await readBody(event);
-  const { email, pass } = body;
+  const { email, password } = body;
 
-  if (!email || typeof email !== 'string' || !pass || typeof pass !== 'string') {
+  if (!email || typeof email !== 'string'
+    || !password || typeof password !== 'string'
+  ) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Email and password are required and must be strings.',
@@ -93,7 +95,7 @@ export default defineEventHandler(async (event: H3Event) => {
     ClientId: cognito.clientId,
     AuthParameters: {
       USERNAME: email,
-      PASSWORD: pass,
+      PASSWORD: password,
     },
   };
 
