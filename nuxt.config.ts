@@ -34,6 +34,7 @@ export default defineNuxtConfig({
     },
     pageTransition: { name: 'page', mode: 'out-in' },
   },
+  css: ['~/assets/css/main.css'],
   colorMode: {
     preference: 'system',
   },
@@ -85,14 +86,13 @@ export default defineNuxtConfig({
     },
   },
   i18n: {
-    langDir: '../i18n',
-    strategy: 'prefix_except_default',
     locales: [
       { code: 'en', language: 'en-US', file: 'en.ts' },
       { code: 'fr', language: 'fr-FR', file: 'fr.ts' },
       { code: 'es', language: 'es-ES', file: 'es.ts' },
     ],
     defaultLocale: 'en',
+    strategy: 'no_prefix',
     bundle: {
       optimizeTranslationDirective: false,
     },

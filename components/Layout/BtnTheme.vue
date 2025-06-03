@@ -2,7 +2,6 @@
   <UPopover class="z-50">
     <CommonBtnIcon
       :icon="themeIcon"
-      class="rounded-full"
     />
     <template #content>
       <div class="p-2">
@@ -37,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-const iconSun = 'i-line-md-sun-rising-twotone-loop';
+const iconSun = 'i-hugeicons-moon-02';
 const iconMoon = 'i-line-md-sunny-filled-loop-to-moon-filled-loop-transition';
 const iconSystem = 'i-line-md-computer-twotone';
 

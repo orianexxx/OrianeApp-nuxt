@@ -2,7 +2,6 @@
   <UPopover class="z-50">
     <CommonBtnIcon
       :icon="selectedLang?.icon"
-      class="rounded-full"
     />
     <template #content>
       <div class="px-2 py-1">
@@ -28,6 +27,10 @@
 const { locale } = useI18n();
 const { ui } = useStore();
 const langs = useLangs();
+
+watch(locale, (v) => {
+  console.log(v);
+});
 
 const selectedLang = ref(
   langs.find((lang: LangOption) => lang.value === ui.lang) || langs[0],
