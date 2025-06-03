@@ -1,38 +1,69 @@
 <template>
-  <UPopover class="z-50" :ui="{ content: `!bg-${ui.color.background} dark:!bg-${ui.color.background} rounded-lg` }">
+  <UPopover 
+    class="z-50"
+    :ui="{
+      content: `!bg-${ui.color[ui.isDark ? 'dark' : 'light'].background}dark:!bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} rounded-lg`
+    }"
+  >
     <CommonBtnIcon icon="i-heroicons-paint-brush-solid" class="rounded-full" />
     <template #content>
       <UCard
         variant="subtle"
         :ui="{
-          header: `bg-${ui.color.background} dark:bg-${ui.color.background} rounded-t-lg`,
-          body: `bg-${ui.color.background} dark:bg-${ui.color.background}`,
-          footer: `bg-${ui.color.background} dark:bg-${ui.color.background} rounded-b-lg`,
-          root: `border border-${ui.color.primary} dark:border-${ui.color.primary} divide-${ui.color.primary} dark:divide-${ui.color.primary}`,
+          header: `bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} dark:bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} rounded-t-lg`,
+          body: `bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} dark:bg-${ui.color[ui.isDark ? 'dark' : 'light'].background}`,
+          footer: `bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} dark:bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} rounded-b-lg`,
+          root: `border border-${ui.color[ui.isDark ? 'dark' : 'light'].primary} dark:border-${ui.color[ui.isDark ? 'dark' : 'light'].primary} divide-${ui.color[ui.isDark ? 'dark' : 'light'].primary} dark:divide-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`,
         }"
       >
         <template #header>
           <div class="w-full text-sm mb-2">
-            Theme Colors
+            <UIcon name="i-heroicons-paint-brush-solid" class="w-3 h-3" />
+            <span class="ml-2">Theme Colors</span>
           </div>
-          <div class="flex justify-between w-full text-xs">
-            <div>
-              Primary
-            </div>
-            <LayoutThemeBtnColorPrimary />
+          <div class="grid grid-cols-3 h-10">
+              <div class="h-5 w-10" />
+              <div class="text-center flex justify-center items-center">
+                <UButton variant="ghost" :icon="iconSun" class="rounded-full text-black dark:text-white" @click="setTheme('light')" />
+              </div>
+              <div class="text-center flex justify-center items-center">
+                <UButton variant="ghost" :icon="iconMoon" class="rounded-full text-black dark:text-white" @click="setTheme('dark')" />
+              </div>
           </div>
-          <div class="flex justify-between w-full text-xs">
-            <div>
+          <div class="grid grid-cols-3">
+              <div class="text-xs text-left" >
+                Primary
+              </div>
+              <div class="text-center flex justify-center items-center">
+                <LayoutThemeBtnColorPrimary theme="light" />
+              </div>
+              <div class="text-center flex justify-center items-center">
+                <LayoutThemeBtnColorPrimary theme="dark" />
+              </div>
+          </div>
+          <div class="grid grid-cols-3">
+            <div class="text-xs text-left" >
               Secondary
             </div>
-            <LayoutThemeBtnColorSecondary />
+            <div class="text-center flex justify-center items-center">
+              <LayoutThemeBtnColorSecondary theme="light" />
+            </div>
+            <div class="text-center flex justify-center items-center">
+              <LayoutThemeBtnColorSecondary theme="dark" />
+            </div>
           </div>
-          <div class="flex justify-between w-full text-xs">
-            <div>
+          <div class="grid grid-cols-3">
+            <div class="text-xs text-left" >
               Background
             </div>
-            <LayoutThemeBtnColorBg />
+            <div class="text-center flex justify-center items-center">
+              <LayoutThemeBtnColorBg theme="light" />
+            </div>
+            <div class="text-center flex justify-center items-center">
+              <LayoutThemeBtnColorBg theme="dark" />
+            </div>
           </div>
+
         </template>
 
         <template #footer>
@@ -64,5 +95,14 @@
 <script setup lang="ts">
 
 const { ui } = useStore();
+const colorMode = useColorMode();
+
+const iconSun = 'i-line-md-sun-rising-twotone-loop';
+const iconMoon = 'i-line-md-sunny-filled-loop-to-moon-filled-loop-transition';
+
+const setTheme = (theme: string) => {
+  colorMode.preference = theme;
+  ui.isDark = theme === 'dark';
+};
 
 </script>

@@ -8,10 +8,9 @@
           :key="e.value"
           class="hover:scale-110 rounded-full my-2 bg-opacity-20"
           :class="selectedLang.value === e.value
-            ? 'bg-primary hover:scale-100' : ''"
+            ? `bg-${ui.color[ui.isDark ? 'dark' : 'light'].primary} hover:scale-100` : ''"
         >
           <UButton
-            color="neutral"
             variant="ghost"
             :icon="e.icon"
             class="text-center !bg-transparent"

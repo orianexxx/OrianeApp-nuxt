@@ -4,7 +4,7 @@
       backdrop-filter backdrop-blur-md rounded-full
       transition-all duration-500 !bg-gray-200/20 dark:!bg-gray-800/20
       shadow-sm hover:shadow-smpx-8 sm:px-12 border"
-    :class="[`border-${ui.color.primary} shadow-${ui.color.secondary}`, validEmail && (!emailExists || forgotNewPassword)  ? '!rounded-[55px] h-60' : 'h-28']"
+    :class="[`border-${ui.color[ui.isDark ? 'dark' : 'light'].primary} shadow-${ui.color[ui.isDark ? 'dark' : 'light'].secondary}`, validEmail && (!emailExists || forgotNewPassword)  ? '!rounded-[55px] h-60' : 'h-28']"
     @mouseenter="handleHover(true)"
   >
     <transition name="fade-scale" mode="out-in">
@@ -62,9 +62,9 @@
                   required
                   autocomplete="email"
                   class="shadow-sm rounded-full transition-all duration-500"
-                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-${ui.color.primary}`]"
+                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`]"
                   icon="i-heroicons-envelope"
-                  :ui="{ leadingIcon: `text-${ui.color.primary}` }"
+                  :ui="{ leadingIcon: `text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}` }"
                   @keyup.enter="confirmEmail"
                 />       
                 <transition name="fade-scale">
@@ -72,7 +72,7 @@
                     v-if="emailRegex.test(state.email)"
                     type="button"
                     class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
-                    :class="`shadow-${ui.color.primary}`"
+                    :class="`shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`"
                     icon="i-heroicons-arrow-right"
                     size="xs"
                     @click="confirmEmail"
@@ -100,11 +100,11 @@
                   :class="[
                     'shadow-sm rounded-full transition-all duration-500 text-black dark:text-white',
                     validPassword ? 'w-64' : 'w-72',
-                    `shadow-${ui.color.primary}`
+                    `shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`
                   ]"
                   icon="i-heroicons-key"
                   :trailing-icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'"
-                  :ui="{ leadingIcon: `text-${ui.color.primary}`, trailingIcon: 'text-black dark:text-white' }"
+                  :ui="{ leadingIcon: `text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`, trailingIcon: 'text-black dark:text-white' }"
                   :trailing-icon-click="togglePasswordVisibility"
                   @keyup.enter="logIn"
                 />
@@ -113,7 +113,7 @@
                     v-if="validPassword"
                     type="submit"
                     class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm !border-t"
-                    :class="`shadow-${ui.color.primary} hover:bg-${ui.color.primary}/70 hover:!text-white !border-${ui.color.secondary}`"
+                    :class="`shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary} hover:bg-${ui.color[ui.isDark ? 'dark' : 'light'].primary}/70 hover:!text-white !border-${ui.color[ui.isDark ? 'dark' : 'light'].secondary}`"
                     icon="i-heroicons-rocket-launch-16-solid"
                     size="xs"
                     @click="logIn"
@@ -123,7 +123,7 @@
               <div
                 v-if="wrongPassword"
                 class="pt-2 text-xs text-black dark:text-white/80 flex justify-center items-center align-middle w-full cursor-pointer"
-                :class="`hover:text-${ui.color.primary}`"
+                :class="`hover:text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`"
                 @click="forgotPassword"
               >
                 {{ $t('auth.forgotPass') }}
@@ -142,9 +142,9 @@
                   variant="none"
                   required
                   class="shadow-sm rounded-full transition-all duration-500"
-                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-${ui.color.primary}`]"
+                  :class="[emailRegex.test(state.email) ? 'w-64' : 'w-72', `shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`]"
                   icon="i-heroicons-check-circle"
-                  :ui="{ leadingIcon: `text-${ui.color.primary}` }"
+                  :ui="{ leadingIcon: `text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}` }"
                   @keyup.enter="confirmEmailCode"
                 />       
                 <transition name="fade-scale">
@@ -152,7 +152,7 @@
                     v-if="emailRegex.test(state.email)"
                     type="button"
                     class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
-                    :class="`shadow-${ui.color.primary}`"
+                    :class="`shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`"
                     icon="i-heroicons-arrow-right"
                     size="xs"
                     @click="forgotPasswordStep ? verifyForgotasswordCode() : confirmEmailCode()"
@@ -187,11 +187,11 @@
                     :class="[
                       'shadow-sm rounded-full transition-all duration-500 text-black dark:text-white',
                       validPassword ? 'w-64' : 'w-72',
-                      `shadow-${ui.color.primary}`
+                      `shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`
                     ]"
                     icon="i-heroicons-key"
                     :trailing-icon="showPassword ? 'i-heroicons-eye-slash' : 'i-heroicons-eye'"
-                    :ui="{ leadingIcon: `text-${ui.color.primary}`, trailingIcon: 'text-black dark:text-white' }"
+                    :ui="{ leadingIcon: `text-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`, trailingIcon: 'text-black dark:text-white' }"
                     :trailing-icon-click="togglePasswordVisibility"
                     @keyup.enter="forgotNewPassword ? resetPassword() : signUp()"
                   />
@@ -200,7 +200,7 @@
                       v-if="validPassword"
                       type="submit"
                       class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all duration-300 ease-in-out rounded-full shadow-sm"
-                      :class="`shadow-${ui.color.primary} hover:bg-${ui.color.primary} hover:text-white border-none`"
+                      :class="`shadow-${ui.color[ui.isDark ? 'dark' : 'light'].primary} hover:bg-${ui.color[ui.isDark ? 'dark' : 'light'].primary} hover:text-white border-none`"
                       icon="i-heroicons-rocket-launch-16-solid"
                       size="xs"
                       @click="forgotNewPassword ? resetPassword() : signUp()"
@@ -417,7 +417,6 @@ const logIn = async () => {
     login.error();
   }
   setTimeout(() => {
-    wrongPassword.value = false;
     forgotPasswordStep.value = false;
     forgotNewPassword.value = false;
     isLogin.value = false;
@@ -560,7 +559,7 @@ const schema = z.object({
   left: -2px;
   right: -2px;
   bottom: -2px;
-  background: linear-gradient(45deg, v-bind('ui.primary'), v-bind('ui.secondary'));
+  background: linear-gradient(45deg, v-bind('ui.color[ui.isDark ? 'dark' : 'light'].primary'), v-bind('ui.color[ui.isDark ? 'dark' : 'light'].secondary'));
   border-radius: inherit;
   z-index: -1;
 }

@@ -1,8 +1,8 @@
 <template>
-  <UPopover class="z-50" :ui="{ content: `bg-${ui.color.background} dark:bg-${ui.color.background} rounded-lg` }">
+  <UPopover class="z-50" :ui="{ content: `bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} dark:bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} rounded-lg` }">
     <UButton 
       class="w-5 h-5 rounded-full border z-50"
-      :class="`bg-${ui.color.background} hover:bg-${ui.color.background} dark:bg-${ui.color.background} dark:hover:bg-${ui.color.background}`"
+      :class="`bg-${ui.color[props.theme].background} hover:bg-${ui.color[props.theme].background} dark:bg-${ui.color[props.theme].background} dark:hover:bg-${ui.color[props.theme].background}`"
     />
     <template #content>
       <div class="p-2 px-4">
@@ -302,10 +302,18 @@
 
 <script setup lang="ts">
 
+const props = defineProps<{
+  theme: 'light' | 'dark';
+}>();
+
 const { ui } = useStore();
 
 function updateColor(color: string, shade: string) {
-  ui.color.background = shade ? `${color}-${shade}` : `${color}-500`;
+  if (props.theme === 'dark') {
+    ui.color.dark.background = shade ? `${color}-${shade}` : `${color}-500`;
+  } else if (props.theme === 'light') {
+    ui.color.light.background = shade ? `${color}-${shade}` : `${color}-500`;
+  }
 }
 
 </script>

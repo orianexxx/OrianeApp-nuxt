@@ -1,9 +1,9 @@
 <template>
-  <UPopover class="z-50" :ui="{ content: `bg-${ui.color.background} dark:bg-${ui.color.background}` }">
+  <UPopover class="z-50" :ui="{ content: `bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} dark:bg-${ui.color[ui.isDark ? 'dark' : 'light'].background}` }">
     <UButton 
       :key="ui.key"
       class="w-5 h-5 rounded-full border-2 z-50"
-      :class="`bg-${ui.color.secondary} dark:bg-${ui.color.secondary} hover:bg-${ui.color.secondary} dark:hover:bg-${ui.color.secondary}`"
+      :class="`bg-${ui.color[props.theme].secondary} hover:bg-${ui.color[props.theme].secondary}`"
     />
     <template #content>
       <div class="p-2 px-4">
@@ -1048,12 +1048,24 @@
 
 <script setup lang="ts">
 
+const props = defineProps<{
+  theme: 'light' | 'dark';
+}>();
+
 const { ui } = useStore();
 const appConfig = useAppConfig();
 
 function updateColor(color: string, shade: string) {
-  appConfig.ui.colors.secondary = color;
-  ui.color.secondary = `${color}-${shade}`;
-  ui.key++;
+  if (props.theme === 'dark') {
+    appConfig.ui.colors.secondary = color;
+    ui.color.dark.secondary = `${color}-${shade}`;
+    ui.key++;
+    return;
+  } else if (props.theme === 'light') {
+    appConfig.ui.colors.secondary = color;
+    ui.color.light.secondary = `${color}-${shade}`;
+    ui.key++;
+    return;
+  }
 }
 </script>

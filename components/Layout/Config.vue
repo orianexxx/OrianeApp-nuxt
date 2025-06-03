@@ -1,8 +1,8 @@
 <template>
   <div class="fixed bottom-14 w-full flex items-center justify-center">
     <div
-      class="z-50 h-10 bg-neutral-100/60 dark:bg-neutral-900/60 flex
-        justify-center items-center border-gray-500/10 p-2 border rounded-full"
+      class="z-50 h-10 flex justify-center items-center p-2 hover:border rounded-full"
+      :class="`bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} border-${ui.color[ui.isDark ? 'dark' : 'light'].primary} hover:border-${ui.color[ui.isDark ? 'dark' : 'light'].primary}`"
     >
       <LayoutTheme />
       <div v-if="auth.isAuth" class="ml-4">
@@ -20,6 +20,6 @@
 
 <script setup lang="ts">
 
-const { auth } = useStore();
+const { ui, auth } = useStore();
 
 </script>
