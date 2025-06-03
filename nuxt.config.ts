@@ -9,9 +9,9 @@ export default defineNuxtConfig({
         semi: true,
       },
     },
-    checker: true,
   },
   i18n: {
+    langDir: '../i18n',
     strategy: 'prefix_except_default',
     locales: [
       { code: 'en', language: 'en-US', file: 'en.ts' },
@@ -19,5 +19,8 @@ export default defineNuxtConfig({
       { code: 'es', language: 'es-ES', file: 'es.ts' },
     ],
     defaultLocale: 'en',
+    bundle: {
+      optimizeTranslationDirective: false,
+    },
   },
 });
