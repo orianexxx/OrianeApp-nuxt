@@ -7,3 +7,5 @@ interface LangOption {
 }
 
 type LangOptions = LangOption[];
+
+type ThemeMode = 'light' | 'dark' | 'system';
