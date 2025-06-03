@@ -3,11 +3,7 @@
     class="transition-all duration-500 ease-in-out
       relative overflow-hidden min-h-screen"
   >
-    <CommonCursorLight
-      :color="ui.color[ui.isDark ? 'dark' : 'light'].secondary"
-      :turn-light="ui.flashlight"
-    />
-    <div class="transition-colors duration-300 ease-in-out" :class="`bg-${ui.color[ui.isDark ? 'dark' : 'light'].background} dark:bg-${ui.color[ui.isDark ? 'dark' : 'light'].background}`">
+    <div class="transition-colors duration-300 ease-in-out">
       <NuxtLayout>
         <NuxtPage />
       </NuxtLayout>
@@ -16,8 +12,6 @@
 </template>
 
 <script setup>
-
-const { ui } = useStore();
 
 </script>
 

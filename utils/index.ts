@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export function genHash (n: number) {
   const chars =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -82,7 +83,7 @@ export function highestAvailableId (arr: any[], id = 'id'): number {
       i++;
     }
     return i;
-  } catch (err) {
+  } catch {
     return -1;
   }
 }
@@ -95,7 +96,7 @@ export function lowestAvailableId (arr: any[], id = 'id'): number {
       i--;
     }
     return i;
-  } catch (err) {
+  } catch {
     return -1;
   }
 }
@@ -118,7 +119,7 @@ export function safeParseJSON <T> (jsonString: any): T | null {
   }
   try {
     return JSON.parse(jsonString);
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -136,6 +137,7 @@ export function resetObjectInPlace (obj: any, initialState: any): void {
     if (Object.hasOwn(initialState, key)) {
       obj[key] = initialState[key];
     } else {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete obj[key];
     }
   }
@@ -198,7 +200,7 @@ export function splitDate (date: string, separator = '-'): YMD {
   try {
     const [year, month, day] = date.split(separator);
     return { year, month, day };
-  } catch (err) {
+  } catch {
     return { year: '', month: '', day: '' };
   }
 }
@@ -312,7 +314,7 @@ export function genericSort<T> (
       throw new Error('No key path provided for sorting complex array.');
     }
     throw new Error('Unsupported array element type.');
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -344,7 +346,7 @@ export function multiKeySort<T> (
       }
       return 0;
     });
-  } catch (err) {
+  } catch {
     return null;
   }
 }

@@ -1,4 +1,3 @@
-// middleware/auth.global.ts
 export default defineNuxtRouteMiddleware(async (to) => {
   // Skip middleware on server side for initial load, let useAuth handle it client-side
   // or if you want SSR auth check, you'd need to adapt useAuth or call /api/auth/me here server-side
@@ -14,7 +13,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     await fetchUser();
   }
   
-  const publicPages = ['/login', '/signup', '/forgot-password']; // Add any other public pages
+  const publicPages = ['/login', '/signup', '/forgot-password', '/home']; // Add any other public pages
   const authRequired =!publicPages.includes(to.path);
 
   if (authRequired &&!isAuthenticated.value &&!isLoading.value) {

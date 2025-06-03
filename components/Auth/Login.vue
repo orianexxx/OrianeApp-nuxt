@@ -4,7 +4,6 @@
       backdrop-filter backdrop-blur-md rounded-full
       transition-all duration-500 !bg-gray-200/20 dark:!bg-gray-800/20
       shadow-sm hover:shadow-smpx-8 sm:px-12 border"
-    :class="[`border-${ui.color[ui.isDark ? 'dark' : 'light'].primary} shadow-${ui.color[ui.isDark ? 'dark' : 'light'].secondary}`, validEmail && (!emailExists || forgotNewPassword)  ? '!rounded-[55px] h-60' : 'h-28']"
     @mouseenter="handleHover(true)"
   >
     <transition name="fade-scale" mode="out-in">
@@ -370,18 +369,7 @@ const isError = ref(false);
 
 const logIn = async () => {
   try {
-    const res = await $fetch<{
-      success: boolean,
-      accessToken: string,
-      idToken: string,
-      refreshToken: string,
-      expiresIn: number,
-      user: {
-        email: string,
-        type: string,
-        createdAt: Date
-      }
-    }>('api/auth/login', {
+    const res = await $fetch<ApiLoginRes>('api/auth/login', {
       method: 'POST',
       body: {
         email: state.email,

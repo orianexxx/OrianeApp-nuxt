@@ -1,14 +1,14 @@
 export const useMouseEdgeDetection = (edgeThreshold = 10, delay = 600) => {
-  const { app } = useStore();
+  const { ui } = useStore();
   const isMouseAtLeftEdge = ref(false);
   let canReactivate = true;
   const checkMousePosition = (event: MouseEvent) => {
     if (event.clientX <= edgeThreshold && canReactivate) {
       isMouseAtLeftEdge.value = true;
-      app.isMenuOpen = true;
+      ui.isSidebarOpen = true;
     }
   };
-  watch(() => app.isMenuOpen, (v) => {
+  watch(() => ui.isSidebarOpen, (v) => {
     if (!v) {
       canReactivate = false;
       setTimeout(() => {

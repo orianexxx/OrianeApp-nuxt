@@ -15,7 +15,7 @@
         <p>{{ error }}</p>
       </div>
       <div
-        v-else-if="ui.showVideo && allVideoUrls.length === 0"
+        v-else-if="ui.videoGrid.show && allVideoUrls.length === 0"
         class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-red-900/80 text-white p-4 text-center"
       >
         <p class="text-xl font-semibold mb-2">{{ t('error.no_videos') }}</p>
@@ -24,7 +24,7 @@
       <div
         ref="columnsWrapperRef"
         class="columns-wrapper flex h-full w-full"
-        :style="{ opacity: ui.videoOpacity }"
+        :style="{ opacity: ui.videoGrid.opacity }"
       >
         <div
           v-for="(column, colIndex) in columnsData"
@@ -62,7 +62,7 @@
           </div>
         </div>
       </div>
-      <div v-if="!ui.showVideo" class="absolute inset-0 z-[-1] flex items-center justify-center bg-black/10">
+      <div v-if="!ui.videoGrid.show" class="absolute inset-0 z-[-1] flex items-center justify-center bg-black/10">
         <p class="text-white/70">{{ t('info.no_videos_available') }}</p>
       </div>
 
@@ -148,7 +148,7 @@ const onVideoLoaded = (uniqueId: string) => {
 };
 
 const calculateLayoutAndVideos = async () => {
-  if (!ui.showVideo) {
+  if (!ui.videoGrid.show) {
     columnsData.value = [];
     return;
   }
@@ -299,7 +299,7 @@ onMounted(async () => {
   calculateLayoutAndVideos();
   window.addEventListener('resize', calculateLayoutAndVideos);
 
-  watch(() => ui.showVideo, (newVal) => {
+  watch(() => ui.videoGrid.show, (newVal) => {
       if (newVal) {
           calculateLayoutAndVideos();
       } else {
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
 });
 
 watch(() => [props.numColumns, props.phoneAspectWidth, props.phoneAspectHeight, props.screensPerColumn], () => {
-  if (ui.showVideo) {
+  if (ui.videoGrid.show) {
       calculateLayoutAndVideos();
   }
 }, { deep: true });
