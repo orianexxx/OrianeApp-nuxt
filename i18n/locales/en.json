@@ -7,11 +7,13 @@
   },
   "auth": {
     "login": "Login",
-    "forgotPassword": "Forgot password?"
+    "forgotPassword": "Forgot password?",
+    "signUp": "Sign up",
+    "recoveryEmail": "Recovery email"
   },
   "sidebar": {
-    "home": "Home",
-    "account": "Account",
+    "newSearch": "New search",
+    "myAccount": "My account",
     "api": "API"
   }
 }

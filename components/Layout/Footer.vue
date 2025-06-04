@@ -13,7 +13,7 @@
           font-semibold hover:dark:text-white hover:text-black"
       >
         <span class="sm:block hidden">
-          {{ year }} {{ $t('footer.copyright') }}
+          © {{ year }} {{ $t('footer.copyright') }}
         </span>
         <span class="sm:block hidden">
           &nbsp;v.{{ version }}

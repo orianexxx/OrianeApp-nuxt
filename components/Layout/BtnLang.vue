@@ -1,11 +1,16 @@
 <template>
-  <UPopover class="z-50">
+  <UPopover
+    class="z-50"
+    :ui="{
+      content: 'bg-white dark:bg-black',
+    }"
+  >
     <CommonBtnIcon
       size="sm"
       :icon="selectedLang?.icon"
     />
     <template #content>
-      <div class="space-y-2 p-2">
+      <div class="space-y-1 p-2">
         <div
           v-for="(e, i) in langs"
           :key="e.value"

@@ -13,18 +13,18 @@
       border border-transparent dark:border-transparent"
     :class="[
       size === 'xs'
-        ? 'p-0.5'
+        ? 'p-1'
         : size === 'sm'
-          ? 'p-1'
+          ? 'p-1.5'
           : size === 'md'
-            ? 'p-1.5'
-            : 'p-2',
+            ? 'p-2'
+            : 'p-2.5',
     ]"
     :ui="{
       leadingIcon: size === 'xs'
-        ? 'text-lg' : size === 'sm'
-          ? 'text-base' : size === 'md'
-            ? 'text-lg' : 'text-xl',
+        ? 'text-xs' : size === 'sm'
+          ? 'text-sm' : size === 'md'
+            ? 'text-base' : 'text-lg',
     }"
   >
     <slot />

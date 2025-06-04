@@ -1,24 +1,31 @@
 <template>
   <ClientOnly>
-    <UPopover class="z-50">
+    <UPopover
+      class="z-50"
+      :ui="{
+        content: 'bg-white dark:bg-black',
+      }"
+    >
       <CommonBtnIcon
         size="sm"
         :icon="themeIcon"
       />
       <template #content>
-        <div class="p-2 space-y-2">
-          <CommonBtnIcon
-            size="sm"
-            :icon="iconSun"
-            :class="colorMode.preference === 'light' ? selectedClass : ''"
-            @click="setTheme('light')"
-          />
-          <CommonBtnIcon
-            size="sm"
-            :icon="iconMoon"
-            :class="colorMode.preference === 'dark' ? selectedClass : ''"
-            @click="setTheme('dark')"
-          />
+        <div class="p-2">
+          <div class="space-y-1">
+            <CommonBtnIcon
+              size="sm"
+              :icon="iconSun"
+              :class="colorMode.preference === 'light' ? selectedClass : ''"
+              @click="setTheme('light')"
+            />
+            <CommonBtnIcon
+              size="sm"
+              :icon="iconMoon"
+              :class="colorMode.preference === 'dark' ? selectedClass : ''"
+              @click="setTheme('dark')"
+            />
+          </div>
           <div class="border-b my-2 border-neutral-300 dark:border-neutral-700" />
           <CommonBtnIcon
             size="sm"
