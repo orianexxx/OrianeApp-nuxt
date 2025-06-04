@@ -94,8 +94,7 @@ export default defineEventHandler(async (event: H3Event) => {
       success: true,
       message: 'Email confirmed successfully. You can now log in.',
     };
-  }
-  catch (error: unknown) {
+  } catch (error: unknown) {
     console.error('Cognito Confirm SignUp Error:', error);
 
     if (error instanceof CodeMismatchException) {
@@ -104,55 +103,48 @@ export default defineEventHandler(async (event: H3Event) => {
         statusMessage: error.message || 'Invalid confirmation code.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof ExpiredCodeException) {
+    } else if (error instanceof ExpiredCodeException) {
       throw createError({
         statusCode: 400,
         statusMessage: error.message
           || 'Confirmation code has expired. Please request a new one.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof UserNotFoundException) {
+    } else if (error instanceof UserNotFoundException) {
       throw createError({
         statusCode: 404,
         statusMessage: error.message
           || 'User not found. Please check the email address.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof NotAuthorizedException) {
+    } else if (error instanceof NotAuthorizedException) {
       throw createError({
         statusCode: 401,
         statusMessage: error.message
           || 'Not authorized to confirm this user, or user may already be confirmed.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof AliasExistsException) {
+    } else if (error instanceof AliasExistsException) {
       throw createError({
         statusCode: 409,
         statusMessage: error.message
           || 'This email address is already associated with another confirmed account.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof InvalidParameterException) {
+    } else if (error instanceof InvalidParameterException) {
       throw createError({
         statusCode: 400,
         statusMessage: error.message || 'Invalid parameter provided for confirmation.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof LimitExceededException) {
+    } else if (error instanceof LimitExceededException) {
       throw createError({
         statusCode: 429, // Too Many Requests
         statusMessage: error.message
           || 'Attempt limit exceeded, please try again later.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof Error
+    } else if (error instanceof Error
       && error.message.includes(
         'configured with secret but SECRET_HASH was not received')
     ) {

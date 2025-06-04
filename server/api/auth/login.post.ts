@@ -237,7 +237,7 @@ export default defineEventHandler(async (event: H3Event): Promise<AuthLoginRes> 
       });
     } else if (error instanceof Error
       && error.message.includes(
-     'configured with secret but SECRET_HASH was not received')
+        'configured with secret but SECRET_HASH was not received')
     ) {
       throw createError({
         statusCode: 400,

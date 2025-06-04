@@ -24,7 +24,7 @@ export default withNuxt({
     '@stylistic/brace-style': [
       'error',
       '1tbs',
-      { allowSingleLine: true }
+      { allowSingleLine: true },
     ],
   },
 });

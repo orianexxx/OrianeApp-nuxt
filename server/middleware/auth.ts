@@ -28,8 +28,8 @@ export default defineEventHandler(async (event: H3Event) => {
     && !PUBLIC_API_ROUTES.some(publicRoute => path.startsWith(publicRoute))
   ) {
     const authHeader = getHeader(event, 'authorization');
-    const accessToken = authHeader?.startsWith('Bearer ') 
-      ? authHeader.substring(7) 
+    const accessToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.substring(7)
       : authHeader;
 
     if (!accessToken) {
@@ -46,8 +46,7 @@ export default defineEventHandler(async (event: H3Event) => {
         clientId: config.cognito.clientId,
       });
       event.context.auth = { user: payload };
-    }
-    catch (error) {
+    } catch (error) {
       console.error('Access token verification failed for API route:', path, error);
       // TODO: handle token expiry here by trying to refresh it
       return sendError(event, createError({

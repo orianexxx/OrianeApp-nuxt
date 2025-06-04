@@ -83,8 +83,7 @@ export default defineEventHandler(async (event: H3Event) => {
       message: 'Password reset code sent successfully. Please check your email.',
       codeDeliveryDetails: response.CodeDeliveryDetails,
     };
-  }
-  catch (error: unknown) {
+  } catch (error: unknown) {
     console.error('Cognito Forgot Password Error:', error);
 
     if (error instanceof UserNotFoundException) {
@@ -93,24 +92,21 @@ export default defineEventHandler(async (event: H3Event) => {
         message: `If an account with that email exists, 
           a password reset code has been sent.`,
       };
-    }
-    else if (error instanceof InvalidParameterException) {
+    } else if (error instanceof InvalidParameterException) {
       throw createError({
         statusCode: 400,
         statusMessage: error.message
           || 'Invalid parameter provided for password reset.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof LimitExceededException) {
+    } else if (error instanceof LimitExceededException) {
       throw createError({
         statusCode: 429, // Too Many Requests
         statusMessage: error.message
           || 'Attempt limit exceeded, please try again later.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof CodeDeliveryFailureException) {
+    } else if (error instanceof CodeDeliveryFailureException) {
       throw createError({
         statusCode: 500,
         statusMessage: error.message
@@ -118,16 +114,14 @@ export default defineEventHandler(async (event: H3Event) => {
             Please ensure the email is correct or try again later.`,
         data: { code: error.name },
       });
-    }
-    else if (error instanceof NotAuthorizedException) {
+    } else if (error instanceof NotAuthorizedException) {
       throw createError({
         statusCode: 400,
         statusMessage: error.message
           || 'Authorization error during password reset process.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof Error
+    } else if (error instanceof Error
       && error.message.includes(
         'configured with secret but SECRET_HASH was not received')
     ) {

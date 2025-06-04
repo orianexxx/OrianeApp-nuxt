@@ -1,7 +1,5 @@
 <template>
-  <UApp 
-  class="transition-all duration-500 ease-in-out
-  relative overflow-hidden min-h-screen">
+  <UApp class="transition-all duration-500 ease-in-out">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

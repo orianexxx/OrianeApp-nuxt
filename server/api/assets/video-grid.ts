@@ -73,8 +73,7 @@ export default defineEventHandler(async (event: H3Event) => {
     );
 
     return videoUrls.filter(Boolean);
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Error fetching videos from S3:', error);
     throw createError({
       statusCode: 500,

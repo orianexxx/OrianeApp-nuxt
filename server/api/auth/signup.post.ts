@@ -100,8 +100,7 @@ export default defineEventHandler(async (event: H3Event) => {
       userSub: response.UserSub,
       codeDeliveryDetails: response.CodeDeliveryDetails,
     };
-  }
-  catch (error: unknown) {
+  } catch (error: unknown) {
     console.error('Cognito SignUp Error:', error);
 
     if (error instanceof UsernameExistsException) {
@@ -110,8 +109,7 @@ export default defineEventHandler(async (event: H3Event) => {
         statusMessage: error.message || 'An account with this email already exists.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof InvalidPasswordException) {
+    } else if (error instanceof InvalidPasswordException) {
       throw createError({
         statusCode: 400,
         statusMessage: error.message
@@ -119,15 +117,13 @@ export default defineEventHandler(async (event: H3Event) => {
             Please check the password policy.`,
         data: { code: error.name },
       });
-    }
-    else if (error instanceof InvalidParameterException) {
+    } else if (error instanceof InvalidParameterException) {
       throw createError({
         statusCode: 400,
         statusMessage: error.message || 'Invalid parameter provided for sign-up.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof CodeDeliveryFailureException) {
+    } else if (error instanceof CodeDeliveryFailureException) {
       throw createError({
         statusCode: 500,
         statusMessage: error.message
@@ -135,8 +131,7 @@ export default defineEventHandler(async (event: H3Event) => {
             Please ensure your email is correct and try again.`,
         data: { code: error.name },
       });
-    }
-    else if (error instanceof Error && error.message.includes(
+    } else if (error instanceof Error && error.message.includes(
       'configured with secret but SECRET_HASH was not received')
     ) {
       throw createError({
