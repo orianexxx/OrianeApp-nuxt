@@ -25,16 +25,8 @@ export const useAuthStore = defineStore('oriane.auth', {
         });
         if (res?.success) {
           this.isAuth = true;
-          this.token.accessToken = res.data.token.accessToken;
-          this.token.idToken = res.data.token.idToken;
-          this.token.refreshToken = res.data.token.refreshToken;
-          this.token.issuedAt = res.data.token.issuedAt;
-          this.token.expiresIn = res.data.token.expiresIn;
-          this.token.expiresAt = res.data.token.expiresAt;
-          this.user.id = res.data.user.id;
-          this.user.email = res.data.user.email;
-          this.user.createdAt = res.data.user.createdAt;
-          console.log('login success');
+          Object.assign(this.token, res.data.token);
+          Object.assign(this.user, res.data.user);
           return true;
         }
         throw new Error(res.message);
@@ -45,19 +37,19 @@ export const useAuthStore = defineStore('oriane.auth', {
     },
     logout() {
       this.isAuth = false;
-      this.token = {
+      Object.assign(this.token, {
         accessToken: '',
         idToken: '',
         refreshToken: '',
         issuedAt: null,
         expiresIn: 0,
         expiresAt: null,
-      };
-      this.user = {
+      });
+      Object.assign(this.user, {
         id: '',
         email: '',
         createdAt: null,
-      };
+      });
       navigateTo('/login');
     },
     async validateToken() {

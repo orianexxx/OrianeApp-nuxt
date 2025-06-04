@@ -92,6 +92,14 @@ export default defineNuxtConfig({
     ],
     defaultLocale: 'en',
     strategy: 'no_prefix',
+
+    // FULLY turn off any browser-language sniffing or redirects:
+    detectBrowserLanguage: {
+      alwaysRedirect: false,
+      useCookie: false,
+      redirectOn: 'root',
+      fallbackLocale: 'en',
+    },
     bundle: {
       optimizeTranslationDirective: false,
     },
