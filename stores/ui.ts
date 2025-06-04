@@ -15,5 +15,8 @@ export const useUIStore = defineStore('oriane.ui', {
     rerender() {
       this.key++;
     },
+    toggleSidebar() {
+      this.isSidebarOpen = !this.isSidebarOpen;
+    },
   },
 });

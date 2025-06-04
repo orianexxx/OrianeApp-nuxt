@@ -1,6 +1,7 @@
 <template>
   <UPopover class="z-50">
     <CommonBtnIcon
+      size="sm"
       :icon="selectedLang?.icon"
     />
     <template #content>
@@ -8,13 +9,12 @@
         <div
           v-for="(e, i) in langs"
           :key="e.value"
-          class="rounded-full h-6 w-6"
-          :class="selectedLang?.value === e.value ? `bg-black dark:bg-white` : ''"
         >
-          <UButton
-            variant="ghost"
+          <CommonBtnIcon
+            size="sm"
             :icon="e.icon"
-            class="text-center !bg-transparent p-0.5"
+            :class="selectedLang?.value === e.value
+              ? `bg-neutral-200 dark:bg-neutral-800` : ''"
             @click="selectedLang = langs[i]"
           />
         </div>

@@ -84,9 +84,7 @@
         <CommonBtnGray>
           {{ $t('auth.forgotPassword') }}
         </CommonBtnGray>
-        <CommonBtnBlack
-          type="submit"
-        >
+        <CommonBtnBlack type="submit">
           {{ $t('auth.login') }}
         </CommonBtnBlack>
       </div>

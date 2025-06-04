@@ -2,38 +2,30 @@
   <ClientOnly>
     <UPopover class="z-50">
       <CommonBtnIcon
+        size="sm"
         :icon="themeIcon"
       />
       <template #content>
-        <div class="p-1">
-          <div class="my-1 transform">
-            <UButton
-              variant="ghost"
-              :icon="iconSun"
-              class="text-sm text-center rounded-full text-black dark:text-white"
-              :class="colorMode.preference === 'light' ? `!text-primary` : ''"
-              @click="setTheme('light')"
-            />
-          </div>
-          <div class="my-1 transform">
-            <UButton
-              variant="ghost"
-              :icon="iconMoon"
-              class="text-sm text-center rounded-full text-black dark:text-white"
-              :class="colorMode.preference === 'dark' ? `!text-primary` : ''"
-              @click="setTheme('dark')"
-            />
-          </div>
-          <div class="border-b my-1 border-neutral-300 dark:border-neutral-700" />
-          <div class="my-1 transform">
-            <UButton
-              variant="ghost"
-              :icon="iconSystem"
-              class="text-sm text-center rounded-full text-black dark:text-white"
-              :class="colorMode.preference === 'system' ? `!text-primary` : ''"
-              @click="setTheme('system')"
-            />
-          </div>
+        <div class="p-2 space-y-2">
+          <CommonBtnIcon
+            size="sm"
+            :icon="iconSun"
+            :class="colorMode.preference === 'light' ? selectedClass : ''"
+            @click="setTheme('light')"
+          />
+          <CommonBtnIcon
+            size="sm"
+            :icon="iconMoon"
+            :class="colorMode.preference === 'dark' ? selectedClass : ''"
+            @click="setTheme('dark')"
+          />
+          <div class="border-b my-2 border-neutral-300 dark:border-neutral-700" />
+          <CommonBtnIcon
+            size="sm"
+            :icon="iconSystem"
+            :class="colorMode.preference === 'system' ? selectedClass : ''"
+            @click="setTheme('system')"
+          />
         </div>
       </template>
     </UPopover>
@@ -41,12 +33,14 @@
 </template>
 
 <script setup lang="ts">
+const { ui } = useStore();
+const colorMode = useColorMode();
+
 const iconSun = 'i-hugeicons-sun-03';
 const iconMoon = 'i-hugeicons-moon-02';
 const iconSystem = 'i-hugeicons-computer';
+const selectedClass = 'bg-neutral-200 dark:bg-neutral-800';
 
-const { ui } = useStore();
-const colorMode = useColorMode();
 const systemDarkMode = ref(
   window.matchMedia('(prefers-color-scheme: dark)').matches,
 );
