@@ -7,7 +7,6 @@ interface AuthState {
 interface AuthUser {
   id: string;
   email: string;
-  type: string;
   createdAt: Date | null;
 }
 
@@ -19,3 +18,12 @@ interface AuthToken {
   expiresIn: number;
   expiresAt: Date | null;
 }
+
+interface AuthLoginRes {
+  success: boolean;
+  message: string;
+  data: {
+    token: AuthToken;
+    user: AuthUser;
+  };
+};

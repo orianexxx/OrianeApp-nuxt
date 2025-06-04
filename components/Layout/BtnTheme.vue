@@ -1,41 +1,43 @@
 <template>
-  <UPopover class="z-50">
-    <CommonBtnIcon
-      :icon="themeIcon"
-    />
-    <template #content>
-      <div class="p-1">
-        <div class="my-1 transform">
-          <UButton
-            variant="ghost"
-            :icon="iconSun"
-            class="text-sm text-center rounded-full text-black dark:text-white"
-            :class="colorMode.preference === 'light' ? `!text-primary` : ''"
-            @click="setTheme('light')"
-          />
+  <ClientOnly>
+    <UPopover class="z-50">
+      <CommonBtnIcon
+        :icon="themeIcon"
+      />
+      <template #content>
+        <div class="p-1">
+          <div class="my-1 transform">
+            <UButton
+              variant="ghost"
+              :icon="iconSun"
+              class="text-sm text-center rounded-full text-black dark:text-white"
+              :class="colorMode.preference === 'light' ? `!text-primary` : ''"
+              @click="setTheme('light')"
+            />
+          </div>
+          <div class="my-1 transform">
+            <UButton
+              variant="ghost"
+              :icon="iconMoon"
+              class="text-sm text-center rounded-full text-black dark:text-white"
+              :class="colorMode.preference === 'dark' ? `!text-primary` : ''"
+              @click="setTheme('dark')"
+            />
+          </div>
+          <div class="border-b my-1 border-neutral-300 dark:border-neutral-700" />
+          <div class="my-1 transform">
+            <UButton
+              variant="ghost"
+              :icon="iconSystem"
+              class="text-sm text-center rounded-full text-black dark:text-white"
+              :class="colorMode.preference === 'system' ? `!text-primary` : ''"
+              @click="setTheme('system')"
+            />
+          </div>
         </div>
-        <div class="my-1 transform">
-          <UButton
-            variant="ghost"
-            :icon="iconMoon"
-            class="text-sm text-center rounded-full text-black dark:text-white"
-            :class="colorMode.preference === 'dark' ? `!text-primary` : ''"
-            @click="setTheme('dark')"
-          />
-        </div>
-        <div class="border-b my-1 border-neutral-300 dark:border-neutral-700" />
-        <div class="my-1 transform">
-          <UButton
-            variant="ghost"
-            :icon="iconSystem"
-            class="text-sm text-center rounded-full text-black dark:text-white"
-            :class="colorMode.preference === 'system' ? `!text-primary` : ''"
-            @click="setTheme('system')"
-          />
-        </div>
-      </div>
-    </template>
-  </UPopover>
+      </template>
+    </UPopover>
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">
@@ -78,8 +80,12 @@ const updateSystemTheme: MediaQueryListEventHandler = (event) => {
   systemDarkMode.value = event.matches;
 };
 
-const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-mediaQuery.addEventListener('change', updateSystemTheme);
+onMounted(() => {
+  if (import.meta.client) {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    mediaQuery.addEventListener('change', updateSystemTheme);
+  }
+});
 
 watchEffect(() => {
   ui.isDark = colorMode.preference === 'dark'

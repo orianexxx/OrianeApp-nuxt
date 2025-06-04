@@ -1,5 +1,5 @@
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
-import { getCookie, sendError } from 'h3';
+import { getHeader, sendError } from 'h3';
 import type { H3Event } from 'h3';
 
 const config = useRuntimeConfig();
@@ -27,7 +27,11 @@ export default defineEventHandler(async (event: H3Event) => {
   if (path.startsWith(PROTECTED_API_ROUTES_PREFIX)
     && !PUBLIC_API_ROUTES.some(publicRoute => path.startsWith(publicRoute))
   ) {
-    const accessToken = getCookie(event, 'cognito_access_token');
+    const authHeader = getHeader(event, 'authorization');
+    const accessToken = authHeader?.startsWith('Bearer ') 
+      ? authHeader.substring(7) 
+      : authHeader;
+
     if (!accessToken) {
       console.log('No access token found for protected API route:', path);
       return sendError(event, createError({
@@ -35,13 +39,13 @@ export default defineEventHandler(async (event: H3Event) => {
         statusMessage: 'Unauthorized: No access token',
       }));
     }
+
     try {
       const payload = await verifier.verify(accessToken, {
         tokenUse: 'access',
-        clientId: config.awsCognitoClientId,
+        clientId: config.cognito.clientId,
       });
       event.context.auth = { user: payload };
-      console.log('Access token verified for user:', payload.username);
     }
     catch (error) {
       console.error('Access token verification failed for API route:', path, error);

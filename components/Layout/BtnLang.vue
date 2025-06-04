@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-const { locale } = useI18n();
+const { setLocale } = useI18n();
 const { ui } = useStore();
 const langs = useLangs();
 
@@ -34,11 +34,11 @@ const selectedLang = ref(
 
 watch(selectedLang, (v) => {
   ui.lang = v.value;
-  locale.value = v.value as LangCode;
+  setLocale(v.value as LangCode);
 }, { immediate: true });
 
 onMounted(() => {
-  locale.value = ui.lang as LangCode;
+  setLocale(ui.lang as LangCode);
   selectedLang.value = langs.find(
     (lang: LangOption) => lang.value === ui.lang) || langs[0];
 });

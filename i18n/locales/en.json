@@ -8,5 +8,10 @@
   "auth": {
     "login": "Login",
     "forgotPassword": "Forgot password?"
+  },
+  "sidebar": {
+    "home": "Home",
+    "account": "Account",
+    "api": "API"
   }
 }

@@ -86,15 +86,18 @@ export default defineNuxtConfig({
   },
   i18n: {
     locales: [
-      { code: 'en', language: 'en-US', file: 'en.json' },
-      { code: 'fr', language: 'fr-FR', file: 'fr.json' },
-      { code: 'es', language: 'es-ES', file: 'es.json' },
+      { code: 'en', language: 'English', file: 'en.json' },
+      { code: 'fr', language: 'Français', file: 'fr.json' },
+      { code: 'es', language: 'Español', file: 'es.json' },
     ],
     defaultLocale: 'en',
     strategy: 'no_prefix',
     bundle: {
       optimizeTranslationDirective: false,
     },
+  },
+  piniaPersistedstate: {
+    storage: 'localStorage',
   },
   uiPro: {
     license: process.env.NUXT_UI_PRO_LICENSE,

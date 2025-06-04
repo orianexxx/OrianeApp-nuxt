@@ -8,7 +8,9 @@ const config: Config = {
           'linear-gradient(90deg, var(--color-primary-400), var(--color-primary-600))',
       },
       fontFamily: {
-        sans: ['var(--font-sans)'],
+        sans: ['Inter', 'Roboto', 'Helvetica Neue', 'ui-sans-serif', 'system-ui',
+          'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Apple Color Emoji', 'Arial',
+          'sans-serif', 'Segoe UI Emoji', 'Segoe UI Symbol'],
       },
     },
   },

@@ -8,5 +8,10 @@
   "auth": {
     "login": "Iniciar sesión",
     "forgotPassword": "¿Olvidaste tu contraseña?"
+  },
+  "sidebar": {
+    "home": "Inicio",
+    "account": "Cuenta",
+    "api": "API"
   }
 }

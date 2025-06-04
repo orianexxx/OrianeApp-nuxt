@@ -8,6 +8,7 @@ import {
   UserNotConfirmedException,
   PasswordResetRequiredException,
   type InitiateAuthCommandInput,
+  GetUserCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { defineEventHandler, readBody, setCookie, createError } from 'h3';
 import type { H3Event } from 'h3';
@@ -47,14 +48,13 @@ function parseIdTokenPayload(idToken: string): IdTokenPayload | null {
     }
     const decodedPayload = Buffer.from(payloadBase64, 'base64').toString('utf-8');
     return JSON.parse(decodedPayload) as IdTokenPayload;
-  }
-  catch (e) {
+  } catch (e) {
     console.error('Failed to parse IdToken payload:', e);
     return null;
   }
 }
 
-export default defineEventHandler(async (event: H3Event) => {
+export default defineEventHandler(async (event: H3Event): Promise<AuthLoginRes> => {
   const runtimeConfig = useRuntimeConfig(event);
   const { cognito } = runtimeConfig;
 
@@ -138,6 +138,14 @@ export default defineEventHandler(async (event: H3Event) => {
         });
       }
 
+      const getUserCommand = new GetUserCommand({
+        AccessToken,
+      });
+      const userDetails = await cognitoClient.send(getUserCommand);
+      const createdAt = userDetails.UserAttributes?.find(
+        attr => attr.Name === 'created_at',
+      )?.Value;
+
       const secureCookieOptions = {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -165,15 +173,23 @@ export default defineEventHandler(async (event: H3Event) => {
       return {
         success: true,
         message: 'Login successful.',
-        email: email,
-        userId: userId,
-        accessToken: AccessToken,
-        idToken: IdToken,
-        refreshToken: RefreshToken || null,
-        expiresIn: ExpiresIn || 3600,
+        data: {
+          token: {
+            accessToken: AccessToken,
+            idToken: IdToken,
+            refreshToken: RefreshToken || '',
+            issuedAt: new Date(),
+            expiresIn: ExpiresIn || 3600,
+            expiresAt: new Date(Date.now() + (ExpiresIn || 3600) * 1000),
+          },
+          user: {
+            id: userId,
+            email: email,
+            createdAt: createdAt ? new Date(createdAt) : null,
+          },
+        },
       };
-    }
-    else if (response.ChallengeName) {
+    } else if (response.ChallengeName) {
       throw createError({
         statusCode: 401,
         statusMessage: `Login challenge presented: ${response.ChallengeName}. 
@@ -183,16 +199,14 @@ export default defineEventHandler(async (event: H3Event) => {
           session: response.Session,
         },
       });
-    }
-    else {
+    } else {
       throw createError({
         statusCode: 500,
         statusMessage: `Authentication failed: Unexpected 
           response structure from Cognito.`,
       });
     }
-  }
-  catch (error: unknown) {
+  } catch (error: unknown) {
     console.error('Cognito Login Error:', error);
 
     if (error instanceof NotAuthorizedException) {
@@ -201,33 +215,29 @@ export default defineEventHandler(async (event: H3Event) => {
         statusMessage: error.message || 'Incorrect email or password.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof UserNotFoundException) {
+    } else if (error instanceof UserNotFoundException) {
       throw createError({
         statusCode: 404,
         statusMessage: error.message || 'User not found.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof UserNotConfirmedException) {
+    } else if (error instanceof UserNotConfirmedException) {
       throw createError({
         statusCode: 403,
         statusMessage: error.message
           || 'User account is not confirmed. Please check your email.',
         data: { code: error.name, email: email },
       });
-    }
-    else if (error instanceof PasswordResetRequiredException) {
+    } else if (error instanceof PasswordResetRequiredException) {
       throw createError({
         statusCode: 400,
         statusMessage: error.message
           || 'Password reset is required for this user.',
         data: { code: error.name },
       });
-    }
-    else if (error instanceof Error
+    } else if (error instanceof Error
       && error.message.includes(
-        'configured with secret but SECRET_HASH was not received')
+     'configured with secret but SECRET_HASH was not received')
     ) {
       throw createError({
         statusCode: 400,

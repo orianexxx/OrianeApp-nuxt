@@ -21,5 +21,10 @@ export default withNuxt({
       },
     ],
     'vue/require-default-prop': 'off',
+    '@stylistic/brace-style': [
+      'error',
+      '1tbs',
+      { allowSingleLine: true }
+    ],
   },
 });

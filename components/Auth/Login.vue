@@ -5,7 +5,7 @@
       :state="state"
       :schema="schema"
       class="space-y-4"
-      @submit="handleSubmit"
+      @submit="onLogin"
     >
       <UFormField
         label="Email"
@@ -26,7 +26,7 @@
         <CommonInput
           v-model="state.password"
           type="password"
-          autocomplete="password"
+          autocomplete="current-password"
         />
       </UFormField>
       <div class="flex items-center justify-between">
@@ -46,6 +46,9 @@
 <script setup lang="ts">
 import { z } from 'zod';
 
+const { auth } = useStore();
+const { login: loginToast } = useAlerts();
+
 const schema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
@@ -56,15 +59,14 @@ const state = ref({
   password: '',
 });
 
-const handleSubmit = async (e: SubmitEvent) => {
+const onLogin = async (e: SubmitEvent) => {
   e.preventDefault();
-  const res = await $fetch('/api/auth/login', {
-    method: 'POST',
-    body: {
-      email: state.value.email,
-      password: state.value.password,
-    },
-  });
-  console.log(res);
+  const res = await auth.login(state.value.email, state.value.password);
+  if (res) {
+    loginToast.success();
+    navigateTo('/');
+  } else {
+    loginToast.error();
+  }
 };
 </script>
