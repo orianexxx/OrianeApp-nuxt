@@ -1,9 +1,5 @@
 <template>
-  <div>
-    <h1>
-      <span> {{ $t("Account") }}</span>
-    </h1>
-  </div>
+  <Account />
 </template>
 
 <script setup lang="ts">

@@ -1,9 +1,5 @@
 <template>
-  <div>
-    <h1>
-      <span> {{ $t("API") }}</span>
-    </h1>
-  </div>
+  <Api />
 </template>
 
 <script setup lang="ts">

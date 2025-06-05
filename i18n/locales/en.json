@@ -15,5 +15,8 @@
     "newSearch": "New search",
     "myAccount": "My account",
     "api": "API"
+  },
+  "credits": {
+    "remaining": "credits remaining"
   }
 }
