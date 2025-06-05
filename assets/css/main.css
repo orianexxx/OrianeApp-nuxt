@@ -6,7 +6,7 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  /* Fill the background, but don’t cover the border */
+  /* Fill the background, but don't cover the border */
   -webkit-box-shadow: inset 0 0 0 30px rgba(247, 17, 17, 0) !important;
   background-clip: padding-box;
   /* Re-declare your normal border here */
@@ -29,4 +29,16 @@ html.dark input:-webkit-autofill:active {
   /* Keep text color in dark mode */
   -webkit-text-fill-color: hsl(0, 0%, 100%) !important;
   -webkit-backface-visibility: hidden;
+}
+
+/* Custom shadow and blur for Home/Index.vue */
+.home-custom-shadow {
+  box-shadow: 0px -276px 77px rgba(0, 0, 0, 0.01),
+    0px -177px 71px rgba(0, 0, 0, 0.07),
+    0px -99px 60px rgba(0, 0, 0, 0.25),
+    0px -44px 44px rgba(0, 0, 0, 0.42),
+    0px -11px 24px rgba(0, 0, 0, 0.49);
+  background: rgba(56, 56, 56, 0.75);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
 }
