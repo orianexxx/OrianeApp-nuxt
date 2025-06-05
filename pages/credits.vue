@@ -1,5 +1,5 @@
 <template>
-  Credits
+  <Credits />
 </template>
 
 <script setup lang="ts">

@@ -1,7 +1,12 @@
 <template>
   <div>
-    Account
-    <LayoutBtnTheme />
-    <LayoutBtnLang />
+    <NuxtLayout name="header">
+      Account Header
+    </NuxtLayout>
+    <div>
+      Account Page
+      <LayoutBtnTheme />
+      <LayoutBtnLang />
+    </div>
   </div>
 </template>

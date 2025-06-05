@@ -15,8 +15,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   //    - If auth.isAuth is true, await auth.validateToken()
   const tokenValid = await auth.validateToken();
 
-  console.log('tokenValid', tokenValid);
-
   if (!tokenValid && !isPublic) {
     return navigateTo('/login');
   }

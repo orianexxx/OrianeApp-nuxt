@@ -10,7 +10,8 @@
       dark:focus-visible:ring-primary-400
       bg-transparent flex items-center justify-center
       hover:bg-neutral-100 dark:hover:bg-neutral-800
-      border border-transparent dark:border-transparent"
+      border border-transparent dark:border-transparent
+      cursor-pointer"
     :class="[
       size === 'xs'
         ? 'p-1'
@@ -18,13 +19,13 @@
           ? 'p-1.5'
           : size === 'md'
             ? 'p-2'
-            : 'p-2.5',
+            : 'p-3',
     ]"
     :ui="{
       leadingIcon: size === 'xs'
-        ? 'text-xs' : size === 'sm'
-          ? 'text-sm' : size === 'md'
-            ? 'text-base' : 'text-lg',
+        ? 'text-[10px]' : size === 'sm'
+          ? 'text-[12px]' : size === 'md'
+            ? 'text-[14px]' : 'text-[16px]',
     }"
   >
     <slot />

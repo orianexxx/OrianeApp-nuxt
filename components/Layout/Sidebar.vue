@@ -57,25 +57,6 @@
       overflow-hidden transition-all duration-300 ease-in-out"
   >
     <div
-      class="absolute top-3 left-10 z-50 p-2 shadow shadow-neutral-200
-      dark:shadow-neutral-800 rounded-2xl transition-all duration-300 ease-in-out"
-      :class="ui.isSidebarOpen ? 'ml-36' : 'ml-0'"
-    >
-      <div class="flex items-center justify-between w-full space-x-3 px-1">
-        <LayoutLogo
-          size="sm"
-          class="p-2"
-        />
-        <div class="h-8 border-l border-neutral-200 dark:border-neutral-800" />
-        <CommonBtnIcon
-          size="sm"
-          icon="i-hugeicons-sidebar-left"
-          class="bg-neutral-200 dark:bg-neutral-800 mx-2"
-          @click="ui.toggleSidebar"
-        />
-      </div>
-    </div>
-    <div
       class="w-screen h-screen flex flex-col items-center justify-center
       bg-white dark:bg-black text-black dark:text-white"
     >

@@ -63,7 +63,6 @@ export const useAuthStore = defineStore('oriane.auth', {
             'Authorization': `Bearer ${this.token.accessToken}`,
           },
         });
-        console.log('validToken', validToken);
         if (validToken) {
           this.isAuth = true;
           return true;
