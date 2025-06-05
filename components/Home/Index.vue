@@ -42,7 +42,7 @@
           <input
             type="text"
             placeholder="Add a video, paste a video link or describe with text"
-            class="flex-1 bg-transparent text-white placeholder-gray-300 outline-none text-lg font-normal"
+            class="flex-1 bg-transparent text-[#B3B3B3] placeholder-gray-300 outline-none text-lg font-normal"
           >
         </div>
 
