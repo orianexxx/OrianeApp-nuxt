@@ -9,48 +9,9 @@ export default defineNuxtConfig({
   ],
   ssr: false,
   devtools: { enabled: true },
-  app: {
-    baseURL: '/',
-    head: {
-      title: 'Oriane App',
-      meta: [
-        { charset: 'utf-8' },
-        {
-          name: 'viewport',
-          content: 'width=device-width, initial-scale=1',
-        },
-        {
-          name: 'description',
-          content: 'Oriane App',
-        },
-      ],
-      link: [
-        {
-          rel: 'icon',
-          href: '/oriane_favicon.png',
-          color: '#000000',
-        },
-      ],
-    },
-    pageTransition: { name: 'page', mode: 'out-in' },
-    layoutTransition: { name: 'layout', mode: 'out-in' },
-  },
   css: ['~/assets/css/main.css'],
   colorMode: {
     preference: 'system',
-  },
-  ui: {
-    theme: {
-      colors: [
-        'primary',
-        'secondary',
-        'tertiary',
-        'info',
-        'success',
-        'warning',
-        'error',
-      ],
-    },
   },
   runtimeConfig: {
     public: {
