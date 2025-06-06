@@ -10,36 +10,47 @@
             API Keys
           </h1>
           <div class="flex items-center space-x-2">
-        <NuxtLink
-          class="flex items-center space-x-2 home-custom-shadow p-2"
-          to="/"
-          target="_blank"
-        >
-          <UIcon
-            name="i-hugeicons-link-square-01"
-            class="h-4 w-4"
-          />
-          <span class="text-sm">API Documentation</span>
-        </NuxtLink>
+            <NuxtLink
+              class="flex items-center space-x-2 home-custom-shadow p-2"
+              to="/"
+              target="_blank"
+            >
+              <UIcon
+                name="i-hugeicons-link-square-01"
+                class="h-4 w-4"
+              />
+              <span class="text-sm">API Documentation</span>
+            </NuxtLink>
           </div>
         </div>
 
         <div class="text-center mb-12">
-        <p class="text-gray-400 text-lg">Create your first key</p>
-      </div>
+          <p class="text-gray-400 text-lg">
+            Create your first key
+          </p>
+        </div>
 
-      <div class="flex flex-row justify-between items-center">
-        <NuxtLink class="flex items-center space-x-2 bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg border border-gray-600 transition-colors">
-          <UIcon name="i-hugeicons-add-01" class="h-4 w-4" />
-          <span class="text-sm">Create new key</span>
-        </NuxtLink>
-        
-        <NuxtLink to="https://wa.me/+33616384490?text=I%20want%20to%20top%20up%20my%20credits%20balance"
-        target="_blank" class="flex items-center space-x-2 bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg border border-gray-600 transition-colors">
-          <UIcon name="i-hugeicons-whatsapp" class="h-4 w-4" />
-          <span class="text-sm">Whatsapp Yuri (co-founder)</span>
-        </NuxtLink>
-      </div>
+        <div class="flex flex-row justify-between items-center">
+          <NuxtLink class="flex items-center space-x-2 bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg border border-gray-600 transition-colors">
+            <UIcon
+              name="i-hugeicons-add-01"
+              class="h-4 w-4"
+            />
+            <span class="text-sm">Create new key</span>
+          </NuxtLink>
+
+          <NuxtLink
+            to="https://wa.me/+33616384490?text=I%20want%20to%20top%20up%20my%20credits%20balance"
+            target="_blank"
+            class="flex items-center space-x-2 bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg border border-gray-600 transition-colors"
+          >
+            <UIcon
+              name="i-hugeicons-whatsapp"
+              class="h-4 w-4"
+            />
+            <span class="text-sm">Whatsapp Yuri (co-founder)</span>
+          </NuxtLink>
+        </div>
       </div>
     </UContainer>
   </div>
