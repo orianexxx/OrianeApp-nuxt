@@ -1,14 +1,53 @@
 <template>
   <div class="flex flex-col items-center justify-center h-screen">
     <LayoutLogo class="-mt-10 mb-5" />
+    <div class="text-lg text-center mb-4">
+      {{ $t('auth.signUp') }}
+    </div>
     <UForm
       :state="state"
       :schema="schema"
-      class="space-y-4"
+      class="space-y-3"
       @submit="onSignup"
     >
       <UFormField
-        label="Email"
+        :label="$t('account.firstName')"
+        name="firstName"
+        required
+      >
+        <CommonInput
+          v-model="state.firstName"
+          type="text"
+          autocomplete="firstname"
+          icon="i-hugeicons-id"
+        />
+      </UFormField>
+      <UFormField
+        :label="$t('account.lastName')"
+        name="lastName"
+        required
+      >
+        <CommonInput
+          v-model="state.lastName"
+          type="text"
+          autocomplete="lastname"
+          icon="i-hugeicons-id"
+        />
+      </UFormField>
+      <UFormField
+        :label="$t('account.organization')"
+        name="organization"
+        required
+      >
+        <CommonInput
+          v-model="state.organization"
+          type="text"
+          autocomplete="organization"
+          icon="i-hugeicons-building-02"
+        />
+      </UFormField>
+      <UFormField
+        :label="$t('auth.email')"
         name="email"
         required
       >
@@ -16,10 +55,11 @@
           v-model="state.email"
           type="email"
           autocomplete="email"
+          icon="i-hugeicons-address-book"
         />
       </UFormField>
       <UFormField
-        label="Password"
+        :label="$t('auth.password')"
         name="password"
         required
       >
@@ -27,65 +67,54 @@
           v-model="state.password"
           type="password"
           autocomplete="password"
+          icon="i-hugeicons-key-01"
         />
       </UFormField>
-      <UFormField
-        :label="$t('auth.newPass')"
-        class="mt-2 text-black dark:text-white"
-      >
-        <div class="flex flex-col space-y-2">
-          <div class="flex justify-center items-center align-middle h-full w-full">
-            <transition name="fade-scale">
-              <CommonBtnIcon
-                v-if="validPassword"
-                type="submit"
-                class="ml-2 -mr-2 group p-2 h-8 w-8 from-white transition-all
-                  duration-300 ease-in-out rounded-full shadow-sm"
-                :class="`shadow-primary hover:bg-primary hover:text-white border-none`"
-                icon="i-heroicons-rocket-launch-16-solid"
-                size="xs"
-                @click="onSignup"
-              />
-            </transition>
-          </div>
-          <UProgress
-            :color="color"
-            :indicator="text"
-            :model-value="score"
-            :max="5"
-            size="xs"
-            class="w-full"
-          />
-          <ul
-            class="space-y-1"
-            aria-label="Password requirements"
+      <div class="flex flex-col space-y-2 pt-2">
+        <UProgress
+          :color="passColor"
+          :indicator="passText"
+          :model-value="passScore"
+          :max="5"
+          size="xs"
+          class="w-full -mt-2"
+        />
+        <ul
+          class="space-y-1"
+          :aria-label="t('auth.passReqs.ariaLabel')"
+        >
+          <li
+            v-for="(req, index) in checkPasswordValidity(state.password)"
+            :key="index"
+            class="flex items-center gap-0.5"
+            :class="req.met ? 'text-success' : 'text-muted'"
           >
-            <li
-              v-for="(req, index) in checkPasswordValidity(state.password)"
-              :key="index"
-              class="flex items-center gap-0.5"
-              :class="req.met ? 'text-success' : 'text-muted'"
-            >
-              <UIcon
-                :name="req.met ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
-                class="size-4 shrink-0"
-              />
-              <span class="text-xs font-light text-black dark:text-white">
-                {{ req.text }}
-                <span class="sr-only">
-                  {{ req.met ? ' - Requirement met' : ' - Requirement not met' }}
-                </span>
+            <UIcon
+              :name="req.met ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+              class="size-4 shrink-0"
+            />
+            <span class="text-xs font-light text-black dark:text-white">
+              {{ req.text }}
+              <span class="sr-only">
+                {{ req.met
+                  ? t('auth.passReqs.requirementMet')
+                  : t('auth.passReqs.requirementNotMet') }}
               </span>
-            </li>
-          </ul>
-        </div>
-      </UFormField>
-      <div class="flex items-center justify-between">
-        <CommonBtnGray>
-          {{ $t('auth.forgotPassword') }}
-        </CommonBtnGray>
-        <CommonBtnBlack type="submit">
-          {{ $t('auth.login') }}
+            </span>
+          </li>
+        </ul>
+      </div>
+      <div class="flex items-center justify-between mt-6">
+        <CommonBtnGray
+          icon="i-hugeicons-arrow-left-01"
+          to="/login"
+        />
+        <CommonBtnBlack
+          type="submit"
+          icon="i-hugeicons-rocket"
+          :disabled="!validForm"
+        >
+          {{ $t('auth.signUp') }}
         </CommonBtnBlack>
       </div>
     </UForm>
@@ -95,14 +124,26 @@
 <script setup lang="ts">
 import { z } from 'zod';
 
-const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-});
+const { t } = useI18n();
 
 const state = reactive({
+  firstName: '',
+  lastName: '',
+  organization: '',
   email: '',
   password: '',
+});
+
+const schema = z.object({
+  firstName: z.string().min(1, t('auth.formReqs.firstNameRequired')),
+  lastName: z.string().min(1, t('auth.formReqs.lastNameRequired')),
+  organization: z.string().min(1, t('auth.formReqs.organizationRequired')),
+  email: z.string().email(t('auth.formReqs.emailRequired')),
+  password: z.string().min(8, t('auth.passReqs.atLeast8Chars'))
+    .regex(/[a-z]/, t('auth.passReqs.atLeast1Lowercase'))
+    .regex(/[A-Z]/, t('auth.passReqs.atLeast1Uppercase'))
+    .regex(/\d/, t('auth.passReqs.atLeast1Number'))
+    .regex(/[!@#$%^&*]/, t('auth.passReqs.atLeast1SpecialChar')),
 });
 
 const onSignup = async (e: SubmitEvent) => {
@@ -117,36 +158,38 @@ const onSignup = async (e: SubmitEvent) => {
   console.log(res);
 };
 
-// const showPassword = ref(false);
-
 const checkPasswordValidity = (str: string) => {
   const requirements = [
-    { regex: /.{8,}/, text: 'At least 8 characters' },
-    { regex: /\d/, text: 'At least 1 number' },
-    { regex: /[a-z]/, text: 'At least 1 lowercase letter' },
-    { regex: /[A-Z]/, text: 'At least 1 uppercase letter' },
-    { regex: /[!@#$%^&*]/, text: 'At least 1 special character (!@#$%^&*)' },
+    { regex: /.{8,}/, text: t('auth.passReqs.atLeast8Chars') },
+    { regex: /\d/, text: t('auth.passReqs.atLeast1Number') },
+    { regex: /[a-z]/, text: t('auth.passReqs.atLeast1Lowercase') },
+    { regex: /[A-Z]/, text: t('auth.passReqs.atLeast1Uppercase') },
+    { regex: /[!@#$%^&*]/, text: t('auth.passReqs.atLeast1SpecialChar') },
   ];
   return requirements.map(req => ({ met: req.regex.test(str), text: req.text }));
 };
 
 const validPassword = computed(
   () => checkPasswordValidity(state.password).every(req => req.met));
-const score = computed(
+const passScore = computed(
   () => checkPasswordValidity(state.password).filter(req => req.met).length);
 
-const color = computed(() => {
-  if (score.value === 0) return 'neutral';
-  if (score.value <= 1) return 'error';
-  if (score.value <= 2) return 'warning';
-  if (score.value === 3) return 'warning';
+const passColor = computed(() => {
+  if (passScore.value === 0) return 'neutral';
+  if (passScore.value <= 1) return 'error';
+  if (passScore.value <= 2) return 'warning';
+  if (passScore.value === 3) return 'warning';
   return 'success';
 });
 
-const text = computed(() => {
-  if (score.value === 0) return 'Enter a password';
-  if (score.value <= 2) return 'Weak password';
-  if (score.value === 3) return 'Medium password';
+const passText = computed(() => {
+  if (passScore.value === 0) return 'Enter a password';
+  if (passScore.value <= 2) return 'Weak password';
+  if (passScore.value === 3) return 'Medium password';
   return 'Strong password';
+});
+
+const validForm = computed(() => {
+  return schema.safeParse(state).success && validPassword.value;
 });
 </script>

@@ -4,6 +4,10 @@
     :ui="{
       content: 'bg-white dark:bg-black',
     }"
+    :content="{
+      side,
+    }"
+    arrow
   >
     <CommonBtnIcon
       size="sm"
@@ -29,6 +33,10 @@
 </template>
 
 <script setup lang="ts">
+defineProps<{
+  side?: 'top' | 'bottom' | 'left' | 'right';
+}>();
+
 const { setLocale } = useI18n();
 const { ui } = useStore();
 const langs = useLangs();

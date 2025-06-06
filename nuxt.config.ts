@@ -52,7 +52,9 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
-    public: {},
+    public: {
+      version: process.env.NUXT_APP_VERSION || '0.0.1',
+    },
     adminServerUrl: process.env.NUXT_ADMIN_SERVER,
     cognito: {
       region: process.env.NUXT_COGNITO_REGION,
@@ -68,7 +70,6 @@ export default defineNuxtConfig({
       accessKeyId: process.env.NUXT_S3_ACCESS_KEY_ID,
       secretAccessKey: process.env.NUXT_S3_SECRET_ACCESS_KEY,
     },
-    jwtCookieName: process.env.NUXT_JWT_COOKIE_NAME || 'oriane_auth',
   },
   compatibilityDate: '2025-05-15',
   nitro: {
@@ -92,8 +93,6 @@ export default defineNuxtConfig({
     ],
     defaultLocale: 'en',
     strategy: 'no_prefix',
-
-    // FULLY turn off any browser-language sniffing or redirects:
     detectBrowserLanguage: {
       alwaysRedirect: false,
       useCookie: false,

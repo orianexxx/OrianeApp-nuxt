@@ -10,7 +10,7 @@
       </div>
       <div
         class="text-sm opacity-70 mx-2 flex text-black dark:text-white
-          font-semibold hover:dark:text-white hover:text-black"
+          hover:dark:text-white hover:text-black"
       >
         <span class="sm:block hidden">
           © {{ year }} {{ $t('footer.copyright') }}
@@ -32,9 +32,6 @@
 </template>
 
 <script setup lang="ts">
-const config = useRuntimeConfig();
-const version = config.public.VERSION ?? '0.0.1';
-const date = new Date();
-const YEAR = 2024;
-const year = YEAR ?? date.getFullYear();
+const { public: { version } } = useRuntimeConfig();
+const year = new Date().getFullYear();
 </script>

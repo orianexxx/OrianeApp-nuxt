@@ -4,13 +4,12 @@
     <UForm
       :state="state"
       :schema="schema"
-      class="space-y-4"
+      class="space-y-3"
       @submit="onLogin"
     >
       <UFormField
-        label="Email"
+        :label="$t('auth.email')"
         name="email"
-        required
       >
         <CommonInput
           v-model="state.email"
@@ -19,9 +18,8 @@
         />
       </UFormField>
       <UFormField
-        label="Password"
+        :label="$t('auth.password')"
         name="password"
-        required
       >
         <CommonInput
           v-model="state.password"
@@ -29,44 +27,74 @@
           autocomplete="current-password"
         />
       </UFormField>
-      <div class="flex items-center justify-between">
-        <CommonBtnGray>
+      <div class="flex items-center justify-between pt-2">
+        <CommonBtnGray to="/recover">
           {{ $t('auth.forgotPassword') }}
         </CommonBtnGray>
         <CommonBtnBlack
           type="submit"
+          :icon="validForm ? 'i-hugeicons-login-03' : ''"
+          :disabled="!validForm"
+          :loading="isLoading"
         >
           {{ $t('auth.login') }}
         </CommonBtnBlack>
       </div>
     </UForm>
+    <div class="flex items-center justify-between w-full mt-16">
+      <div class="text-sm text-start">
+        {{ $t('auth.noAccount') }}
+      </div>
+      <CommonBtnGhost
+        to="/signup"
+        class="hover:bg-neutral-200 dark:hover:bg-neutral-800 rounded-full px-3 py-2
+          text-sm"
+      >
+        {{ $t('auth.signUp') }}
+      </CommonBtnGhost>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { z } from 'zod';
 
+const { t } = useI18n();
 const { auth } = useStore();
 const { login: loginToast } = useAlerts();
 
 const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
+  email: z.string().email(t('auth.invalidEmail')),
+  password: z.string().min(8, t('auth.invalidPassword'))
+    .regex(/[a-z]/, t('auth.invalidPassword'))
+    .regex(/[A-Z]/, t('auth.invalidPassword'))
+    .regex(/\d/, t('auth.invalidPassword'))
+    .regex(/[!@#$%^&*]/, t('auth.invalidPassword')),
 });
 
-const state = ref({
+const state = reactive({
   email: '',
   password: '',
 });
 
+const validForm = computed(() => {
+  return schema.safeParse(state).success;
+});
+
+const isLoading = ref(false);
+
 const onLogin = async (e: SubmitEvent) => {
   e.preventDefault();
-  const res = await auth.login(state.value.email, state.value.password);
+  isLoading.value = true;
+  const res = await auth.login(state.email, state.password);
   if (res) {
     loginToast.success();
     navigateTo('/');
   } else {
     loginToast.error();
   }
+  setTimeout(() => {
+    isLoading.value = false;
+  }, 2000);
 };
 </script>

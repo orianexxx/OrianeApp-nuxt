@@ -1,7 +1,7 @@
 <template>
   <div class="flex items-center justify-center">
     <img
-      :src="ui.isDark ? '/Oriane.svg' : '/Oriane-black.svg'"
+      :src="ui.isDark ? '/oriane-white.svg' : '/oriane-black.svg'"
       alt="Oriane logo"
       :class="[
         size === 'xs'

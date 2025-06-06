@@ -2,21 +2,55 @@
   "app": "Oriane App",
   "welcome": "Welcome to the Oriane App",
   "footer": {
-    "copyright": "All rights reserved",
+    "copyright": "Oriane, Inc. All rights reserved.",
     "version": "Version"
   },
   "auth": {
     "login": "Login",
-    "forgotPassword": "Forgot password?",
+    "logout": "Logout",
     "signUp": "Sign up",
-    "recoveryEmail": "Recovery email"
+    "email": "Email",
+    "password": "Password",
+    "resetPassword": "Reset password",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "invalidEmail": "Invalid email address",
+    "invalidPassword": "Invalid password",
+    "loggingOut": "See you",
+    "formReqs": {
+      "firstNameRequired": "First name is required",
+      "lastNameRequired": "Last name is required",
+      "organizationRequired": "Organization is required",
+      "emailRequired": "A valid email address is required"
+    },
+    "passReqs": {
+      "requirementMet": "Requirement met",
+      "requirementNotMet": "Requirement not met",
+      "ariaLabel": "Password requirements",
+      "atLeast8Chars": "At least 8 characters",
+      "atLeast1Number": "At least 1 number",
+      "atLeast1Lowercase": "At least 1 lowercase letter",
+      "atLeast1Uppercase": "At least 1 uppercase letter",
+      "atLeast1SpecialChar": "At least 1 special character (!#$%^&*)"
+    }
   },
   "sidebar": {
     "newSearch": "New search",
     "myAccount": "My account",
     "api": "API"
   },
+  "account": {
+    "title": "My account",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "emailAddress": "Email address",
+    "organization": "Organization",
+    "whatsappYuri": "Whatsapp Yuri (co-founder)",
+    "theme": "Theme",
+    "language": "Language"
+  },
   "credits": {
+    "title": "Credits",
     "remaining": "credits remaining"
   }
 }

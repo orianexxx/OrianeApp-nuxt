@@ -5,6 +5,10 @@
       :ui="{
         content: 'bg-white dark:bg-black',
       }"
+      :content="{
+        side,
+      }"
+      arrow
     >
       <CommonBtnIcon
         size="sm"
@@ -40,6 +44,10 @@
 </template>
 
 <script setup lang="ts">
+defineProps<{
+  side?: 'top' | 'bottom' | 'left' | 'right';
+}>();
+
 const { ui } = useStore();
 const colorMode = useColorMode();
 

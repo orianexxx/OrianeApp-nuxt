@@ -1,7 +1,5 @@
 <template>
-  <div>
-    <AuthLogin />
-  </div>
+  <AuthLogin />
 </template>
 
 <script setup lang="ts">
