@@ -5,6 +5,7 @@
 <script setup lang="ts">
 definePageMeta({
   middleware: ['auth'],
-  layout: 'main',
+  layout: false,
+  layoutTransition: true,
 });
 </script>

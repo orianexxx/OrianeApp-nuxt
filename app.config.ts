@@ -1,4 +1,5 @@
 export default defineAppConfig({
+  layoutTransition: { name: 'layout', mode: 'out-in' },
   ui: {
     colors: {
       primary: 'purple',

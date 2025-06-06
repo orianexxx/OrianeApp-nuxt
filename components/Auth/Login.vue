@@ -41,7 +41,7 @@
         </CommonBtnBlack>
       </div>
     </UForm>
-    <div class="flex items-center justify-between w-full mt-16">
+    <!-- <div class="flex items-center justify-between w-full mt-16">
       <div class="text-sm text-start">
         {{ $t('auth.noAccount') }}
       </div>
@@ -52,7 +52,7 @@
       >
         {{ $t('auth.signUp') }}
       </CommonBtnGhost>
-    </div>
+    </div> -->
   </div>
 </template>
 

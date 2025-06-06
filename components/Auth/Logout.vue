@@ -1,9 +1,12 @@
 <template>
-  <NuxtLayout name="default">
-    <div class="flex items-center justify-center h-screen">
+  <div
+    class="flex flex-col items-center justify-center w-screen h-screen
+     bg-white dark:bg-black text-black dark:text-white"
+  >
+    <div class="text-lg font-semibold">
       {{ $t('auth.loggingOut') }}
     </div>
-  </NuxtLayout>
+  </div>
 </template>
 
 <script setup lang="ts">

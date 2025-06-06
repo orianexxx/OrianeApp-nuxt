@@ -3,27 +3,48 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { defineEventHandler, getQuery, createError } from 'h3';
 import type { H3Event } from 'h3';
 
+/**
+ * GET /api/assets/video-grid
+ *
+ * Returns a list of pre‑signed URLs for the newest video objects in the S3 bucket.
+ * Only objects whose key ends with one of the recognised video extensions are
+ * considered.  The endpoint signs each object with a 1‑hour expiry and forces
+ * the `Content‑Type` to `video/mp4` (or whatever the player needs) so that the
+ * browser never sees a misleading MIME type.
+ */
+
+// Update this list if you add other formats (e.g. `webm`, `mov`, `m4v`).
+const SUPPORTED_VIDEO_EXT = /\.(mp4|mov|webm|m4v)$/i;
+
 export default defineEventHandler(async (event: H3Event) => {
   const runtimeConfig = useRuntimeConfig(event);
   const { s3 } = runtimeConfig;
 
-  if (!s3 || !s3.bucket || !s3.region || !s3.accessKeyId || !s3.secretAccessKey) {
-    console.error('S3 configuration is missing or incomplete');
+  // ---------------------------------------------------------------------------
+  // 1) Validate S3 config
+  // ---------------------------------------------------------------------------
+  if (!s3?.bucket || !s3?.region || !s3?.accessKeyId || !s3?.secretAccessKey) {
     throw createError({
       statusCode: 500,
-      statusMessage: 'Server configuration error',
+      statusMessage: 'Server configuration error – S3 credentials missing',
     });
   }
 
-  const query = getQuery(event);
-  const limit = query.limit ? parseInt(query.limit as string) : 100;
-  if (isNaN(limit) || limit < 1) {
+  // ---------------------------------------------------------------------------
+  // 2) Parse & validate query params
+  // ---------------------------------------------------------------------------
+  const { limit: rawLimit } = getQuery(event);
+  const limit = Number(rawLimit) || 100;
+  if (!Number.isFinite(limit) || limit < 1) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Invalid limit parameter. Must be a positive number.',
+      statusMessage: 'Invalid "limit" – must be a positive integer',
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // 3) S3 client
+  // ---------------------------------------------------------------------------
   const s3Client = new S3Client({
     region: s3.region,
     credentials: {
@@ -33,48 +54,55 @@ export default defineEventHandler(async (event: H3Event) => {
   });
 
   try {
-    const command = new ListObjectsV2Command({
-      Bucket: s3.bucket,
-      MaxKeys: limit,
-    });
-
-    const response = await s3Client.send(command);
-
-    if (!response.Contents) {
-      return [];
-    }
-
-    // Sort by LastModified in descending order (newest first)
-    const sortedContents = response.Contents.sort((a, b) => {
-      if (!a.LastModified || !b.LastModified) return 0;
-      return b.LastModified.getTime() - a.LastModified.getTime();
-    });
-
-    // Take only the requested number of items
-    const recentVideos = sortedContents.slice(0, limit);
-
-    // Generate pre-signed URLs for each video
-    const videoUrls = await Promise.all(
-      recentVideos.map(async (video) => {
-        if (!video.Key) return null;
-
-        const getObjectCommand = new GetObjectCommand({
-          Bucket: s3.bucket,
-          Key: video.Key,
-        });
-
-        // Generate a pre-signed URL that expires in 1 hour
-        const signedUrl = await getSignedUrl(s3Client, getObjectCommand, {
-          expiresIn: 3600, // 1 hour in seconds
-        });
-
-        return signedUrl;
+    // -------------------------------------------------------------------------
+    // 4) List objects – we pull a little more than `limit` because we may drop
+    //    non‑video objects afterwards.
+    // -------------------------------------------------------------------------
+    const { Contents = [] } = await s3Client.send(
+      new ListObjectsV2Command({
+        Bucket: s3.bucket,
+        MaxKeys: limit * 4,
       }),
     );
 
-    return videoUrls.filter(Boolean);
-  } catch (error) {
-    console.error('Error fetching videos from S3:', error);
+    // -------------------------------------------------------------------------
+    // 5) Keep only objects with a recognised video extension
+    // -------------------------------------------------------------------------
+    const videoObjects = Contents.filter(
+      obj => obj.Key && SUPPORTED_VIDEO_EXT.test(obj.Key!),
+    )
+      // newest first
+      .sort((a, b) => {
+        const aTime = a.LastModified?.getTime() ?? 0;
+        const bTime = b.LastModified?.getTime() ?? 0;
+        return bTime - aTime;
+      })
+      .slice(0, limit);
+
+    // -------------------------------------------------------------------------
+    // 6) Pre‑sign URLs
+    // -------------------------------------------------------------------------
+    const urls = await Promise.all(
+      videoObjects.map(async ({ Key }) => {
+        if (!Key) return null;
+        try {
+          const cmd = new GetObjectCommand({
+            Bucket: s3.bucket,
+            Key,
+            // Force MIME type for browsers that rely on it.
+            ResponseContentType: 'video/mp4',
+          });
+          return await getSignedUrl(s3Client, cmd, { expiresIn: 3600 }); // 1 h
+        } catch (err) {
+          console.error('Failed to sign', Key, err);
+          return null;
+        }
+      }),
+    );
+
+    return urls.filter(Boolean);
+  } catch (err) {
+    console.error('Error fetching videos from S3', err);
     throw createError({
       statusCode: 500,
       statusMessage: 'Failed to fetch videos from S3',

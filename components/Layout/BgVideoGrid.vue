@@ -1,75 +1,75 @@
 <template>
-  <ClientOnly>
-    <div class="fixed h-screen w-screen bg-transparent">
+  <div class="absolute h-screen w-screen bg-transparent !overflow-hidden">
+    <div
+      ref="columnsWrapperRef"
+      class="flex h-full w-full overflow-hidden"
+      :style="{ opacity: ui.videoGrid.opacity }"
+    >
       <div
-        ref="columnsWrapperRef"
-        class="flex h-full w-full"
-        :style="{ opacity: ui.videoGrid.opacity }"
+        v-for="(column, colIndex) in columnsData"
+        :key="`col-${colIndex}`"
+        class="video-column relative h-full flex-1 overflow-hidden"
       >
         <div
-          v-for="(column, colIndex) in columnsData"
-          :key="`col-${colIndex}`"
-          class="video-column relative h-full flex-1 overflow-hidden"
+          class="scrolling-content flex flex-col"
+          :class="animate ? column.animationClass : ''"
+          :style="{
+            animationDuration: animate ? `${column.animationDuration}s` : '0s',
+            transform: `translateY(${columnPositions[colIndex] ?? 0}px)`,
+          }"
         >
           <div
-            class="scrolling-content flex flex-col"
-            :class="animate ? column.animationClass : ''"
-            :style="{
-              animationDuration: animate ? `${column.animationDuration}s` : '0s',
-              transform: `translateY(${columnPositions[colIndex] ?? 0}px)`,
-            }"
+            v-for="videoItem in column.videos"
+            :key="videoItem.uniqueId"
+            class="phone-video-item relative w-full shrink-0 p-4"
+            :style="{ height: `${phoneVideoItemHeightPx}px` }"
+            @mouseenter="handleVideoMouseEnter"
+            @mouseleave="handleVideoMouseLeave"
           >
-            <div
-              v-for="videoItem in column.videos"
-              :key="videoItem.uniqueId"
-              class="phone-video-item w-full shrink-0 p-2"
-              :style="{ height: `${phoneVideoItemHeightPx}px` }"
-              @mouseenter="handleVideoMouseEnter"
-              @mouseleave="handleVideoMouseLeave"
+            <video
+              :src="videoItem.src"
+              muted
+              loop
+              playsinline
+              class="h-full w-full object-cover rounded-[16px]"
+              :class="videoLoadedStates[videoItem.uniqueId]
+                ? 'no-blur-custom' : 'blur-custom'"
+              @loadedmetadata="onVideoLoaded(videoItem.uniqueId)"
+              @error="(e) => console.error('Video loading error:', videoItem.src, e)"
             >
-              <video
+              <source
                 :src="videoItem.src"
-                muted
-                loop
-                playsinline
-                class="h-full w-full rounded-md object-cover"
-                :class="videoLoadedStates[videoItem.uniqueId]
-                  ? 'no-blur-custom' : 'blur-custom'"
-                @loadedmetadata="onVideoLoaded(videoItem.uniqueId)"
-                @error="(e) => console.error('Video loading error:', videoItem.src, e)"
+                type="video/mp4"
               >
-                <source
-                  :src="videoItem.src"
-                  type="video/mp4"
-                >
-                Your browser does not support the video tag.
-              </video>
-            </div>
+              Your browser does not support the video tag.
+            </video>
+            <USkeleton
+              v-if="!videoLoadedStates[videoItem.uniqueId]"
+              class="bg-neutral-50 dark:bg-neutral-950 h-full w-full rounded-[16px] m-2"
+            />
           </div>
         </div>
       </div>
-      <div
-        v-if="!ui.videoGrid.show"
-        class="absolute inset-0 z-[-1] flex items-center justify-center bg-black/10"
-      >
-        <p class="text-white/70">
-          {{ t('info.no_videos_available') }}
-        </p>
-      </div>
-      <div
-        v-if="$slots.default"
-        class="content-overlay pointer-events-none absolute inset-0 z-10 flex
-          h-full w-full items-center justify-center"
-      >
-        <slot />
-      </div>
     </div>
-  </ClientOnly>
+    <div
+      v-if="!ui.videoGrid.show"
+      class="absolute inset-0 z-[-1] flex items-center justify-center bg-black/10"
+    >
+      <p class="text-white/70">
+        {{ t('info.no_videos_available') }}
+      </p>
+    </div>
+    <div
+      v-if="$slots.default"
+      class="content-overlay pointer-events-none absolute inset-0 z-50 flex
+          h-full w-full items-center justify-center"
+    >
+      <slot />
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-const { ui } = useStore();
-
 interface VideoItem {
   id: string;
   uniqueId: string;
@@ -89,7 +89,7 @@ const props = defineProps({
   },
   scrollDurationSec: {
     type: Number,
-    default: 60,
+    default: 480,
   },
   phoneAspectWidth: {
     type: Number,
@@ -105,6 +105,8 @@ const props = defineProps({
   },
 });
 
+const { ui, auth } = useStore();
+
 const allVideoUrls = ref<string[]>([]);
 const isLoading = ref(true);
 const error = ref<string | null>(null);
@@ -119,8 +121,12 @@ const fetchVideos = async () => {
   try {
     isLoading.value = true;
     error.value = null;
-    const response = await $fetch<string[]>('/api/assets/video-grid');
-    allVideoUrls.value = response;
+    const response = await $fetch<string[]>('/api/assets/video-grid', {
+      headers: {
+        Authorization: `Bearer ${auth.token.accessToken}`,
+      },
+    });
+    allVideoUrls.value = response.sort(() => Math.random() - 0.5);
   } catch (err) {
     console.error('Failed to fetch videos:', err);
     error.value = 'Failed to load videos';
@@ -190,8 +196,10 @@ const calculateLayoutAndVideos = async () => {
   videoUIDCounter = 0;
   const newVideoLoadedStates: Record<string, boolean> = {};
 
-  const minDuration = 60;
-  const maxDuration = 120;
+  const minDuration = props.scrollDurationSec * 0.3;
+  const maxDuration = props.scrollDurationSec;
+
+  columnPositions.value = {};
 
   for (let i = 0; i < props.numColumns; i++) {
     const columnVideoSet: VideoItem[] = [];
@@ -218,6 +226,9 @@ const calculateLayoutAndVideos = async () => {
       const randomAnimationDuration = Math.random()
         * (maxDuration - minDuration) + minDuration;
 
+      // Set initial position for each column
+      columnPositions.value[i] = i % 2 === 0 ? 0 : -50;
+
       newColumnsData.push({
         videos: [...columnVideoSet, ...duplicatedSet],
         animationClass: i % 2 === 0 ? 'animate-scroll-up' : 'animate-scroll-down',
@@ -236,20 +247,14 @@ const calculateLayoutAndVideos = async () => {
 const handleVideoMouseEnter = (event: MouseEvent) => {
   const videoItemElement = event.currentTarget as HTMLElement;
   const scrollingContentElement = videoItemElement.parentElement as HTMLElement | null;
-
-  // Pause column animation
   if (scrollingContentElement) {
     scrollingContentElement.style.animationPlayState = 'paused';
   }
-
-  // Play video
   const videoElement = videoItemElement.querySelector('video');
   if (videoElement) {
     const playPromise = videoElement.play();
     if (playPromise !== undefined) {
-      playPromise.catch((error) => {
-        console.warn('Video play failed or was interrupted:', error);
-      });
+      playPromise.catch(() => {});
     }
   }
 };
@@ -257,27 +262,21 @@ const handleVideoMouseEnter = (event: MouseEvent) => {
 const handleVideoMouseLeave = (event: MouseEvent) => {
   const videoItemElement = event.currentTarget as HTMLElement;
   const scrollingContentElement = videoItemElement.parentElement as HTMLElement | null;
-
-  // Resume column animation
   if (scrollingContentElement) {
     scrollingContentElement.style.animationPlayState = 'running';
   }
-
-  // Pause video
   const videoElement = videoItemElement.querySelector('video');
   if (videoElement) {
     videoElement.pause();
   }
 };
 
-// Function to capture current column positions
 const captureColumnPositions = () => {
   const columns = document.querySelectorAll('.scrolling-content');
   columns.forEach((col, index) => {
     const transform = window.getComputedStyle(col).transform;
     const matrix = new DOMMatrix(transform);
-    columnPositions.value[index] = matrix.m42; // Get the Y translation value
-    // Set the current position for the animation
+    columnPositions.value[index] = matrix.m42;
     (col as HTMLElement).style.setProperty(
       '--current-position',
       `${(matrix.m42 / col.clientHeight) * 100}%`,
@@ -326,7 +325,7 @@ const { t } = useI18n();
 
 <style scoped>
 .video-column .scrolling-content {
-  will-change: transform; /* Performance hint for animations */
+  will-change: transform;
 }
 
 .animate-scroll-up {
@@ -343,19 +342,19 @@ const { t } = useI18n();
 
 @keyframes scrollUp {
   0% {
-    transform: translateY(var(--current-position, 0%));
+    transform: translateY(0%);
   }
   100% {
-    transform: translateY(calc(var(--current-position, 0%) - 50%));
+    transform: translateY(-50%);
   }
 }
 
 @keyframes scrollDown {
   0% {
-    transform: translateY(var(--current-position, -50%));
+    transform: translateY(-50%);
   }
   100% {
-    transform: translateY(calc(var(--current-position, -50%) + 50%));
+    transform: translateY(0%);
   }
 }
 

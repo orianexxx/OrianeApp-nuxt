@@ -1,8 +1,29 @@
 @import "tailwindcss";
 @import "@nuxt/ui-pro";
 
-@import "tailwindcss";
-@import "@nuxt/ui-pro";
+body {
+  font-family: 'Inter', 'Roboto', 'Helvetica Neue', 'ui-sans-serif', 'system-ui',
+    'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Apple Color Emoji', 'Arial',
+    'sans-serif', 'Segoe UI Emoji', 'Segoe UI Symbol';
+}
+
+.page-enter-active,
+.page-leave-active {
+  transition: all 0.6s;
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+.layout-enter-active,
+.layout-leave-active {
+  transition: all 0.4s;
+}
+.layout-enter-from,
+.layout-leave-to {
+  filter: grayscale(1);
+}
 
 /* Light mode autofill */
 input:-webkit-autofill,
