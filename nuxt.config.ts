@@ -33,6 +33,9 @@ export default defineNuxtConfig({
       secretAccessKey: process.env.NUXT_S3_SECRET_ACCESS_KEY,
     },
   },
+  experimental: {
+    viewTransition: true,
+  },
   compatibilityDate: '2025-05-15',
   nitro: {
     preset: 'bun',
