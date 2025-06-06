@@ -1,42 +1,9 @@
 <template>
   <ClientOnly>
-    <div class="fullscreen-video-scroller fixed inset-0 overflow-hidden bg-transparent">
-      <div
-        v-if="isLoading"
-        class="absolute inset-0 z-20 flex flex-col items-center justify-center
-      bg-black/80 text-white p-4 text-center"
-      >
-        <p class="text-xl font-semibold mb-2">
-          {{ t('loading.videos') }}
-        </p>
-      </div>
-      <div
-        v-else-if="error"
-        class="absolute inset-0 z-20 flex flex-col items-center justify-center
-        bg-red-900/80 text-white p-4 text-center"
-      >
-        <p class="text-xl font-semibold mb-2">
-          {{ t('error.loading_videos') }}
-        </p>
-        <p>
-          {{ error }}
-        </p>
-      </div>
-      <div
-        v-else-if="ui.videoGrid.show && allVideoUrls.length === 0"
-        class="absolute inset-0 z-20 flex flex-col items-center
-          justify-center p-4 text-center"
-      >
-        <p class="text-xl font-semibold mb-2">
-          {{ t('error.no_videos') }}
-        </p>
-        <p>
-          {{ t('error.no_videos_in_bucket') }}
-        </p>
-      </div>
+    <div class="fixed h-screen w-screen bg-transparent">
       <div
         ref="columnsWrapperRef"
-        class="columns-wrapper flex h-full w-full"
+        class="flex h-full w-full"
         :style="{ opacity: ui.videoGrid.opacity }"
       >
         <div
@@ -55,7 +22,7 @@
             <div
               v-for="videoItem in column.videos"
               :key="videoItem.uniqueId"
-              class="phone-video-item w-full shrink-0 p-1"
+              class="phone-video-item w-full shrink-0 p-2"
               :style="{ height: `${phoneVideoItemHeightPx}px` }"
               @mouseenter="handleVideoMouseEnter"
               @mouseleave="handleVideoMouseLeave"
@@ -89,7 +56,6 @@
           {{ t('info.no_videos_available') }}
         </p>
       </div>
-
       <div
         v-if="$slots.default"
         class="content-overlay pointer-events-none absolute inset-0 z-10 flex
