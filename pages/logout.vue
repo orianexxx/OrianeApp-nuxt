@@ -6,6 +6,5 @@
 definePageMeta({
   middleware: ['auth'],
   layout: false,
-  layoutTransition: true,
 });
 </script>
