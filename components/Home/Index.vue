@@ -2,7 +2,7 @@
   <div class="flex flex-col items-center justify-center w-full h-full">
     <NuxtLayout name="header" />
     <LayoutBgVideoGrid />
-    <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-8">
+    <h1 class="z-50 text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-8">
       Find videos
     </h1>
     <div
