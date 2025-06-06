@@ -48,7 +48,8 @@
       <div
         v-else
         class="absolute top-3 left-10 z-50 p-2 shadow shadow-neutral-200
-          dark:shadow-neutral-800 rounded-2xl transition-all duration-300 ease-in-out"
+          dark:shadow-neutral-800 rounded-2xl transition-all duration-300 ease-in-out
+          bg-white dark:bg-black"
         :class="ui.isSidebarOpen ? 'ml-36' : 'ml-0'"
       >
         <div class="flex items-center justify-between w-full space-x-3 px-1">

@@ -67,7 +67,7 @@ export default defineNuxtConfig({
     s3: {
       bucket: process.env.NUXT_S3_BUCKET,
       region: process.env.NUXT_S3_REGION,
-      accessKeyId: process.env.NUXT_S3_ACCESS_KEY_ID,
+      accessKeyId: process.env.NUXT_S3_ACCESS_KEY,
       secretAccessKey: process.env.NUXT_S3_SECRET_ACCESS_KEY,
     },
   },
