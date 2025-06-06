@@ -73,3 +73,16 @@
     </div>
   </div>
 </template>
+
+<style scoped>
+.home-custom-shadow {
+  box-shadow: 0px -276px 77px rgba(0, 0, 0, 0.01),
+    0px -177px 71px rgba(0, 0, 0, 0.07),
+    0px -99px 60px rgba(0, 0, 0, 0.25),
+    0px -44px 44px rgba(0, 0, 0, 0.42),
+    0px -11px 24px rgba(0, 0, 0, 0.49);
+  background: rgba(56, 56, 56, 0.75);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
+}
+</style>
