@@ -1,5 +1,4 @@
 export default defineNuxtRouteMiddleware(async (to) => {
-  return;
   // 1) Don’t run on the server
   if (import.meta.server) {
     return;
