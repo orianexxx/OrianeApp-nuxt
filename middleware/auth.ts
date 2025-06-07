@@ -7,7 +7,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const { auth } = useStore();
 
   // 2) Define which routes do NOT require authentication
-  const publicPages = ['/login', '/signup', '/forgot-password'];
+  const publicPages = ['/login', '/signup', '/forgot-password', '/change-password'];
   const isPublic = publicPages.includes(to.path);
 
   // 3) Determine if the user is “logged in” and their token is actually valid

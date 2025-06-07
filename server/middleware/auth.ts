@@ -15,6 +15,8 @@ const PUBLIC_API_ROUTES = [
   '/api/docs',
   '/api/auth/login',
   '/api/auth/signup',
+  '/api/auth/reset-password',
+  '/api/auth/change-password',
   '/api/auth/confirm-email',
   '/api/auth/forgot-password',
 ];

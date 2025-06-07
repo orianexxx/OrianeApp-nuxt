@@ -1,6 +1,7 @@
 export const useAuthStore = defineStore('oriane.auth', {
   persist: true,
   state: (): AuthState => ({
+    _debug: true,
     isAuth: false,
     token: {
       accessToken: '',
@@ -30,8 +31,23 @@ export const useAuthStore = defineStore('oriane.auth', {
           return true;
         }
         throw new Error(res.message);
-      } catch (error) {
-        console.error(error);
+      } catch (error: unknown) {
+        console.log({ error });
+        const err = error as { data?: {
+          data?: { code?: string; session?: string; email?: string };
+        }; };
+        if (err?.data?.data?.code === 'NEW_PASSWORD_REQUIRED') {
+          navigateTo({
+            path: '/change-password',
+            query: {
+              session: err.data.data.session,
+              email: err.data.data.email,
+            },
+          });
+        }
+        if (this._debug) {
+          console.error(error);
+        }
       }
       return false;
     },
@@ -68,10 +84,80 @@ export const useAuthStore = defineStore('oriane.auth', {
           return true;
         }
       } catch (error) {
-        console.error(error);
+        if (this._debug) {
+          console.error(error);
+        }
       }
       this.logout();
       return false;
+    },
+    async changePassword(params: {
+      session: string;
+      email: string;
+      newPassword: string;
+    }) {
+      try {
+        const res = await $fetch<{ success: boolean; message: string }>(
+          '/api/auth/change-password',
+          {
+            method: 'POST',
+            body: params,
+          },
+        );
+        if (res?.success) {
+          return true;
+        }
+        throw new Error(res.message);
+      } catch (error) {
+        if (this._debug) {
+          console.error(error);
+        }
+        return false;
+      }
+    },
+    async forgotPassword(params: { email: string }) {
+      try {
+        const res = await $fetch<{ success: boolean; message: string }>(
+          '/api/auth/forgot-password',
+          {
+            method: 'POST',
+            body: params,
+          },
+        );
+        if (res?.success) {
+          return true;
+        }
+        throw new Error(res.message);
+      } catch (error) {
+        if (this._debug) {
+          console.error(error);
+        }
+        return false;
+      }
+    },
+    async resetPassword(params: {
+      email: string;
+      code: string;
+      newPassword: string;
+    }) {
+      try {
+        const res = await $fetch<{ success: boolean; message: string }>(
+          '/api/auth/reset-password',
+          {
+            method: 'POST',
+            body: params,
+          },
+        );
+        if (res?.success) {
+          return true;
+        }
+        throw new Error(res.message);
+      } catch (error) {
+        if (this._debug) {
+          console.error(error);
+        }
+        return false;
+      }
     },
   },
 });

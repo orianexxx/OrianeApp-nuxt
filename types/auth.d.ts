@@ -1,4 +1,4 @@
-interface AuthState {
+interface AuthState extends Debug {
   isAuth: boolean;
   token: AuthToken;
   user: AuthUser;

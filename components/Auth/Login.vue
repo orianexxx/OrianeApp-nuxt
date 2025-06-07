@@ -28,7 +28,7 @@
         />
       </UFormField>
       <div class="flex items-center justify-between pt-2">
-        <CommonBtnGray to="/recover">
+        <CommonBtnGray to="/forgot-password">
           {{ $t('auth.forgotPassword') }}
         </CommonBtnGray>
         <CommonBtnBlack

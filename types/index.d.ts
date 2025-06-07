@@ -6,6 +6,10 @@ interface LangOption {
   icon: string;
 }
 
+interface Debug {
+  _debug: boolean;
+}
+
 type LangOptions = LangOption[];
 
 type ThemeMode = 'light' | 'dark' | 'system';
