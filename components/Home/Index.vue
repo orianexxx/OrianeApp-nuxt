@@ -5,7 +5,7 @@
       Find videos
     </h1>
     <div
-      class="relative mx-auto z-50"
+      class="relative mx-auto"
       style="width: 770px;"
     >
       <div
