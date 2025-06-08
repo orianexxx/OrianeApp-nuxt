@@ -1,6 +1,9 @@
 <template>
   <div class="flex flex-col items-center justify-center h-screen">
-    <LayoutLogo class="-mt-10 mb-5" />
+    <LayoutLogo
+      class="-mt-10 mb-5"
+      size="lg"
+    />
     <div class="text-lg text-center mb-4">
       {{ $t('auth.signUp') }}
     </div>

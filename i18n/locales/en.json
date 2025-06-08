@@ -66,12 +66,22 @@
   "api": {
     "title": "API",
     "create": "Create new key",
+    "createFirstKey": "Create your first key",
     "documentation": "API Documentation",
-    "topUp": "Top up credits balance",
-    "apiKeys": "API Keys"
+    "apiKeys": "API Keys",
+    "whatsappBtn": "Whatsapp Yuri (co-founder)"
   },
   "credits": {
     "title": "Credits",
-    "remaining": "credits remaining"
+    "remaining": "credits remaining",
+    "topUp": "Top up credits balance"
+  },
+  "error": {
+    "404": {
+      "title": "404 - Page not found",
+      "description": "The page you are looking for does not exist.",
+      "description2": "Go back home to be safe.",
+      "btn": "Go home"
+    }
   }
 }

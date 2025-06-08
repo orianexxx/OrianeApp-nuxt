@@ -14,10 +14,12 @@
       >
         <div class="flex items-center flex-1 px-4">
           <div class="flex items-center justify-center mr-4 text-white">
-            <UIcon
-              name="i-hugeicons-plus-sign"
-              class="h-6 w-6"
-            />
+            <NuxtLink :to="`/c/${genGuid()}`">
+              <UIcon
+                name="i-hugeicons-plus-sign"
+                class="h-6 w-6"
+              />
+            </NuxtLink>
           </div>
           <input
             type="text"
