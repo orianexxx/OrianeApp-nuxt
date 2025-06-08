@@ -42,7 +42,7 @@
           </CommonBtnGray>
           <CommonBtnGray
             icon="i-hugeicons-whatsapp"
-            @click="gotoWhatsapp('I want to top up my credits balance')"
+            @click="goToWhatsapp('I want to top up my credits balance')"
           >
             {{ $t('api.whatsappBtn') }}
           </CommonBtnGray>

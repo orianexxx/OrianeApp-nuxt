@@ -1,35 +1,29 @@
 <template>
   <div>
     <NuxtLayout name="header">
-      Credits
+      {{ $t('credits.title') }}
     </NuxtLayout>
     <UContainer class="w-[770px] mx-auto mt-8">
-      <!-- Top up balance button -->
       <div class="flex justify-center mb-8">
-        <NuxtLink
-          class="flex items-center space-x-2 home-custom-shadow p-2"
-          to="https://wa.me/+33616384490?text=I%20want%20to%20top%20up%20my%20credits%20balance"
-          target="_blank"
+        <CommonBtnGray
+          icon="i-hugeicons-whatsapp"
+          @click="goToWhatsapp('I want to top up my credits balance')"
         >
-          <UIcon
-            name="i-hugeicons-whatsapp"
-            class="h-4 w-4"
-          />
-          <span class="text-sm">Top up balance</span>
-        </NuxtLink>
+          {{ $t('credits.topUp') }}
+        </CommonBtnGray>
       </div>
-
-      <!-- Credits balance section with dotted border -->
       <div class="p-6">
-        <!-- Credits balance header -->
-        <div class="flex flex-row justify-between items-center mb-6 pb-2 border-b-1 border-gray-800">
-          <h1 class="text-2xl font-bold text-white">
-            Credits balance
+        <div
+          class="flex flex-row justify-between items-center mb-6 pb-2
+          border-b-1 border-neutral-200 dark:border-neutral-800"
+        >
+          <h1 class="text-2xl font-bold">
+            {{ $t('credits.creditsBalance') }}
           </h1>
           <div class="flex items-center space-x-2">
             <UIcon
               name="i-hugeicons-coins-02"
-              class="h-4 w-4 text-gray-400"
+              class="h-4 w-4 text-neutral-500"
             />
             <span class="text-lg font-semibold">9985</span>
           </div>
@@ -131,6 +125,10 @@
     </UContainer>
   </div>
 </template>
+
+<script setup lang="ts">
+// const { data, error, status } = await useLazyFetch('/api/credits/balance');
+</script>
 
 <style scoped>
 .home-custom-shadow {

@@ -73,8 +73,9 @@
   },
   "credits": {
     "title": "Credits",
+    "creditsBalance": "Credits balance",
     "remaining": "credits remaining",
-    "topUp": "Top up credits balance"
+    "topUp": "Top up balance"
   },
   "error": {
     "404": {
