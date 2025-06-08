@@ -3,6 +3,7 @@ export const useAuthStore = defineStore('oriane.auth', {
   state: (): AuthState => ({
     _debug: true,
     isAuth: false,
+    lastVerified: null,
     token: {
       accessToken: '',
       idToken: '',
@@ -25,9 +26,10 @@ export const useAuthStore = defineStore('oriane.auth', {
           body: { email, password },
         });
         if (res?.success) {
-          this.isAuth = true;
           Object.assign(this.token, res.data.token);
           Object.assign(this.user, res.data.user);
+          this.lastVerified = new Date();
+          this.isAuth = true;
           return true;
         }
         throw new Error(res.message);
@@ -81,6 +83,7 @@ export const useAuthStore = defineStore('oriane.auth', {
         });
         if (validToken) {
           this.isAuth = true;
+          this.lastVerified = new Date();
           return true;
         }
       } catch (error) {

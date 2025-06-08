@@ -1,6 +1,6 @@
 <template>
   <UInput
-    class="w-72"
+    class="w-80"
     size="lg"
     :ui="{
       base: '!bg-transparent',

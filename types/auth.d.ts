@@ -1,5 +1,6 @@
 interface AuthState extends Debug {
   isAuth: boolean;
+  lastVerified: Date | null;
   token: AuthToken;
   user: AuthUser;
 }
