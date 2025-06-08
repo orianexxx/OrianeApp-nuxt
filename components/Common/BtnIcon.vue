@@ -5,13 +5,11 @@
       disabled:cursor-not-allowed disabled:opacity-75
       flex-shrink-0 font-medium rounded-full text-sm gap-x-1.5
       text-neutral-900 dark:text-neutral-100
-      focus-visible:ring-inset focus-visible:ring-2
-      focus-visible:ring-primary-500 align-middle
-      dark:focus-visible:ring-primary-400
+      align-middle dark:focus-visible:ring-primary-400
       bg-transparent flex items-center justify-center
       hover:bg-neutral-100 dark:hover:bg-neutral-800
       border border-transparent dark:border-transparent
-      cursor-pointer"
+      cursor-pointer focus:outline-none focus:ring-0 ring-0"
     :class="[
       size === 'xs'
         ? 'p-1'

@@ -17,26 +17,6 @@ import {
 } from 'h3';
 import type { H3Event } from 'h3';
 
-interface AuthLoginRes {
-  success: boolean;
-  message: string;
-  data?: {
-    token: {
-      accessToken: string;
-      idToken: string;
-      refreshToken: string;
-      issuedAt: Date;
-      expiresIn: number;
-      expiresAt: Date;
-    };
-    user: {
-      id: string;
-      email: string;
-      createdAt: Date | null;
-    };
-  };
-}
-
 interface IdTokenPayload {
   'sub': string;
   'email_verified'?: boolean;
@@ -177,6 +157,15 @@ export default defineEventHandler(
         const createdAt = userDetails.UserAttributes?.find(
           attr => attr.Name === 'created_at',
         )?.Value;
+        const firstName = userDetails.UserAttributes?.find(
+          attr => attr.Name === 'custom:firstName',
+        )?.Value;
+        const lastName = userDetails.UserAttributes?.find(
+          attr => attr.Name === 'custom:lastName',
+        )?.Value;
+        const organization = userDetails.UserAttributes?.find(
+          attr => attr.Name === 'custom:organization',
+        )?.Value;
 
         const secureCookieOptions = {
           httpOnly: true,
@@ -226,6 +215,9 @@ export default defineEventHandler(
             user: {
               id: userId,
               email,
+              firstName: firstName || undefined,
+              lastName: lastName || undefined,
+              organization: organization || undefined,
               createdAt: createdAt ? new Date(createdAt) : null,
             },
           },

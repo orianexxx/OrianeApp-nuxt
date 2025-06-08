@@ -15,6 +15,9 @@ export const useAuthStore = defineStore('oriane.auth', {
     user: {
       id: '',
       email: '',
+      firstName: '',
+      lastName: '',
+      organization: '',
       createdAt: null,
     },
   }),
@@ -66,6 +69,9 @@ export const useAuthStore = defineStore('oriane.auth', {
       Object.assign(this.user, {
         id: '',
         email: '',
+        firstName: '',
+        lastName: '',
+        organization: '',
         createdAt: null,
       });
       navigateTo('/login');
@@ -118,24 +124,22 @@ export const useAuthStore = defineStore('oriane.auth', {
         return false;
       }
     },
-    async forgotPassword(params: { email: string }) {
+    async forgotPassword(
+      params: { email: string },
+    ): Promise<{ success: boolean; message: string } | Error> {
       try {
-        const res = await $fetch<{ success: boolean; message: string }>(
+        return await $fetch<{ success: boolean; message: string }>(
           '/api/auth/forgot-password',
           {
             method: 'POST',
             body: params,
           },
         );
-        if (res?.success) {
-          return true;
-        }
-        throw new Error(res.message);
       } catch (error) {
         if (this._debug) {
           console.error(error);
         }
-        return false;
+        return error as Error;
       }
     },
     async resetPassword(params: {

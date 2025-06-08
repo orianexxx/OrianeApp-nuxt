@@ -9,6 +9,7 @@
     >
       <AuthNewPassword
         v-model="state.password"
+        progress-class="!w-56"
         @validity-change="isPasswordValid = $event"
       />
       <div class="flex items-center justify-end pt-2">
@@ -34,7 +35,6 @@ const { login: loginToast } = useAlerts();
 const route = useRoute();
 const router = useRouter();
 
-// Add check for required query parameters
 onMounted(() => {
   if (!route.query.session || !route.query.email) {
     router.push('/login');

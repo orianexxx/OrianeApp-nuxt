@@ -35,7 +35,8 @@
               :class="videoLoadedStates[videoItem.uniqueId]
                 ? 'no-blur-custom' : 'blur-custom'"
               @loadedmetadata="onVideoLoaded(videoItem.uniqueId)"
-              @error="(e) => console.error('Video loading error:', videoItem.src, e)"
+              @error="(e: Event) => console.error(
+                'Video loading error:', videoItem.src, e)"
             >
               <source
                 :src="videoItem.src"

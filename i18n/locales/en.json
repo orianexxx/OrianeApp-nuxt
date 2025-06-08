@@ -8,6 +8,8 @@
   "auth": {
     "login": "Login",
     "logout": "Logout",
+    "code": "Code",
+    "emailCode": "Email code",
     "signUp": "Sign up",
     "email": "Email",
     "password": "Password",
@@ -41,6 +43,12 @@
     "myAccount": "My account",
     "api": "API"
   },
+  "btn": {
+    "open": "Open",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
   "account": {
     "title": "My account",
     "firstName": "First name",
@@ -49,7 +57,18 @@
     "organization": "Organization",
     "whatsappYuri": "Whatsapp Yuri (co-founder)",
     "theme": "Theme",
-    "language": "Language"
+    "language": "Language",
+    "resetPass": {
+      "title": "Reset password",
+      "description": "Are you sure you want to reset your password? You will receive an email with a 6-digit code."
+    }
+  },
+  "api": {
+    "title": "API",
+    "create": "Create new key",
+    "documentation": "API Documentation",
+    "topUp": "Top up credits balance",
+    "apiKeys": "API Keys"
   },
   "credits": {
     "title": "Credits",

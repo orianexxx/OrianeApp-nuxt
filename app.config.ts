@@ -10,7 +10,7 @@ export default defineAppConfig({
       },
       {
         name: 'description',
-        content: 'Oriane App',
+        content: 'Oriane App - Unlock the true power of your content',
       },
     ],
     link: [
@@ -21,8 +21,8 @@ export default defineAppConfig({
       },
     ],
   },
-  // pageTransition: { name: 'page', mode: 'out-in' },
-  // layoutTransition: { name: 'layout', mode: 'out-in' },
+  pageTransition: { name: 'page', mode: 'out-in' },
+  layoutTransition: { name: 'layout', mode: 'out-in' },
   ui: {
     colors: {
       primary: 'purple',
@@ -35,6 +35,31 @@ export default defineAppConfig({
     formField: {
       slots: {
         label: 'text-base',
+      },
+    },
+    modal: {
+      slots: {
+        overlay: 'bg-white/50 dark:bg-black/50',
+        header: 'bg-white dark:bg-black rounded-t-lg',
+        body: 'bg-white dark:bg-black',
+        footer: 'bg-white dark:bg-black rounded-b-lg',
+        close: 'absolute top-4 end-4 rounded-full',
+      },
+    },
+    toast: {
+      slots: {
+        root: 'bg-white dark:bg-black',
+        icon: 'text-black dark:text-white',
+        title: 'text-black dark:text-white',
+        description: 'text-black dark:text-white',
+      },
+    },
+    button: {
+      slots: {
+        base: 'focus:outline-none focus:ring-0 ring-0',
+        variant: {
+          ghost: 'focus:outline-none focus:ring-0 ring-0',
+        },
       },
     },
   },

@@ -10,7 +10,7 @@
           class="text-base"
         >
           <CommonInput
-            v-model="firstName"
+            v-model="auth.user.firstName"
             :placeholder="$t('account.firstName')"
             :label="$t('account.firstName')"
             disabled
@@ -18,7 +18,7 @@
         </UFormField>
         <UFormField :label="$t('account.lastName')">
           <CommonInput
-            v-model="lastName"
+            v-model="auth.user.lastName"
             :placeholder="$t('account.lastName')"
             :label="$t('account.lastName')"
             disabled
@@ -34,22 +34,37 @@
         </UFormField>
         <UFormField :label="$t('account.organization')">
           <CommonInput
-            v-model="organization"
+            v-model="auth.user.organization"
             :placeholder="$t('account.organization')"
             :label="$t('account.organization')"
             disabled
           />
         </UFormField>
         <div class="flex justify-start space-x-2">
-          <CommonBtnGray to="/logout">
-            {{ $t("auth.logout") }}
-          </CommonBtnGray>
-          <CommonBtnGray>
-            {{ $t("auth.resetPassword") }}
-          </CommonBtnGray>
+          <UModal :title="$t('auth.logout')">
+            <CommonBtnGray label="Open">
+              {{ $t("auth.logout") }}
+            </CommonBtnGray>
+            <template #footer>
+              <div class="w-full flex justify-end space-x-2">
+                <CommonBtnGray
+                  :label="$t('btn.confirm')"
+                  trailing-icon="i-hugeicons-logout-01"
+                  to="/logout"
+                />
+              </div>
+            </template>
+          </UModal>
+          <AccountResetPass />
         </div>
         <div class="flex justify-end">
-          <CommonBtnGray icon="i-hugeicons-whatsapp">
+          <CommonBtnGray
+            icon="i-hugeicons-whatsapp"
+            @click="goToWhatsapp(`Hey Yuri, I'm ${
+              auth.user.firstName
+                ? `${auth.user.firstName} ${auth.user.lastName}`
+                : auth.user.email} from the Oriane App.`)"
+          >
             {{ $t("account.whatsappYuri") }}
           </CommonBtnGray>
         </div>
@@ -84,7 +99,4 @@
 
 <script setup lang="ts">
 const { auth } = useStore();
-const firstName = ref('');
-const lastName = ref('');
-const organization = ref('');
 </script>

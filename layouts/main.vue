@@ -24,10 +24,10 @@ const { ui } = useStore();
 <style scoped>
 .fade-enter-active {
   transition: opacity 1s ease-in-out;
-  transition-delay: 1s;
+  transition-delay: 0s;
 }
 .fade-leave-active {
-  transition: opacity 0.5s ease-in-out;
+  transition: opacity 0.6s ease-in-out;
 }
 .fade-enter-from,
 .fade-leave-to {

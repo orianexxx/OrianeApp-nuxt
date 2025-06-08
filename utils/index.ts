@@ -5,3 +5,9 @@ export function genGuid() {
     return v.toString(16);
   });
 }
+
+export function goToWhatsapp(message: string) {
+  const whatsappNumber = useRuntimeConfig().public.whatsappNumber;
+  const encodedMessage = encodeURIComponent(message);
+  window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+}

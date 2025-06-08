@@ -3,7 +3,7 @@
     class="flex flex-col items-center justify-center w-screen h-screen
      bg-white dark:bg-black text-black dark:text-white"
   >
-    <div class="text-lg font-semibold">
+    <div class="text-lg">
       {{ $t('auth.loggingOut') }}
     </div>
   </div>

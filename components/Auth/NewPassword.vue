@@ -10,6 +10,7 @@
         type="password"
         autocomplete="password"
         icon="i-hugeicons-key-01"
+        :class="inputClass"
       />
     </UFormField>
     <div class="flex flex-col space-y-2 pt-2">
@@ -19,7 +20,8 @@
         :model-value="passScore"
         :max="5"
         size="xs"
-        class="w-full -mt-2"
+        class="w-full mt-2"
+        :class="progressClass"
       />
       <ul
         class="space-y-1"
@@ -50,16 +52,18 @@
 </template>
 
 <script setup lang="ts">
-const { t } = useI18n();
-
 const props = defineProps<{
   modelValue: string;
+  inputClass?: string;
+  progressClass?: string;
 }>();
 
 const emit = defineEmits<{
   'update:modelValue': [value: string];
   'validity-change': [isValid: boolean];
 }>();
+
+const { t } = useI18n();
 
 const password = computed({
   get: () => props.modelValue,

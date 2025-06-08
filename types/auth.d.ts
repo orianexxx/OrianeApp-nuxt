@@ -8,6 +8,9 @@ interface AuthState extends Debug {
 interface AuthUser {
   id: string;
   email: string;
+  lastName?: string;
+  firstName?: string;
+  organization?: string;
   createdAt: Date | null;
 }
 

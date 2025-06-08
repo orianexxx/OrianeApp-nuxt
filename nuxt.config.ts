@@ -7,7 +7,19 @@ export default defineNuxtConfig({
     '@pinia-plugin-persistedstate/nuxt',
   ],
   ssr: false,
-  devtools: { enabled: true },
+  devtools: { enabled: false },
+  app: {
+    head: {
+      title: 'Oriane App',
+      link: [
+        {
+          rel: 'icon',
+          href: '/oriane_favicon.png',
+          color: '#000000',
+        },
+      ],
+    },
+  },
   css: ['~/assets/css/main.css'],
   colorMode: {
     preference: 'system',
@@ -15,6 +27,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       version: process.env.NUXT_APP_VERSION || '0.0.1',
+      whatsappNumber: process.env.NUXT_WHATSAPP_NUMBER,
     },
     adminServerUrl: process.env.NUXT_ADMIN_SERVER,
     cognito: {

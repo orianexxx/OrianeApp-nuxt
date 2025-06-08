@@ -19,7 +19,7 @@
       </UFormField>
       <UFormField
         v-if="showPinInput"
-        :label="$t('auth.code')"
+        :label="$t('auth.emailCode')"
         name="code"
         required
       >
