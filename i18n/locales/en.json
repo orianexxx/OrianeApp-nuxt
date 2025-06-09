@@ -47,7 +47,10 @@
     "open": "Open",
     "close": "Close",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "next": "Next",
+    "back": "Back",
+    "create": "Create"
   },
   "account": {
     "title": "My account",
@@ -70,7 +73,9 @@
     "createFirstKey": "Create your first key",
     "documentation": "API Documentation",
     "apiKeys": "API Keys",
-    "whatsappBtn": "Whatsapp Yuri (co-founder)"
+    "whatsappBtn": "Whatsapp Yuri (co-founder)",
+    "createNewKey": "Create a new API key",
+    "keyName": "Give a name to the key"
   },
   "credits": {
     "title": "Credits",

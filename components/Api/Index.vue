@@ -26,23 +26,20 @@
             </NuxtLink>
           </div>
         </div>
-
         <div class="text-center mb-12">
           <p class="text-neutral-500 text-lg my-12">
             {{ $t('api.createFirstKey') }}
           </p>
         </div>
-
         <div class="flex flex-row justify-between items-center">
-          <CommonBtnGray
-            icon="i-hugeicons-add-01"
-            to="/api/keys/create"
-          >
-            {{ $t('api.create') }}
-          </CommonBtnGray>
+          <ApiNewKey />
           <CommonBtnGray
             icon="i-hugeicons-whatsapp"
-            @click="goToWhatsapp('I want to top up my credits balance')"
+            @click="goToWhatsapp(`Hey Yuri, I'm ${
+              auth.user.firstName
+                ? `${auth.user.firstName} ${auth.user.lastName}`
+                : auth.user.email} from the Oriane App.
+                I have a question about the API Keys.`)"
           >
             {{ $t('api.whatsappBtn') }}
           </CommonBtnGray>
@@ -51,3 +48,7 @@
     </UContainer>
   </div>
 </template>
+
+<script setup lang="ts">
+const { auth } = useStore();
+</script>

@@ -44,6 +44,14 @@ export default defineNuxtConfig({
       accessKeyId: process.env.NUXT_S3_ACCESS_KEY,
       secretAccessKey: process.env.NUXT_S3_SECRET_ACCESS_KEY,
     },
+    db: {
+      readHost: process.env.NUXT_DB_READ_HOST,
+      writeHost: process.env.NUXT_DB_WRITE_HOST,
+      port: process.env.NUXT_DB_PORT,
+      name: process.env.NUXT_DB_NAME,
+      user: process.env.NUXT_DB_USER,
+      pass: process.env.NUXT_DB_PASS,
+    },
   },
   experimental: {
     viewTransition: true,

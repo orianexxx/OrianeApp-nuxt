@@ -18,11 +18,12 @@
         <div class="flex items-center justify-between w-full h-10">
           <LayoutLogo
             size="sm"
-            class="pt-0.5"
+            class="pt-0.5 ml-2.5"
           />
           <CommonBtnIcon
             size="sm"
             icon="i-hugeicons-sidebar-left"
+            class="mr-2.5"
             @click="ui.toggleSidebar"
           />
         </div>
