@@ -12,9 +12,10 @@
       >
         <div
           class="scrolling-content flex flex-col"
-          :class="animate ? column.animationClass : ''"
+          :class="ui.videoGrid.animate ? column.animationClass : ''"
           :style="{
-            animationDuration: animate ? `${column.animationDuration}s` : '0s',
+            animationDuration: ui.videoGrid.animate
+              ? `${column.animationDuration}s` : '0s',
             transform: `translateY(${columnPositions[colIndex] ?? 0}px)`,
           }"
         >
@@ -46,18 +47,19 @@
             </video>
             <USkeleton
               v-if="!videoLoadedStates[videoItem.uniqueId]"
-              class="bg-neutral-50 dark:bg-neutral-950 h-full w-full rounded-[16px] m-2"
+              class="absolute inset-0 bg-neutral-50 dark:bg-neutral-950 rounded-[16px]
+                m-3"
             />
           </div>
         </div>
       </div>
     </div>
     <div
-      v-if="!ui.videoGrid.show"
+      v-if="!ui.videoGrid.animate"
       class="absolute inset-0 z-[-1] flex items-center justify-center bg-black/10"
     >
       <p class="text-white/70">
-        {{ t('info.no_videos_available') }}
+        {{ $t('info.no_videos_available') }}
       </p>
     </div>
     <div
@@ -86,11 +88,11 @@ interface ColumnData {
 const props = defineProps({
   numColumns: {
     type: Number,
-    default: 6,
+    default: 7,
   },
   scrollDurationSec: {
     type: Number,
-    default: 480,
+    default: 300,
   },
   phoneAspectWidth: {
     type: Number,
@@ -146,13 +148,6 @@ const onVideoLoaded = (uniqueId: string) => {
 };
 
 const calculateLayoutAndVideos = async () => {
-  if (!ui.videoGrid.show) {
-    columnsData.value = [];
-    return;
-  }
-
-  await nextTick();
-
   if (!columnsWrapperRef.value) {
     columnsData.value = [];
     return;
@@ -227,8 +222,8 @@ const calculateLayoutAndVideos = async () => {
       const randomAnimationDuration = Math.random()
         * (maxDuration - minDuration) + minDuration;
 
-      // Set initial position for each column
-      columnPositions.value[i] = i % 2 === 0 ? 0 : -50;
+      // Set random initial position for each column between -100 and 0
+      columnPositions.value[i] = Math.random() * -350;
 
       newColumnsData.push({
         videos: [...columnVideoSet, ...duplicatedSet],
@@ -278,17 +273,18 @@ const captureColumnPositions = () => {
     const transform = window.getComputedStyle(col).transform;
     const matrix = new DOMMatrix(transform);
     columnPositions.value[index] = matrix.m42;
-    (col as HTMLElement).style.setProperty(
-      '--current-position',
-      `${(matrix.m42 / col.clientHeight) * 100}%`,
-    );
   });
 };
 
-const animate = ref(true);
-watch(() => animate, (newVal) => {
+watch(() => ui.videoGrid.animate, (newVal) => {
   if (!newVal) {
     captureColumnPositions();
+  } else {
+    columnsData.value = columnsData.value.map(column => ({
+      ...column,
+      animationClass: column.animationClass,
+      animationDuration: column.animationDuration,
+    }));
   }
 });
 
@@ -296,14 +292,6 @@ onMounted(async () => {
   await fetchVideos();
   calculateLayoutAndVideos();
   window.addEventListener('resize', calculateLayoutAndVideos);
-
-  watch(() => ui.videoGrid.show, (newVal) => {
-    if (newVal) {
-      calculateLayoutAndVideos();
-    } else {
-      columnsData.value = [];
-    }
-  }, { immediate: false });
 });
 
 onBeforeUnmount(() => {
@@ -316,12 +304,10 @@ watch(() => [
   props.phoneAspectHeight,
   props.screensPerColumn,
 ], () => {
-  if (ui.videoGrid.show) {
+  if (ui.videoGrid.animate) {
     calculateLayoutAndVideos();
   }
 }, { deep: true });
-
-const { t } = useI18n();
 </script>
 
 <style scoped>

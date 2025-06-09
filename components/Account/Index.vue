@@ -91,6 +91,18 @@
               <LayoutBtnTheme side="right" />
             </div>
           </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="text-base mr-2">
+              {{ $t("account.animateVideoGrid") }}
+            </div>
+            <div>
+              <USwitch
+                v-model="ui.videoGrid.animate"
+                class="mt-1"
+                color="neutral"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -98,5 +110,5 @@
 </template>
 
 <script setup lang="ts">
-const { auth } = useStore();
+const { auth, ui } = useStore();
 </script>

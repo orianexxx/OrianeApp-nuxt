@@ -7,7 +7,7 @@ export const useUIStore = defineStore('oriane.ui', {
     lang: 'es' as LangCode,
     isSidebarOpen: false,
     videoGrid: {
-      show: true,
+      animate: true,
       opacity: 1,
     },
   }),

@@ -62,5 +62,10 @@ export default defineAppConfig({
         },
       },
     },
+    switch: {
+      slots: {
+        thumb: 'bg-neutral-100 dark:!bg-neutral-900',
+      },
+    },
   },
 });

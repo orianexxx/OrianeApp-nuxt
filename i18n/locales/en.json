@@ -56,8 +56,9 @@
     "emailAddress": "Email address",
     "organization": "Organization",
     "whatsappYuri": "Whatsapp Yuri (co-founder)",
-    "theme": "Theme",
     "language": "Language",
+    "theme": "Theme",
+    "animateVideoGrid": "Animate video grid",
     "resetPass": {
       "title": "Reset password",
       "description": "Are you sure you want to reset your password? You will receive an email with a 6-digit code."

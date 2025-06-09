@@ -12,7 +12,6 @@
     >
       <AuthNewPassword
         v-model="state.password"
-        progress-class="!w-56"
         @validity-change="isPasswordValid = $event"
       />
       <div class="flex items-center justify-end pt-2">

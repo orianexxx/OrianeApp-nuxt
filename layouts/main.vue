@@ -1,16 +1,16 @@
 <template>
   <div class="bg-white dark:bg-black text-black dark:text-white">
     <LayoutSidebar>
-      <transition name="fade">
-        <div
-          v-show="route.path === '/'"
-          class="absolute inset-0 overflow-hidden transition-all duration-300
-            ease-in-out"
-          :class="ui.isSidebarOpen ? 'ml-40 w-[calc(100vw-10rem)]' : 'w-screen'"
-        >
-          <LayoutBgVideoGrid />
-        </div>
-      </transition>
+      <div
+        class="absolute inset-0 overflow-hidden transition-all duration-300
+          ease-in-out"
+        :class="[
+          ui.isSidebarOpen ? 'ml-40 w-[calc(100vw-10rem)]' : 'w-screen',
+          route.path === '/' ? 'opacity-100' : 'opacity-0 pointer-events-none',
+        ]"
+      >
+        <LayoutBgVideoGrid />
+      </div>
       <slot />
     </LayoutSidebar>
   </div>
@@ -23,11 +23,11 @@ const { ui } = useStore();
 
 <style scoped>
 .fade-enter-active {
-  transition: opacity 1s ease-in-out;
+  transition: opacity 0.6s ease-in-out;
   transition-delay: 0s;
 }
 .fade-leave-active {
-  transition: opacity 0.6s ease-in-out;
+  transition: opacity 0.3s ease-in-out;
 }
 .fade-enter-from,
 .fade-leave-to {
