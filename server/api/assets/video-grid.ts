@@ -6,15 +6,23 @@ import type { H3Event } from 'h3';
 /**
  * GET /api/assets/video-grid
  *
- * Returns a list of pre‑signed URLs for the newest video objects in the S3 bucket.
- * Only objects whose key ends with one of the recognised video extensions are
- * considered.  The endpoint signs each object with a 1‑hour expiry and forces
- * the `Content‑Type` to `video/mp4` (or whatever the player needs) so that the
- * browser never sees a misleading MIME type.
+ * Returns a list of video objects with their thumbnails from the S3 bucket.
+ * Each object contains:
+ * - platform: The root folder name (e.g. 'instagram')
+ * - code: The unique identifier folder name
+ * - src: Pre-signed URL for the video
+ * - thumbnail: Pre-signed URL for the thumbnail (image.jpg or thumbnail.jpg)
  */
 
 // Update this list if you add other formats (e.g. `webm`, `mov`, `m4v`).
 const SUPPORTED_VIDEO_EXT = /\.(mp4|mov|webm|m4v)$/i;
+
+interface VideoObject {
+  platform: string;
+  code: string;
+  src: string;
+  thumbnail: string;
+}
 
 export default defineEventHandler(async (event: H3Event) => {
   const runtimeConfig = useRuntimeConfig(event);
@@ -66,7 +74,7 @@ export default defineEventHandler(async (event: H3Event) => {
     );
 
     // -------------------------------------------------------------------------
-    // 5) Keep only objects with a recognised video extension
+    // 5) Keep only objects with a recognised video extension and extract metadata
     // -------------------------------------------------------------------------
     const videoObjects = Contents.filter(
       obj => obj.Key && SUPPORTED_VIDEO_EXT.test(obj.Key!),
@@ -80,27 +88,76 @@ export default defineEventHandler(async (event: H3Event) => {
       .slice(0, limit);
 
     // -------------------------------------------------------------------------
-    // 6) Pre‑sign URLs
+    // 6) Generate signed URLs for videos and thumbnails
     // -------------------------------------------------------------------------
-    const urls = await Promise.all(
+    const results = await Promise.all(
       videoObjects.map(async ({ Key }) => {
         if (!Key) return null;
+
+        // Extract platform and code from the path
+        const pathParts = Key.split('/');
+        if (pathParts.length < 3) return null; // Invalid path structure
+
+        const platform = pathParts[0];
+        const code = pathParts[1];
+        const imageKey = `${platform}/${code}/image.jpg`;
+        const thumbnailKey = `${platform}/${code}/thumbnail.jpg`;
+
         try {
-          const cmd = new GetObjectCommand({
+          // Get video URL
+          const videoCmd = new GetObjectCommand({
             Bucket: s3.bucket,
             Key,
-            // Force MIME type for browsers that rely on it.
             ResponseContentType: 'video/mp4',
           });
-          return await getSignedUrl(s3Client, cmd, { expiresIn: 3600 }); // 1 h
+          const videoUrl = await getSignedUrl(s3Client, videoCmd, { expiresIn: 3600 });
+
+          // Try to get thumbnail URL (first try image.jpg, then thumbnail.jpg)
+          let thumbnailUrl = '';
+          try {
+            const imageCmd = new GetObjectCommand({
+              Bucket: s3.bucket,
+              Key: imageKey,
+              ResponseContentType: 'image/jpeg',
+            });
+            thumbnailUrl = await getSignedUrl(
+              s3Client,
+              imageCmd,
+              { expiresIn: 3600 },
+            );
+          } catch {
+            try {
+              const thumbnailCmd = new GetObjectCommand({
+                Bucket: s3.bucket,
+                Key: thumbnailKey,
+                ResponseContentType: 'image/jpeg',
+              });
+              thumbnailUrl = await getSignedUrl(
+                s3Client,
+                thumbnailCmd,
+                { expiresIn: 3600 },
+              );
+            } catch {
+              console.error('No thumbnail found for', Key);
+              return null;
+            }
+          }
+
+          return {
+            platform,
+            code,
+            src: videoUrl,
+            thumbnail: thumbnailUrl,
+          } as VideoObject;
         } catch (err) {
           console.error('Failed to sign', Key, err);
           return null;
         }
       }),
     );
-
-    return urls.filter(Boolean);
+    // Shuffle results array
+    const shuffledResults = results.filter(Boolean).sort(() => Math.random() - 0.5);
+    return shuffledResults;
   } catch (err) {
     console.error('Error fetching videos from S3', err);
     throw createError({

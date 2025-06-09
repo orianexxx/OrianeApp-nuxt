@@ -76,7 +76,7 @@
         />
         <div class="flex flex-col gap-2 mt-3">
           <div class="grid grid-cols-2 gap-2">
-            <div class="text-base mr-2">
+            <div class="text-base mr-2 flex items-center">
               {{ $t("account.language") }}
             </div>
             <div>
@@ -84,7 +84,7 @@
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div class="text-base mr-2">
+            <div class="text-base mr-2 flex items-center">
               {{ $t("account.theme") }}
             </div>
             <div>
@@ -92,15 +92,11 @@
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div class="text-base mr-2">
-              {{ $t("account.animateVideoGrid") }}
+            <div class="text-base mr-2 flex items-center">
+              {{ $t("account.videoGrid") }}
             </div>
             <div>
-              <USwitch
-                v-model="ui.videoGrid.animate"
-                class="mt-1"
-                color="neutral"
-              />
+              <LayoutBtnGrid side="right" />
             </div>
           </div>
         </div>
@@ -110,5 +106,5 @@
 </template>
 
 <script setup lang="ts">
-const { auth, ui } = useStore();
+const { auth } = useStore();
 </script>

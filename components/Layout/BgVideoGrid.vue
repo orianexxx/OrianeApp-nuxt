@@ -1,58 +1,68 @@
 <template>
-  <div class="absolute h-screen w-screen bg-transparent !overflow-hidden">
+  <div
+    v-if="ui.videoGrid.show"
+    class="absolute inset-0 h-screen w-screen overflow-hidden"
+  >
     <div
-      ref="columnsWrapperRef"
-      class="flex h-full w-full overflow-hidden"
-      :style="{ opacity: ui.videoGrid.opacity }"
+      ref="columnsWrapper"
+      class="grid h-full w-full overflow-hidden"
+      :style="gridWrapperStyles"
     >
-      <div
+      <template
         v-for="(column, colIndex) in columnsData"
-        :key="`col-${colIndex}`"
-        class="video-column relative h-full flex-1 overflow-hidden"
+        :key="colIndex"
       >
-        <div
-          class="scrolling-content flex flex-col"
-          :class="ui.videoGrid.animate ? column.animationClass : ''"
-          :style="{
-            animationDuration: ui.videoGrid.animate
-              ? `${column.animationDuration}s` : '0s',
-            transform: `translateY(${columnPositions[colIndex] ?? 0}px)`,
-          }"
-        >
+        <div class="video-column relative h-full min-w-0 overflow-hidden">
           <div
-            v-for="videoItem in column.videos"
-            :key="videoItem.uniqueId"
-            class="phone-video-item relative w-full shrink-0 p-4"
-            :style="{ height: `${phoneVideoItemHeightPx}px` }"
-            @mouseenter="handleVideoMouseEnter"
-            @mouseleave="handleVideoMouseLeave"
+            class="scrolling-content flex flex-col"
+            :class="ui.videoGrid.animate ? column.animationClass : ''"
+            :style="getColumnStyle(colIndex, column)"
           >
-            <video
-              :src="videoItem.src"
-              muted
-              loop
-              playsinline
-              class="h-full w-full object-cover rounded-[16px]"
-              :class="videoLoadedStates[videoItem.uniqueId]
-                ? 'no-blur-custom' : 'blur-custom'"
-              @loadedmetadata="onVideoLoaded(videoItem.uniqueId)"
-              @error="(e: Event) => console.error(
-                'Video loading error:', videoItem.src, e)"
+            <template
+              v-for="videoItem in column.videos"
+              :key="videoItem.uniqueId"
             >
-              <source
-                :src="videoItem.src"
-                type="video/mp4"
+              <div
+                class="video-item relative w-full shrink-0 overflow-hidden"
+                :class="ui.videoGrid.borderWidth
+                  && 'border-neutral-200 dark:border-neutral-800'"
+                :style="getVideoWrapperStyle"
+                @mouseenter="onVideoMouseEnter"
+                @mouseleave="onVideoMouseLeave"
               >
-              Your browser does not support the video tag.
-            </video>
-            <USkeleton
-              v-if="!videoLoadedStates[videoItem.uniqueId]"
-              class="absolute inset-0 bg-neutral-50 dark:bg-neutral-950 rounded-[16px]
-                m-3"
-            />
+                <div class="relative h-full w-full">
+                  <USkeleton
+                    v-if="!thumbLoadedStates[videoItem.uniqueId]"
+                    class="absolute inset-0"
+                    :style="{ borderRadius: `${ui.videoGrid.borderRadius}px` }"
+                  />
+                  <img
+                    :src="videoItem.thumbnail"
+                    loading="lazy"
+                    class="absolute inset-0 h-full w-full object-cover
+                      transition-opacity duration-500"
+                    :style="getThumbStyle(videoItem.uniqueId)"
+                    @load="markThumbLoaded(videoItem.uniqueId)"
+                  >
+                  <video
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    :data-src="videoItem.src"
+                    :poster="videoItem.thumbnail"
+                    class="absolute inset-0 h-full w-full object-cover
+                      transition-opacity duration-500"
+                    :style="getVideoStyle(videoItem.uniqueId)"
+                    @loadeddata="markVideoLoaded(videoItem.uniqueId)"
+                    @error="onVideoError(videoItem.src, $event)"
+                  />
+                </div>
+              </div>
+            </template>
           </div>
         </div>
-      </div>
+      </template>
     </div>
     <div
       v-if="!ui.videoGrid.animate"
@@ -64,8 +74,8 @@
     </div>
     <div
       v-if="$slots.default"
-      class="content-overlay pointer-events-none absolute inset-0 z-50 flex
-          h-full w-full items-center justify-center"
+      class="content-overlay pointer-events-none absolute inset-0
+        z-50 flex h-full w-full items-center justify-center"
     >
       <slot />
     </div>
@@ -73,241 +83,228 @@
 </template>
 
 <script setup lang="ts">
+interface BackendVideo {
+  platform: string;
+  code: string;
+  src: string;
+  thumbnail: string;
+}
 interface VideoItem {
   id: string;
   uniqueId: string;
   src: string;
+  thumbnail: string;
 }
-
 interface ColumnData {
   videos: VideoItem[];
   animationClass: string;
   animationDuration: number;
 }
 
-const props = defineProps({
-  numColumns: {
-    type: Number,
-    default: 7,
-  },
-  scrollDurationSec: {
-    type: Number,
-    default: 300,
-  },
-  phoneAspectWidth: {
-    type: Number,
-    default: 9,
-  },
-  phoneAspectHeight: {
-    type: Number,
-    default: 16,
-  },
-  screensPerColumn: {
-    type: Number,
-    default: 1.5,
-  },
-});
-
 const { ui, auth } = useStore();
 
-const allVideoUrls = ref<string[]>([]);
-const isLoading = ref(true);
-const error = ref<string | null>(null);
-const columnsWrapperRef = ref<HTMLDivElement | null>(null);
+const columnsWrapper = ref<HTMLDivElement | null>(null);
 const phoneVideoItemHeightPx = ref(250);
-const videoLoadedStates = ref<Record<string, boolean>>({});
 const columnPositions = ref<Record<number, number>>({});
 const columnsData = ref<ColumnData[]>([]);
-let videoUIDCounter = 0;
+const thumbLoadedStates = ref<Record<string, boolean>>({});
+const videoLoadedStates = ref<Record<string, boolean>>({});
+let uidCounter = 0;
 
-const fetchVideos = async () => {
-  try {
-    isLoading.value = true;
-    error.value = null;
-    const response = await $fetch<string[]>('/api/assets/video-grid', {
-      headers: {
-        Authorization: `Bearer ${auth.token.accessToken}`,
-      },
-    });
-    allVideoUrls.value = response.sort(() => Math.random() - 0.5);
-  } catch (err) {
-    console.error('Failed to fetch videos:', err);
-    error.value = 'Failed to load videos';
-    allVideoUrls.value = [];
-  } finally {
-    isLoading.value = false;
-  }
-};
+const { data: allVideos, error: err, pending } = useFetch<BackendVideo[]>(
+  '/api/assets/video-grid',
+  {
+    headers: { Authorization: `Bearer ${auth.token.accessToken}` },
+    server: false,
+  },
+);
+watch(err, e => e && (ui.videoGrid.show = false));
 
-const onVideoLoaded = (uniqueId: string) => {
-  setTimeout(() => {
-    if (Object.prototype.hasOwnProperty.call(videoLoadedStates.value, uniqueId)) {
-      videoLoadedStates.value[uniqueId] = true;
-    }
-  }, 300);
-};
-
-const calculateLayoutAndVideos = async () => {
-  if (!columnsWrapperRef.value) {
-    columnsData.value = [];
-    return;
-  }
-
-  if (props.numColumns <= 0 || allVideoUrls.value.length === 0) {
-    columnsData.value = [];
-    return;
-  }
-
-  const wrapperWidth = columnsWrapperRef.value.offsetWidth;
-  const wrapperHeight = columnsWrapperRef.value.offsetHeight;
-
-  if (wrapperWidth === 0 || wrapperHeight === 0) {
-    columnsData.value = [];
-    return;
-  }
-
-  const columnWidth = wrapperWidth / props.numColumns;
-
-  if (props.phoneAspectWidth <= 0 || props.phoneAspectHeight <= 0 || columnWidth <= 0) {
-    columnsData.value = [];
-    return;
-  }
-
-  const calculatedPhoneVideoItemHeightPx = (columnWidth / props.phoneAspectWidth)
-    * props.phoneAspectHeight;
-
-  if (calculatedPhoneVideoItemHeightPx <= 0) {
-    columnsData.value = [];
-    return;
-  }
-  phoneVideoItemHeightPx.value = calculatedPhoneVideoItemHeightPx;
-
-  const videosNeededPerScreenHeight = Math.ceil(
-    wrapperHeight / phoneVideoItemHeightPx.value);
-  const videosToDisplayPerColumnSet = Math.max(2,
-    Math.ceil(videosNeededPerScreenHeight * props.screensPerColumn * 2));
-
-  const newColumnsData: ColumnData[] = [];
-  let globalVideoIndex = 0;
-  videoUIDCounter = 0;
-  const newVideoLoadedStates: Record<string, boolean> = {};
-
-  const minDuration = props.scrollDurationSec * 0.3;
-  const maxDuration = props.scrollDurationSec;
-
-  columnPositions.value = {};
-
-  for (let i = 0; i < props.numColumns; i++) {
-    const columnVideoSet: VideoItem[] = [];
-
-    for (let j = 0; j < videosToDisplayPerColumnSet; j++) {
-      const videoIndex = globalVideoIndex % allVideoUrls.value.length;
-      const src = allVideoUrls.value[videoIndex];
-      const uniqueId = `vid-col${i}-item${j}-uid${videoUIDCounter++}`;
-      columnVideoSet.push({
-        id: `col${i}-item${j}-${src.length > 10 ? src.slice(-10) : src}`,
-        uniqueId: uniqueId,
-        src: src,
+/* IntersectionObserver for lazy loading */
+let io: IntersectionObserver | null = null;
+const setupObserver = () => {
+  if (!columnsWrapper.value) return;
+  io?.disconnect();
+  io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((ent) => {
+        if (!ent.isIntersecting) return;
+        const v = ent.target as HTMLVideoElement;
+        if (!v.src && v.dataset.src) {
+          v.src = v.dataset.src;
+          v.load();
+        }
+        io?.unobserve(v);
       });
-      newVideoLoadedStates[uniqueId] = false;
-      globalVideoIndex++;
-    }
+    },
+    { root: columnsWrapper.value, rootMargin: '400px' },
+  );
 
-    if (columnVideoSet.length > 0) {
-      const duplicatedSet = columnVideoSet.map(v => ({
-        ...v,
-        uniqueId: `vid-col${i}-dup${v.id.split('-').pop()}-uid${videoUIDCounter++}`,
-      }));
-
-      const randomAnimationDuration = Math.random()
-        * (maxDuration - minDuration) + minDuration;
-
-      // Set random initial position for each column between -100 and 0
-      columnPositions.value[i] = Math.random() * -350;
-
-      newColumnsData.push({
-        videos: [...columnVideoSet, ...duplicatedSet],
-        animationClass: i % 2 === 0 ? 'animate-scroll-up' : 'animate-scroll-down',
-        animationDuration: randomAnimationDuration,
-      });
-
-      duplicatedSet.forEach((v_dup) => {
-        newVideoLoadedStates[v_dup.uniqueId] = false;
-      });
-    }
-  }
-  videoLoadedStates.value = newVideoLoadedStates;
-  columnsData.value = newColumnsData;
-};
-
-const handleVideoMouseEnter = (event: MouseEvent) => {
-  const videoItemElement = event.currentTarget as HTMLElement;
-  const scrollingContentElement = videoItemElement.parentElement as HTMLElement | null;
-  if (scrollingContentElement) {
-    scrollingContentElement.style.animationPlayState = 'paused';
-  }
-  const videoElement = videoItemElement.querySelector('video');
-  if (videoElement) {
-    const playPromise = videoElement.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {});
-    }
-  }
-};
-
-const handleVideoMouseLeave = (event: MouseEvent) => {
-  const videoItemElement = event.currentTarget as HTMLElement;
-  const scrollingContentElement = videoItemElement.parentElement as HTMLElement | null;
-  if (scrollingContentElement) {
-    scrollingContentElement.style.animationPlayState = 'running';
-  }
-  const videoElement = videoItemElement.querySelector('video');
-  if (videoElement) {
-    videoElement.pause();
-  }
-};
-
-const captureColumnPositions = () => {
-  const columns = document.querySelectorAll('.scrolling-content');
-  columns.forEach((col, index) => {
-    const transform = window.getComputedStyle(col).transform;
-    const matrix = new DOMMatrix(transform);
-    columnPositions.value[index] = matrix.m42;
+  nextTick(() => {
+    columnsWrapper.value!
+      .querySelectorAll<HTMLVideoElement>('video[data-src]:not([src])')
+      .forEach(v => io!.observe(v));
   });
 };
+onBeforeUnmount(() => io?.disconnect());
 
-watch(() => ui.videoGrid.animate, (newVal) => {
-  if (!newVal) {
-    captureColumnPositions();
-  } else {
-    columnsData.value = columnsData.value.map(column => ({
-      ...column,
-      animationClass: column.animationClass,
-      animationDuration: column.animationDuration,
-    }));
+/* Grid layout */
+const makeItem = (v: BackendVideo, c: number, r: number): VideoItem => {
+  return {
+    id: `c${c}-r${r}-${v.src.slice(-8)}`,
+    uniqueId: `vid-${c}-${r}-${uidCounter++}`,
+    src: v.src,
+    thumbnail: v.thumbnail,
+  };
+};
+
+const layout = () => {
+  if (
+    !columnsWrapper.value
+    || !allVideos.value?.length
+    || ui.videoGrid.numColumns <= 0
+  ) {
+    columnsData.value = [];
+    return;
   }
-});
 
-onMounted(async () => {
-  await fetchVideos();
-  calculateLayoutAndVideos();
-  window.addEventListener('resize', calculateLayoutAndVideos);
-});
+  const { offsetWidth: ww, offsetHeight: wh } = columnsWrapper.value;
+  const colW = ww / ui.videoGrid.numColumns;
+  const innerH
+    = ((colW / ui.videoGrid.phoneAspectWidth) * ui.videoGrid.phoneAspectHeight);
 
+  phoneVideoItemHeightPx.value = innerH;
+
+  const perScreen = Math.ceil(wh / phoneVideoItemHeightPx.value);
+  const perSet = Math.max(2, Math.ceil(perScreen * ui.videoGrid.screensPerColumn * 2));
+
+  const minDur = ui.videoGrid.scrollDurationSec * 0.3;
+  const maxDur = ui.videoGrid.scrollDurationSec;
+
+  const cols: ColumnData[] = [];
+  const thumb: Record<string, boolean> = {};
+  const vid: Record<string, boolean> = {};
+  columnPositions.value = {};
+  uidCounter = 0;
+
+  let idx = 0;
+  for (let c = 0; c < ui.videoGrid.numColumns; c++) {
+    const items: VideoItem[] = [];
+    for (let r = 0; r < perSet; r++) {
+      const it = makeItem(allVideos.value[idx % allVideos.value.length], c, r);
+      items.push(it);
+      thumb[it.uniqueId] = false;
+      vid[it.uniqueId] = false;
+      idx++;
+    }
+    const dup = items.map(v => ({ ...v, uniqueId: `${v.uniqueId}-d` }));
+    dup.forEach((d) => {
+      thumb[d.uniqueId] = false;
+      vid[d.uniqueId] = false;
+    });
+
+    cols.push({
+      videos: [...items, ...dup],
+      animationClass: c % 2 ? 'animate-scroll-down' : 'animate-scroll-up',
+      animationDuration: Math.random() * (maxDur - minDur) + minDur,
+    });
+    columnPositions.value[c] = Math.random() * -350;
+  }
+
+  columnsData.value = cols;
+  thumbLoadedStates.value = thumb;
+  videoLoadedStates.value = vid;
+
+  setupObserver();
+};
+
+/* Helpers */
+const gridWrapperStyles = computed(() => ({
+  opacity: ui.videoGrid.opacity,
+  gridTemplateColumns: `repeat(${ui.videoGrid.numColumns}, minmax(0,1fr))`,
+  gap: `${ui.videoGrid.itemPadding}px`,
+}));
+
+const getColumnStyle = (colIndex: number, column: ColumnData) => {
+  return {
+    animationDuration: ui.videoGrid.animate ? `${column.animationDuration}s` : '0s',
+    transform: `translateY(${columnPositions.value[colIndex] ?? 0}px)`,
+    gap: `${ui.videoGrid.itemPadding}px`,
+  };
+};
+
+const getVideoWrapperStyle = computed(() => ({
+  height: `${phoneVideoItemHeightPx.value}px`,
+  borderRadius: `${ui.videoGrid.borderRadius}px`,
+  borderWidth: `${ui.videoGrid.borderWidth}px`,
+  borderStyle: ui.videoGrid.borderWidth ? 'solid' : 'none',
+}));
+
+const getThumbStyle = (id: string) => {
+  return {
+    opacity: videoLoadedStates.value[id] ? 0 : 1,
+    borderRadius: `${ui.videoGrid.borderRadius}px`,
+  };
+};
+const getVideoStyle = (id: string) => {
+  return {
+    opacity: videoLoadedStates.value[id] ? 1 : 0,
+    borderRadius: `${ui.videoGrid.borderRadius}px`,
+  };
+};
+
+const markThumbLoaded = (id: string) => {
+  thumbLoadedStates.value[id] = true;
+};
+const markVideoLoaded = (id: string) => {
+  videoLoadedStates.value[id] = true;
+};
+
+const onVideoMouseEnter = (e: MouseEvent) => {
+  const box = e.currentTarget as HTMLElement;
+  box.parentElement!.style.animationPlayState = 'paused';
+  const v = box.querySelector('video')!;
+  if (!v.src && v.dataset.src) {
+    v.src = v.dataset.src;
+    v.load();
+  }
+  v.play().catch(() => {});
+};
+const onVideoMouseLeave = (e: MouseEvent) => {
+  const box = e.currentTarget as HTMLElement;
+  box.parentElement!.style.animationPlayState = 'running';
+  box.querySelector('video')!.pause();
+};
+
+const onVideoError = (src: string, e: Event) => {
+  console.error('Video error:', src, e);
+};
+
+/* Lifecycle */
+onMounted(() => {
+  nextTick(layout);
+  window.addEventListener('resize', layout);
+});
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', calculateLayoutAndVideos);
+  window.removeEventListener('resize', layout);
 });
 
-watch(() => [
-  props.numColumns,
-  props.phoneAspectWidth,
-  props.phoneAspectHeight,
-  props.screensPerColumn,
-], () => {
-  if (ui.videoGrid.animate) {
-    calculateLayoutAndVideos();
-  }
-}, { deep: true });
+watchEffect(() => {
+  if (!pending.value && allVideos.value) layout();
+});
+
+watch(
+  () => [
+    ui.videoGrid.numColumns,
+    ui.videoGrid.phoneAspectWidth,
+    ui.videoGrid.phoneAspectHeight,
+    ui.videoGrid.screensPerColumn,
+    ui.videoGrid.itemPadding,
+    ui.videoGrid.borderRadius,
+    ui.videoGrid.scrollDurationSec,
+  ],
+  layout,
+);
 </script>
 
 <style scoped>
@@ -316,44 +313,33 @@ watch(() => [
 }
 
 .animate-scroll-up {
-  animation-name: scrollUp;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+  animation: scrollUp linear infinite;
 }
 
 .animate-scroll-down {
-  animation-name: scrollDown;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+  animation: scrollDown linear infinite;
 }
 
 @keyframes scrollUp {
-  0% {
+  from {
     transform: translateY(0%);
   }
-  100% {
+  to {
     transform: translateY(-50%);
   }
 }
 
 @keyframes scrollDown {
-  0% {
+  from {
     transform: translateY(-50%);
   }
-  100% {
+  to {
     transform: translateY(0%);
   }
 }
 
-.phone-video-item video {
-  transition: opacity 0.7s ease-in-out, filter 0.7s ease-in-out;
-}
-
-.blur-custom {
-  filter: blur(8px);
-}
-.no-blur-custom {
-  filter: blur(0px);
+.video-item > * {
+  pointer-events: none;
 }
 
 .content-overlay > * {

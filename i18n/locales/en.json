@@ -61,7 +61,17 @@
     "whatsappYuri": "Whatsapp Yuri (co-founder)",
     "language": "Language",
     "theme": "Theme",
-    "animateVideoGrid": "Animate video grid",
+    "videoGrid": "Video grid",
+    "videoGridConfig": {
+      "show": "Show",
+      "opacity": "Opacity",
+      "animate": "Animate",
+      "duration": "Duration",
+      "columns": "Columns",
+      "padding": "Padding",
+      "borderWidth": "Border width",
+      "borderRadius": "Border radius"
+    },
     "resetPass": {
       "title": "Reset password",
       "description": "Are you sure you want to reset your password? You will receive an email with a 6-digit code."

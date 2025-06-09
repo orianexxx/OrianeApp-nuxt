@@ -3,12 +3,21 @@ export const useUIStore = defineStore('oriane.ui', {
   state: () => ({
     key: 0,
     logoURL: 'https://oriane.xyz/',
-    isDark: false,
+    isDark: true,
     lang: 'es' as LangCode,
     isSidebarOpen: false,
     videoGrid: {
+      show: true,
       animate: true,
-      opacity: 1,
+      opacity: 0.9,
+      numColumns: 7,
+      phoneAspectWidth: 9,
+      phoneAspectHeight: 16,
+      scrollDurationSec: 300,
+      screensPerColumn: 1.5,
+      itemPadding: 32,
+      borderRadius: 16,
+      borderWidth: 1,
     },
   }),
   actions: {
