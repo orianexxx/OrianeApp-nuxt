@@ -9,7 +9,7 @@ export const useUIStore = defineStore('oriane.ui', {
     videoGrid: {
       show: true,
       animate: true,
-      opacity: 0.9,
+      opacity: 1,
       numColumns: 7,
       phoneAspectWidth: 9,
       phoneAspectHeight: 16,

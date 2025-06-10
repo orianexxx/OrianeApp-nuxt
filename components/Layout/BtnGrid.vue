@@ -14,7 +14,7 @@
       icon="i-hugeicons-grid-table"
     />
     <template #content>
-      <div class="space-y-1 p-4 pr-0">
+      <div class="space-y-1 py-5 pl-5 pr-0">
         <div class="grid grid-cols-2 gap-2">
           <div class="w-16">
             <UFormField
@@ -77,7 +77,7 @@
             </UFormField>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 mt-1">
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
           <div class="w-16">
             <UFormField
               :label="$t('account.videoGridConfig.columns')"
@@ -113,7 +113,7 @@
             </UFormField>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 mt-1">
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
           <div class="w-16">
             <UFormField
               :label="$t('account.videoGridConfig.borderWidth')"
