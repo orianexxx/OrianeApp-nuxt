@@ -12,7 +12,7 @@ export const useUIStore = defineStore('oriane.ui', {
       opacity: 1,
       numColumns: 7,
       phoneAspectWidth: 9,
-      phoneAspectHeight: 16,
+      phoneAspectHeight: 14,
       scrollDurationSec: 300,
       screensPerColumn: 1.5,
       itemPadding: 32,

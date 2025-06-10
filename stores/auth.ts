@@ -3,6 +3,7 @@ export const useAuthStore = defineStore('oriane.auth', {
   state: (): AuthState => ({
     _debug: true,
     isAuth: false,
+    rememberMe: false,
     lastVerified: null,
     token: {
       accessToken: '',
