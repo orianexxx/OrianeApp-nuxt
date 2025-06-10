@@ -1,0 +1,370 @@
+[
+  [
+    {
+      "Users": {
+        "cognito": true,
+        "userId": {
+          "type": "uuid",
+          "pk": true
+        },
+        "organizationId": {
+          "type": "uuid",
+          "fk": "Organizations.id"
+        },
+        "firstName": {
+          "type": "text",
+          "nullable": true
+        },
+        "lastName": {
+          "type": "text",
+          "nullable": true
+        },
+        "organization": {
+          "type": "text",
+          "nullable": true
+        }
+      }
+    }
+  ],
+  [
+    {
+      "Users": {
+        "cognito": true,
+        "userId": {
+          "type": "uuid",
+          "pk": true
+        },
+        "organizationId": {
+          "type": "uuid",
+          "fk": "Organizations.id"
+        },
+        "firstName": {
+          "type": "text",
+          "nullable": true
+        },
+        "lastName": {
+          "type": "text",
+          "nullable": true
+        },
+        "organization": {
+          "type": "text",
+          "nullable": true
+        }
+      }
+    },
+    {
+      "CreditBalances": {
+        "organizationId": {
+          "type": "uuid",
+          "pk": true,
+          "fk": "Organizations.id"
+        },
+        "balance": {
+          "type": "integer",
+          "nullable": false
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "nullable": false
+        }
+      }
+    },
+    {
+      "ApiKeys": {
+        "id": {
+          "type": "uuid",
+          "pk": true
+        },
+        "userId": {
+          "type": "uuid",
+          "fk": "Users.userId"
+        },
+        "secret": {
+          "type": "text",
+          "nullable": false
+        },
+        "disabled": {
+          "type": "boolean",
+          "nullable": false
+        },
+        "lastUsed": {
+          "type": "timestamp",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "nullable": false
+        }
+      }
+    },
+    {
+      "Chats": {
+        "id": {
+          "type": "uuid",
+          "pk": true
+        },
+        "userId": {
+          "type": "uuid",
+          "fk": "Users.userId"
+        },
+        "name": {
+          "type": "text",
+          "nullable": false
+        },
+        "description": {
+          "type": "text",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "nullable": false
+        }
+      }
+    },
+    {
+      "ChatResults": {
+        "id": {
+          "type": "uuid",
+          "pk": true
+        },
+        "chatId": {
+          "type": "uuid",
+          "fk": "Chats.id"
+        },
+        "videoCodes": {
+          "type": "text[]",
+          "nullable": false
+        },
+        "message": {
+          "type": "text",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "nullable": false
+        }
+      }
+    },
+    {
+      "CreditTransactions": {
+        "id": {
+          "type": "uuid",
+          "pk": true
+        },
+        "chatId": {
+          "type": "uuid",
+          "fk": "Chats.id"
+        },
+        "apiKeyId": {
+          "type": "uuid",
+          "fk": "ApiKeys.id"
+        },
+        "userId": {
+          "type": "uuid",
+          "fk": "Users.userId"
+        },
+        "organizationId": {
+          "type": "uuid",
+          "fk": "Organizations.id"
+        },
+        "txTypeId": {
+          "type": "uuid",
+          "fk": "TxTypes.id"
+        },
+        "name": {
+          "type": "text",
+          "nullable": false
+        },
+        "description": {
+          "type": "text",
+          "nullable": true
+        },
+        "amount": {
+          "type": "integer",
+          "nullable": false
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "nullable": false
+        }
+      }
+    },
+    {
+      "TransactionTypes": {
+        "id": {
+          "type": "uuid",
+          "pk": true
+        },
+        "name": {
+          "type": "text",
+          "nullable": false
+        },
+        "description": {
+          "type": "text",
+          "nullable": true
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "nullable": false
+        }
+      }
+    }
+  ],
+  {
+    "CreditBalances": {
+      "organizationId": {
+        "type": "uuid",
+        "pk": true,
+        "fk": "Organizations.id"
+      },
+      "balance": {
+        "type": "integer",
+        "nullable": false
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "nullable": false
+      }
+    }
+  },
+  {
+    "CreditTransactions": {
+      "id": {
+        "type": "uuid",
+        "pk": true
+      },
+      "chatId": {
+        "type": "uuid",
+        "fk": "Chats.id"
+      },
+      "apiKeyId": {
+        "type": "uuid",
+        "fk": "ApiKeys.id"
+      },
+      "userId": {
+        "type": "uuid",
+        "fk": "Users.userId"
+      },
+      "organizationId": {
+        "type": "uuid",
+        "fk": "Organizations.id"
+      },
+      "txTypeId": {
+        "type": "uuid",
+        "fk": "TxTypes.id"
+      },
+      "name": {
+        "type": "text",
+        "nullable": false
+      },
+      "description": {
+        "type": "text",
+        "nullable": true
+      },
+      "amount": {
+        "type": "integer",
+        "nullable": false
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "nullable": false
+      }
+    }
+  },
+  {
+    "TransactionTypes": {
+      "id": {
+        "type": "uuid",
+        "pk": true
+      },
+      "name": {
+        "type": "text",
+        "nullable": false
+      },
+      "description": {
+        "type": "text",
+        "nullable": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "nullable": false
+      }
+    }
+  },
+  {
+    "ApiKeys": {
+      "id": {
+        "type": "uuid",
+        "pk": true
+      },
+      "userId": {
+        "type": "uuid",
+        "fk": "Users.userId"
+      },
+      "secret": {
+        "type": "text",
+        "nullable": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "nullable": false
+      },
+      "lastUsed": {
+        "type": "timestamp",
+        "nullable": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "nullable": false
+      }
+    }
+  },
+  {
+    "Chats": {
+      "id": {
+        "type": "uuid",
+        "pk": true
+      },
+      "userId": {
+        "type": "uuid",
+        "fk": "Users.userId"
+      },
+      "name": {
+        "type": "text",
+        "nullable": false
+      },
+      "description": {
+        "type": "text",
+        "nullable": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "nullable": false
+      }
+    }
+  },
+  {
+    "ChatResults": {
+      "id": {
+        "type": "uuid",
+        "pk": true
+      },
+      "chatId": {
+        "type": "uuid",
+        "fk": "Chats.id"
+      },
+      "videoCodes": {
+        "type": "text[]",
+        "nullable": false
+      },
+      "message": {
+        "type": "text",
+        "nullable": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "nullable": false
+      }
+    }
+  }
+]
