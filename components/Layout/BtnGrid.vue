@@ -14,7 +14,7 @@
       icon="i-hugeicons-grid-table"
     />
     <template #content>
-      <div class="space-y-1 py-5 pl-5 pr-0">
+      <div class="space-y-1 py-5 pl-[24px] pr-0">
         <div class="grid grid-cols-2 gap-2">
           <div class="w-16">
             <UFormField
@@ -32,6 +32,20 @@
           </div>
           <div class="w-16">
             <UFormField
+              :label="$t('account.videoGridConfig.animate')"
+              label-for="animate"
+              :ui="{ label: '!text-xs' }"
+            >
+              <USwitch
+                v-model="ui.videoGrid.animate"
+                class="mt-1.5"
+                color="neutral"
+                size="sm"
+              />
+            </UFormField>
+          </div>
+          <div class="w-16 pt-1">
+            <UFormField
               :label="$t('account.videoGridConfig.opacity')"
               label-for="opacity"
               :ui="{ label: '!text-xs' }"
@@ -47,21 +61,7 @@
               />
             </UFormField>
           </div>
-          <div class="w-16">
-            <UFormField
-              :label="$t('account.videoGridConfig.animate')"
-              label-for="animate"
-              :ui="{ label: '!text-xs' }"
-            >
-              <USwitch
-                v-model="ui.videoGrid.animate"
-                class="mt-1.5"
-                color="neutral"
-                size="sm"
-              />
-            </UFormField>
-          </div>
-          <div class="w-16">
+          <div class="w-16 pt-1">
             <UFormField
               :label="$t('account.videoGridConfig.duration')"
               label-for="duration"
@@ -74,7 +74,7 @@
                 size="xs"
                 :min="100"
                 :max="500"
-                :step="10"
+                :step="1"
               />
             </UFormField>
           </div>
