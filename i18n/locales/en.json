@@ -70,7 +70,9 @@
       "columns": "Columns",
       "padding": "Padding",
       "borderWidth": "Border width",
-      "borderRadius": "Border radius"
+      "borderRadius": "Border radius",
+      "phoneWidth": "Phone width",
+      "phoneHeight": "Phone height"
     },
     "resetPass": {
       "title": "Reset password",

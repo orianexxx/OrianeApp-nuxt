@@ -171,7 +171,7 @@ const layout = () => {
   const { offsetWidth: ww, offsetHeight: wh } = columnsWrapper.value;
   const colW = ww / ui.videoGrid.numColumns;
   const innerH
-    = ((colW / ui.videoGrid.phoneAspectWidth) * ui.videoGrid.phoneAspectHeight);
+    = ((colW / ui.videoGrid.phoneWidth) * ui.videoGrid.phoneHeight);
 
   phoneVideoItemHeightPx.value = innerH;
 
@@ -296,8 +296,8 @@ watchEffect(() => {
 watch(
   () => [
     ui.videoGrid.numColumns,
-    ui.videoGrid.phoneAspectWidth,
-    ui.videoGrid.phoneAspectHeight,
+    ui.videoGrid.phoneWidth,
+    ui.videoGrid.phoneHeight,
     ui.videoGrid.screensPerColumn,
     ui.videoGrid.itemPadding,
     ui.videoGrid.borderRadius,

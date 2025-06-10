@@ -24,8 +24,9 @@
             >
               <USwitch
                 v-model="ui.videoGrid.show"
-                class="mt-1"
+                class="mt-1.5"
                 color="neutral"
+                size="sm"
               />
             </UFormField>
           </div>
@@ -54,8 +55,9 @@
             >
               <USwitch
                 v-model="ui.videoGrid.animate"
-                class="mt-1"
+                class="mt-1.5"
                 color="neutral"
+                size="sm"
               />
             </UFormField>
           </div>
@@ -143,6 +145,42 @@
                 color="neutral"
                 size="xs"
                 :min="0"
+                :max="100"
+                :step="1"
+              />
+            </UFormField>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <div class="w-16">
+            <UFormField
+              :label="$t('account.videoGridConfig.phoneWidth')"
+              label-for="phoneWidth"
+              :ui="{ label: '!text-xs' }"
+            >
+              <CommonInput
+                v-model="ui.videoGrid.phoneWidth"
+                class="w-10"
+                color="neutral"
+                size="xs"
+                :min="1"
+                :max="100"
+                :step="1"
+              />
+            </UFormField>
+          </div>
+          <div class="w-16">
+            <UFormField
+              :label="$t('account.videoGridConfig.phoneHeight')"
+              label-for="phoneHeight"
+              :ui="{ label: '!text-xs' }"
+            >
+              <CommonInput
+                v-model="ui.videoGrid.phoneHeight"
+                class="w-10"
+                color="neutral"
+                size="xs"
+                :min="1"
                 :max="100"
                 :step="1"
               />
