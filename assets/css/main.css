@@ -4,7 +4,9 @@
 @theme {
   --color-white: rgba(255, 255, 255, 1);
   --color-white10: rgba(255, 255, 255, 0.1);
+  --color-white30: rgba(255, 255, 255, 0.3);
   --color-black: rgba(0, 0, 0, 1);
+  --color-black30: rgba(0, 0, 0, 0.3);
   --color-black10: rgba(0, 0, 0, 0.1);
   --color-nobel: rgba(179, 179, 179, 1);
   --color-nobel75: rgba(179, 179, 179, 0.75);
@@ -22,13 +24,6 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
 
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 32px;
-  --spacing-xl: 64px;
-  --spacing-2xl: 128px;
-  --spacing-3xl: 256px;
   --shadow-normal: 0px 24px 10px rgba(0,0,0,0.03), 0px 6px 6px rgba(0,0,0,0.03), 0px 0px 2px rgba(0,0,0,0.13);
   --shadow-big-up: 0px -276px 77px rgba(0,0,0,0.01), 0px -177px 70px rgba(0,0,0,0.07), 0px -100px 60px rgba(0,0,0,0.23), 0px -44px 44px rgba(0,0,0,0.42), 0px -11px 24px rgba(0,0,0,0.49);
 }
@@ -58,9 +53,7 @@
 }
 
 body {
-  font-family: 'Inter', 'Roboto', 'Helvetica Neue', 'ui-sans-serif', 'system-ui',
-    'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Apple Color Emoji', 'Arial',
-    'sans-serif', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  @apply font-sans;
 }
 
 .page-enter-active,
