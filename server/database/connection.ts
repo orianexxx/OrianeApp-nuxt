@@ -1,5 +1,4 @@
-import { Pool } from 'pg';
-import { useRuntimeConfig } from '#imports';
+import { Pool, type QueryResultRow } from 'pg';
 
 let writePool: Pool | null = null;
 let readPool: Pool | null = null;
@@ -16,12 +15,16 @@ export function getPool(useWrite = false) {
       ssl: { rejectUnauthorized: false },
     };
     readPool = new Pool(common);
-    writePool = new Pool({ ...common, host: db.host }); // here host===writeHost if you split hosts
+    writePool = new Pool({ ...common, host: db.host });
   }
   return useWrite ? writePool! : readPool!;
 }
 
-export async function query<T = any>(sql: string, params: any[] = [], useWrite = false): Promise<T[]> {
+export async function query<T extends QueryResultRow>(
+  sql: string,
+  params: unknown[] = [],
+  useWrite = false,
+): Promise<T[]> {
   const pool = getPool(useWrite);
   const { rows } = await pool.query<T>(sql, params);
   return rows;
@@ -32,7 +35,7 @@ export async function transaction<T>(fn: (tx: Pool) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const result = await fn(client);
+    const result = await fn(client as unknown as Pool);
     await client.query('COMMIT');
     return result;
   } catch (e) {

@@ -1,3 +1,4 @@
+import type { Pool, QueryResultRow } from 'pg';
 import { query, transaction } from './connection';
 
 /**
@@ -7,7 +8,10 @@ export class DBClient {
   /**
    * Executes a raw SQL query.
    */
-  async raw<T = any>(sql: string, params: any[] = []): Promise<T[]> {
+  async raw<T extends QueryResultRow>(
+    sql: string,
+    params: unknown[] = [],
+  ): Promise<T[]> {
     return query<T>(sql, params);
   }
 
@@ -16,11 +20,15 @@ export class DBClient {
    * @param table - table name
    * @param data - object with column:value pairs
    */
-  async insert<T = any>(table: string, data: Record<string, any>): Promise<T> {
+  async insert<T extends QueryResultRow = QueryResultRow>(
+    table: string,
+    data: Record<string, unknown>,
+  ): Promise<T> {
     const columns = Object.keys(data);
     const values = Object.values(data);
     const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
-    const sql = `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders}) RETURNING *`;
+    const sql = `INSERT INTO ${
+      table} (${columns.join(', ')}) VALUES (${placeholders}) RETURNING *`;
     const [row] = await query<T>(sql, values, true);
     return row;
   }
@@ -31,7 +39,11 @@ export class DBClient {
    * @param keyField - primary key column
    * @param keyValue - primary key value
    */
-  async remove(table: string, keyField: string, keyValue: any): Promise<void> {
+  async remove(
+    table: string,
+    keyField: string,
+    keyValue: unknown,
+  ): Promise<void> {
     const sql = `DELETE FROM ${table} WHERE ${keyField} = $1`;
     await query(sql, [keyValue], true);
   }
@@ -43,11 +55,17 @@ export class DBClient {
    * @param keyValue - primary key value
    * @param data - object with column:value pairs
    */
-  async put<T = any>(table: string, keyField: string, keyValue: any, data: Record<string, any>): Promise<T> {
+  async put<T extends QueryResultRow = QueryResultRow>(
+    table: string,
+    keyField: string,
+    keyValue: unknown,
+    data: Record<string, unknown>,
+  ): Promise<T> {
     const columns = Object.keys(data);
     const values = Object.values(data);
     const setClause = columns.map((col, i) => `${col} = $${i + 1}`).join(', ');
-    const sql = `UPDATE ${table} SET ${setClause} WHERE ${keyField} = $${columns.length + 1} RETURNING *`;
+    const sql = `UPDATE ${table} SET ${
+      setClause} WHERE ${keyField} = $${columns.length + 1} RETURNING *`;
     const params = [...values, keyValue];
     const [row] = await query<T>(sql, params, true);
     return row;
@@ -60,8 +78,13 @@ export class DBClient {
    * @param keyValue - primary key value
    * @param data - object with column:value pairs
    */
-  async patch<T = any>(table: string, keyField: string, keyValue: any, data: Partial<Record<string, any>>): Promise<T> {
-    return this.put(table, keyField, keyValue, data as Record<string, any>);
+  async patch<T extends QueryResultRow = QueryResultRow>(
+    table: string,
+    keyField: string,
+    keyValue: unknown,
+    data: Partial<Record<string, unknown>>,
+  ): Promise<T> {
+    return this.put(table, keyField, keyValue, data as Record<string, unknown>);
   }
 
   /**
@@ -69,7 +92,10 @@ export class DBClient {
    * @param table - table name
    * @param where - object of column:value pairs
    */
-  async find<T = any>(table: string, where: Record<string, any> = {}): Promise<T[]> {
+  async find<T extends QueryResultRow = QueryResultRow>(
+    table: string,
+    where: Record<string, unknown> = {},
+  ): Promise<T[]> {
     const keys = Object.keys(where);
     const values = Object.values(where);
     const clause = keys.length
@@ -82,7 +108,10 @@ export class DBClient {
   /**
    * Finds one record matching the WHERE clause or null.
    */
-  async findOne<T = any>(table: string, where: Record<string, any>): Promise<T | null> {
+  async findOne<T extends QueryResultRow = QueryResultRow>(
+    table: string,
+    where: Record<string, unknown>,
+  ): Promise<T | null> {
     const rows = await this.find<T>(table, where);
     return rows[0] ?? null;
   }
@@ -90,8 +119,10 @@ export class DBClient {
   /**
    * Runs multiple operations in a transaction.
    */
-  async transaction<T>(fn: (tx: ReturnType<typeof transaction>) => Promise<T>): Promise<T> {
-    return transaction(fn);
+  async transaction<T>(
+    fn: (tx: ReturnType<typeof transaction>) => Promise<T>,
+  ): Promise<T> {
+    return transaction(fn as unknown as (tx: Pool) => Promise<T>);
   }
 }
 

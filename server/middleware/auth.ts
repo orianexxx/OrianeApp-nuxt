@@ -1,6 +1,7 @@
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import { getHeader, sendError } from 'h3';
 import type { H3Event } from 'h3';
+import { getServerSession } from '#auth';
 
 const config = useRuntimeConfig();
 
@@ -55,3 +56,14 @@ export default defineEventHandler(async (event: H3Event) => {
     }
   }
 });
+
+export async function requireUserSession(event: any) {
+  const session = await getServerSession(event);
+  if (!session?.user?.id) {
+    throw createError({
+      statusCode: 401,
+      message: 'Unauthorized',
+    });
+  }
+  return session;
+}

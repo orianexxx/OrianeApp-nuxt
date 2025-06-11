@@ -29,7 +29,7 @@
 <script setup lang="ts">
 const { auth } = useStore();
 
-const step = ref(1);
+// const step = ref(1);
 const apiKeyName = ref('');
 
 const isLoading = ref(false);

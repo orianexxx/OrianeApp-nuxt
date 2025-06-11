@@ -50,6 +50,7 @@ export default defineNuxtConfig({
       name: process.env.NUXT_DB_NAME,
       user: process.env.NUXT_DB_USER,
       pass: process.env.NUXT_DB_PASS,
+      encryptionKey: process.env.NUXT_DB_ENCRYPTION_KEY,
     },
   },
   experimental: {
