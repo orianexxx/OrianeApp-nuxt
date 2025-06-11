@@ -13,17 +13,14 @@
             {{ $t('api.apiKeys') }}
           </h1>
           <div class="flex items-center space-x-2">
-            <NuxtLink
-              class="flex items-center space-x-2 p-2"
+            <CommonBtnHugeicon
+              :icon="LinkSquare01Icon"
+              :label="$t('api.documentation')"
               to="/api/docs"
               target="_blank"
             >
-              <UIcon
-                name="i-hugeicons-link-square-01"
-                class="h-4 w-4"
-              />
-              <span class="text-sm">{{ $t('api.documentation') }}</span>
-            </NuxtLink>
+              {{ $t('api.documentation') }}
+            </CommonBtnHugeicon>
           </div>
         </div>
         <div class="text-center mb-12">
@@ -50,5 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import { LinkSquare01Icon } from '@hugeicons/core-free-icons';
+
 const { auth } = useStore();
 </script>

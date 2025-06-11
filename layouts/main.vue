@@ -5,7 +5,7 @@
         class="absolute inset-0 overflow-hidden transition-all duration-300
           ease-in-out"
         :class="[
-          ui.isSidebarOpen ? 'ml-40 w-[calc(100vw-10rem)]' : 'w-screen',
+          ui.isSidebarOpen ? 'ml-[300px] w-[calc(100vw-300px)]' : 'w-screen',
           route.path === '/' ? 'opacity-100' : 'opacity-0 pointer-events-none',
         ]"
       >

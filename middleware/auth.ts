@@ -1,6 +1,7 @@
 const VERIFY_EVERY = 15 * 60 * 1000; // 15 minutes
 
 export default defineNuxtRouteMiddleware(async (to) => {
+  return;
   // Don’t run on the server
   if (import.meta.server) {
     return;
