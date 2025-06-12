@@ -2,7 +2,7 @@
   <UPopover
     class="z-50"
     :ui="{
-      content: 'bg-white dark:bg-black',
+      content: 'bg-black dark:bg-white10',
     }"
     :content="{
       side,

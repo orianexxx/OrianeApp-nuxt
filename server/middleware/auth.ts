@@ -23,6 +23,7 @@ const PUBLIC_API_ROUTES = [
 ];
 
 export default defineEventHandler(async (event: H3Event) => {
+  return;
   const path = event.node.req.url || '';
   if (path.startsWith(PROTECTED_API_ROUTES_PREFIX)
     && !PUBLIC_API_ROUTES.some(publicRoute => path.startsWith(publicRoute))

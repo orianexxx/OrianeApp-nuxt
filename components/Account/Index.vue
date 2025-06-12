@@ -3,7 +3,9 @@
     <NuxtLayout name="header">
       {{ $t("account.title") }}
     </NuxtLayout>
-    <div class="w-full h-full flex flex-col items-center justify-center mt-8">
+    <div
+      class="w-full h-full flex flex-col items-center justify-center mt-8"
+    >
       <div class="grid grid-cols-2 gap-6">
         <UFormField
           :label="$t('account.firstName')"
@@ -47,9 +49,10 @@
             </CommonBtnGray>
             <template #footer>
               <div class="w-full flex justify-end space-x-2">
-                <CommonBtnGray
+                <CommonBtnHugeicon
                   :label="$t('btn.confirm')"
-                  trailing-icon="i-hugeicons-logout-01"
+                  :icon="Logout01Icon"
+                  color="primary"
                   to="/logout"
                 />
               </div>
@@ -58,15 +61,15 @@
           <AccountResetPass />
         </div>
         <div class="flex justify-end">
-          <CommonBtnGray
-            icon="i-hugeicons-whatsapp"
+          <CommonBtnHugeicon
+            :icon="WhatsappIcon"
             @click="goToWhatsapp(`Hey Yuri, I'm ${
               auth.user.firstName
                 ? `${auth.user.firstName} ${auth.user.lastName}`
                 : auth.user.email} from the Oriane App.`)"
           >
             {{ $t("account.whatsappYuri") }}
-          </CommonBtnGray>
+          </CommonBtnHugeicon>
         </div>
         <div
           class="mt-6 border-b border-neutral-200 dark:border-neutral-800 w-[110%]"
@@ -106,5 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import { Logout01Icon, WhatsappIcon } from '@hugeicons/core-free-icons';
+
 const { auth } = useStore();
 </script>

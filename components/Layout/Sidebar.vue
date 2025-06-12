@@ -8,32 +8,30 @@
       :dismissible="false"
       :modal="false"
       :ui="{
-        content: 'w-80 bg-white dark:bg-black p-2 sm:p-2 sm:shadow-none',
-        body: 'border-none p-2 sm:p-2',
-        footer: 'border-none justify-end',
-        header: 'border-none p-2 sm:p-2 min-h-10',
+        body: 'flex-1 overflow-y-auto p-2 sm:p-2',
+        footer: 'p-4 sm:p-4',
       }"
+      class="w-[300px] bg-white dark:bg-black divide-y-0"
     >
       <template #header>
-        <div class="flex items-center justify-between w-full h-10">
+        <div class="flex items-center justify-between w-full h-8">
           <LayoutLogo
             size="sm"
-            class="pt-0.5 ml-2.5"
           />
-          <CommonBtnIcon
-            size="sm"
-            icon="i-hugeicons-sidebar-left"
-            class="mr-2.5"
+          <CommonBtnHugeicon
+            :icon="SidebarLeftIcon"
+            color="primary"
             @click="ui.toggleSidebar"
           />
         </div>
       </template>
       <template #body>
-        <div class="mt-6">
+        <div class="flex flex-col px-2 gap-1">
           <LayoutNavItem
             v-for="item in navItems"
             :key="item.label"
             :icon="item.icon"
+            :icon-component="item.iconComponent"
             :label="item.label"
             :to="item.to"
             :active="route.path === item.to"
@@ -42,10 +40,10 @@
       </template>
       <template #footer>
         <div
-          class="flex items-center justify-center w-full text-sm"
+          class="flex items-center w-full text-sm"
         >
           <LayoutNavItem
-            icon="i-hugeicons-coins-02"
+            :icon-component="CoinsIcon"
             :label="`${credits.toLocaleString()} ${$t('credits.remaining')}`"
             to="/credits"
             :active="route.path === '/credits'"
@@ -55,7 +53,7 @@
     </USlideover>
     <div
       :class="ui.isSidebarOpen
-        ? 'ml-80 w-[calc(100vw-20rem)] h-screen'
+        ? 'ml-[300px] w-[calc(100vw-300px)] h-screen'
         : 'w-screen h-screen'"
       class="flex flex-col items-center justify-center
       overflow-hidden transition-all duration-300 ease-in-out
@@ -67,6 +65,14 @@
 </template>
 
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue';
+import { SidebarLeftIcon } from '@hugeicons/core-free-icons';
+
+const UserIcon = defineAsyncComponent(() => import('~/components/Common/icons/UserIcon.vue'));
+const ApiIcon = defineAsyncComponent(() => import('~/components/Common/icons/ApiIcon.vue'));
+const SearchIcon = defineAsyncComponent(() => import('~/components/Common/icons/SearchIcon.vue'));
+const CoinsIcon = defineAsyncComponent(() => import('~/components/Common/icons/CoinsIcon.vue'));
+const SidebarIcon = defineAsyncComponent(() => import('~/components/Common/icons/SidebarIcon.vue'));
 const { ui } = useStore();
 const route = useRoute();
 
@@ -74,17 +80,17 @@ const credits = 9985; // TODO: get from API
 
 const navItems = [
   {
-    icon: 'i-hugeicons-search-01',
+    iconComponent: SearchIcon,
     label: 'New search',
     to: '/',
   },
   {
-    icon: 'i-hugeicons-user',
+    iconComponent: UserIcon,
     label: 'My account',
     to: '/account',
   },
   {
-    icon: 'i-hugeicons-source-code',
+    iconComponent: ApiIcon,
     label: 'API',
     to: '/api',
   },
