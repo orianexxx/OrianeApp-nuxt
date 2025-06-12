@@ -22,15 +22,17 @@
             class="p-2"
           />
           <div class="h-6 border-l border-neutral-200 dark:border-neutral-800" />
-          <CommonBtnHugeicon
-            :icon="SidebarLeftIcon"
-            color="primary"
+          <CommonBtnIcon
+            size="sm"
+            icon="i-hugeicons-sidebar-left"
+            class="bg-neutral-200 dark:bg-neutral-800 mx-2"
             @click="ui.toggleSidebar"
           />
-          <CommonBtnHugeicon
-            :icon="Search01Icon"
-            color="primary"
-            @click="ui.toggleSidebar"
+          <CommonBtnIcon
+            size="sm"
+            icon="i-hugeicons-search-01"
+            class="bg-neutral-200 dark:bg-neutral-800 mx-2"
+            @click="() => navigateTo('/')"
           />
           <div
             class="h-[75px] ml-4 border-l border-neutral-200 dark:border-neutral-800"
@@ -45,22 +47,21 @@
       </CommonHeader>
       <div
         v-else
-        class="absolute top-0 left-0 h-16 w-full z-50 px-4 py-2
-        transition-all duration-300 ease-in-out items-center
+        class="absolute top-3 left-10 z-50 p-2 shadow shadow-neutral-200
+          dark:shadow-neutral-800 rounded-2xl transition-all duration-300 ease-in-out
           bg-white dark:bg-black"
-        :class="ui.isSidebarOpen ? 'hidden' : 'ml-0'"
+        :class="ui.isSidebarOpen ? 'ml-36' : 'ml-0'"
       >
-        <div
-          class="flex items-center gap-4 rounded-[16px] px-4
-         py-2 bg-white dark:bg-black w-fit shadow"
-        >
+        <div class="flex items-center justify-between w-full space-x-3 px-1">
           <LayoutLogo
             size="sm"
+            class="p-2"
           />
           <div class="h-6 border-l border-neutral-200 dark:border-neutral-800" />
-          <CommonBtnHugeicon
-            :icon="SidebarLeftIcon"
-            color="primary"
+          <CommonBtnIcon
+            size="sm"
+            icon="i-hugeicons-sidebar-left"
+            class="bg-neutral-200 dark:bg-neutral-800 mx-2"
             @click="ui.toggleSidebar"
           />
         </div>
@@ -70,8 +71,6 @@
 </template>
 
 <script setup lang="ts">
-import { SidebarLeftIcon, Search01Icon } from '@hugeicons/core-free-icons';
-
 const { ui } = useStore();
 const route = useRoute();
 </script>

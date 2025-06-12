@@ -25,12 +25,7 @@ export default defineAppConfig({
   layoutTransition: { name: 'layout', mode: 'out-in' },
   ui: {
     colors: {
-      primary: 'primary',
-      primary10: 'primary-10',
-      secondary: 'secondary',
-      terciary: 'terciary',
-      terciary75: 'terciary-75',
-      inverted: 'inverted',
+      primary: 'purple',
       neutral: 'stone',
       info: 'blue',
       success: 'green',

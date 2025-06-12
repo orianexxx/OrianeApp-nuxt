@@ -5,12 +5,12 @@
     </NuxtLayout>
     <UContainer class="w-[770px] mx-auto mt-8">
       <div class="flex justify-center mb-8">
-        <CommonBtnHugeicon
-          :icon="WhatsappIcon"
+        <CommonBtnGray
+          icon="i-hugeicons-whatsapp"
           @click="goToWhatsapp('I want to top up my credits balance')"
         >
           {{ $t('credits.topUp') }}
-        </CommonBtnHugeicon>
+        </CommonBtnGray>
       </div>
       <div class="p-6">
         <div
@@ -127,7 +127,6 @@
 </template>
 
 <script setup lang="ts">
-import { WhatsappIcon } from '@hugeicons/core-free-icons';
 // const { data, error, status } = await useLazyFetch('/api/credits/balance');
 </script>
 

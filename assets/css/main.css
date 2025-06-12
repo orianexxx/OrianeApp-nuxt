@@ -1,63 +1,14 @@
 @import "tailwindcss";
 @import "@nuxt/ui-pro";
 
-@theme {
-  --color-white: rgba(255, 255, 255, 1);
-  --color-white10: rgba(255, 255, 255, 0.1);
-  --color-white30: rgba(255, 255, 255, 0.3);
-  --color-black: rgba(0, 0, 0, 1);
-  --color-black30: rgba(0, 0, 0, 0.3);
-  --color-black10: rgba(0, 0, 0, 0.1);
-  --color-nobel: rgba(179, 179, 179, 1);
-  --color-nobel75: rgba(179, 179, 179, 0.75);
-  --color-onyx: rgba(56, 56, 56, 1);
-  --color-onyx75: rgba(56, 56, 56, 0.75);
-  --color-red: rgba(255, 73, 63, 1);
-  --color-yellow: rgba(255, 207, 63, 1);
-
-  --font-sans: "Inter", "Roboto", "Helvetica Neue", "ui-sans-serif", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Helvetica", "Apple Color Emoji", "Arial", "sans-serif", "Segoe UI Emoji", "Segoe UI Symbol";
-  --text-xs: 12px; --text-xs--line-height: 100%;
-  --text-sm: 14px; --text-sm--line-height: 130%;
-  --text-md: 16px; --text-md--line-height: 170%;
-  --text-lg: 24px; --text-lg--line-height: 170%;
-  --text-xl: 48px; --text-xl--line-height: 170%;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-
-  --shadow-normal: 0px 24px 10px rgba(0,0,0,0.03), 0px 6px 6px rgba(0,0,0,0.03), 0px 0px 2px rgba(0,0,0,0.13);
-  --shadow-big-up: 0px -276px 77px rgba(0,0,0,0.01), 0px -177px 70px rgba(0,0,0,0.07), 0px -100px 60px rgba(0,0,0,0.23), 0px -44px 44px rgba(0,0,0,0.42), 0px -11px 24px rgba(0,0,0,0.49);
-}
-
-:root {
-  --color-primary: var(--color-black);
-  --color-primary-10: var(--color-black10);
-  --color-secondary: var(--color-onyx);
-  --color-terciary: var(--color-black10);
-  --color-terciary-75: var(--color-nobel75);
-  --color-inverted: var(--color-white);
-
-  --ui-primary: var(--color-primary);
-  --ui-gray: var(--color-secondary);
-}
-
-.dark {
-  --color-primary: var(--color-white);
-  --color-primary-10: var(--color-white10);
-  --color-secondary: var(--color-nobel);
-  --color-terciary: var(--color-onyx);
-  --color-terciary-75: var(--color-onyx75);
-  --color-inverted: var(--color-black);
-
-  --ui-primary: var(--color-primary);
-  --ui-gray: var(--color-secondary);
-}
-
 body {
-  @apply font-sans;
+  font-family: 'Inter', 'Roboto', 'Helvetica Neue', 'ui-sans-serif', 'system-ui',
+    'BlinkMacSystemFont', 'Segoe UI', 'Helvetica', 'Apple Color Emoji', 'Arial',
+    'sans-serif', 'Segoe UI Emoji', 'Segoe UI Symbol';
 }
 
 .page-enter-active,
-.page-leave-active,
+.page-leave-active
 .layout-enter-active,
 .layout-leave-active {
   transition: all 0.6s;
