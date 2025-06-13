@@ -1,7 +1,7 @@
 <template>
   <div
     class="shadow-big-up backdrop-blur-[20px] flex flex-col
-      bg-white dark:bg-onyx75 rounded-4xl z-50 h-28"
+      bg-white dark:bg-onyx75 rounded-4xl z-50 pb-[16px]"
   >
     <div class="w-full p-4">
       <input
@@ -13,21 +13,10 @@
       >
     </div>
     <div class="w-full px-4 flex justify-end">
-      <div class="flex gap-2 items-center">
-        <div class="flex gap-2 rounded-full">
-          <UIcon
-            name="i-hugeicons-coins-02"
-            class="h-4 w-4 text-black dark:text-white"
-          />
-          <span class="text-sm text-black dark:text-white">
-            10
-          </span>
-        </div>
-        <CommonBtnGray
-          icon="i-hugeicons-arrow-up-02"
-          :to="`/c/${genGuid()}`"
-        />
-      </div>
+      <CommonBtnGray
+        icon="i-hugeicons-arrow-up-02"
+        :to="`/c/${genGuid()}`"
+      />
     </div>
   </div>
 </template>

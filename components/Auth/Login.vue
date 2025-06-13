@@ -1,9 +1,6 @@
 <template>
   <div class="flex flex-col items-center justify-center h-screen">
-    <LayoutLogo
-      class="-mt-10 mb-5"
-      size="lg"
-    />
+    <LayoutLogo class="-mt-10 mb-5" />
     <UForm
       :state="state"
       :schema="schema"
@@ -46,13 +43,13 @@
     </UForm>
     <!-- Signup
     <div class="flex items-center justify-between w-full mt-16">
-      <div class="text-sm text-start">
+      <div class="text-md text-start">
         {{ $t('auth.noAccount') }}
       </div>
       <CommonBtnGhost
         to="/signup"
         class="hover:bg-black10 dark:hover:bg-white10 rounded-full px-3 py-2
-          text-sm"
+          text-md"
       >
         {{ $t('auth.signUp') }}
       </CommonBtnGhost>

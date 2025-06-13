@@ -3,10 +3,7 @@
     class="flex flex-col items-center justify-center w-screen h-screen
     bg-white dark:bg-black text-black dark:text-white"
   >
-    <LayoutLogo
-      class="mb-12"
-      size="xl"
-    />
+    <LayoutLogo class="mb-12" />
     <h1 class="text-xl md:text-2xl lg:text-4xl font-bold mb-8 z-50">
       {{ $t('error.404.title') }}
     </h1>

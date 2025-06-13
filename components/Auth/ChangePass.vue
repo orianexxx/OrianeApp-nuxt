@@ -1,9 +1,6 @@
 <template>
   <div class="flex flex-col items-center justify-center h-screen">
-    <LayoutLogo
-      class="-mt-10 mb-5"
-      size="lg"
-    />
+    <LayoutLogo class="-mt-10 mb-5" />
     <UForm
       :state="state"
       :schema="schema"

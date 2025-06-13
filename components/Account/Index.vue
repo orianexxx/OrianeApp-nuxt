@@ -5,10 +5,7 @@
     </NuxtLayout>
     <div class="w-full h-full flex flex-col items-center justify-center mt-8">
       <div class="grid grid-cols-2 gap-6">
-        <UFormField
-          :label="$t('account.firstName')"
-          class="text-base"
-        >
+        <UFormField :label="$t('account.firstName')">
           <CommonInput
             v-model="auth.user.firstName"
             :placeholder="$t('account.firstName')"

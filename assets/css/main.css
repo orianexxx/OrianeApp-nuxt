@@ -25,7 +25,7 @@
   --text-md: 16px; --text-md--line-height: 170%;
   --text-lg: 24px; --text-lg--line-height: 170%;
   --text-xl: 48px; --text-xl--line-height: 170%;
-  --font-weight-regular: 300 !important;
+  --font-weight-regular: 400 !important;
   --font-weight-medium: 500 !important;
 
   --shadow-normal: 0px 24px 10px rgba(0,0,0,0.03),

@@ -5,7 +5,7 @@
       {{ $t('home.title') }}
     </h1>
     <div
-      class="relative mx-auto sm:w-[770px] h-fit"
+      class="relative w-full max-w-[770px] h-fit"
     >
       <HomeInputBox />
     </div>

@@ -3,6 +3,7 @@
     <a
       :href="logoUrl"
       target="_blank"
+      class="cursor-alias"
     >
       <NuxtImg
         :src="ui.isDark ? '/oriane-white.svg' : '/oriane-black.svg'"
@@ -18,7 +19,7 @@
                   ? 'w-8 h-8'
                   : size === 'xl'
                     ? 'w-10 h-10'
-                    : 'w-12 h-12',
+                    : 'w-[20px] h-[20px]',
         ]"
       />
     </a>

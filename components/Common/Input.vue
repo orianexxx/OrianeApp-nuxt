@@ -3,7 +3,7 @@
     class="w-80"
     size="lg"
     :ui="{
-      base: '!bg-transparent',
+      base: '!bg-transparent p-[8px] text-md',
     }"
   />
 </template>

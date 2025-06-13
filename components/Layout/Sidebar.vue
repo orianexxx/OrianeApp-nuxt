@@ -16,10 +16,7 @@
     >
       <template #header>
         <div class="flex items-center justify-between w-full h-10">
-          <LayoutLogo
-            size="sm"
-            class="pt-0.5 ml-2.5"
-          />
+          <LayoutLogo class="pt-0.5 ml-2.5" />
           <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"
@@ -29,7 +26,7 @@
         </div>
       </template>
       <template #body>
-        <div class="mt-6">
+        <div class="mt-6 flex flex-col">
           <LayoutNavItem
             v-for="item in navItems"
             :key="item.label"
@@ -37,11 +34,12 @@
             :label="item.label"
             :to="item.to"
             :active="route.path === item.to"
+            class="w-fit"
           />
         </div>
       </template>
       <template #footer>
-        <div class="flex items-center justify-start w-full text-sm">
+        <div class="flex items-center justify-start w-full text-md">
           <LayoutNavItem
             icon="i-hugeicons-coins-02"
             :label="`${credits.toLocaleString()} ${$t('credits.remaining')}`"

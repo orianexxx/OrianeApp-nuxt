@@ -22,7 +22,7 @@
                 name="i-hugeicons-link-square-01"
                 class="h-4 w-4"
               />
-              <span class="text-sm">{{ $t('api.documentation') }}</span>
+              <span class="text-md">{{ $t('api.documentation') }}</span>
             </NuxtLink>
           </div>
         </div>

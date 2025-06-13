@@ -34,7 +34,7 @@ export default defineAppConfig({
     },
     formField: {
       slots: {
-        label: 'text-base',
+        label: 'text-md',
       },
     },
     modal: {
@@ -70,9 +70,7 @@ export default defineAppConfig({
       },
     },
     icon: {
-      slots: {
-        base: '!w-[20px] !h-[20px] text-black dark:text-white',
-      },
+      size: 20,
       loading: 'i-hugeicons-loading',
     },
   },

@@ -37,7 +37,7 @@
               <div class="text-white font-medium">
                 Web App - Text search
               </div>
-              <div class="text-gray-400 text-sm">
+              <div class="text-gray-400 text-md">
                 "Person putting lemon on her hair"
               </div>
             </div>
@@ -52,7 +52,7 @@
               <div class="text-white font-medium">
                 Web App - Video search
               </div>
-              <div class="text-gray-400 text-sm">
+              <div class="text-gray-400 text-md">
                 A suite of dreamy dresses sashayed into the evening at the conclusion to the unveiling of the #DiorFall2...
               </div>
             </div>
@@ -67,7 +67,7 @@
               <div class="text-white font-medium">
                 Web App - Image search
               </div>
-              <div class="text-gray-400 text-sm">
+              <div class="text-gray-400 text-md">
                 donald-trump.png
               </div>
             </div>
@@ -82,7 +82,7 @@
               <div class="text-white font-medium">
                 API - Video search
               </div>
-              <div class="text-gray-400 text-sm">
+              <div class="text-gray-400 text-md">
                 When the marketing team is always asking you to do more reels. #socialmediamarketing #reels #algory...
               </div>
             </div>
@@ -97,7 +97,7 @@
               <div class="text-white font-medium">
                 API - Video search
               </div>
-              <div class="text-gray-400 text-sm">
+              <div class="text-gray-400 text-md">
                 y-combinator.mp4
               </div>
             </div>
@@ -112,7 +112,7 @@
               <div class="text-white font-medium">
                 Account top up
               </div>
-              <div class="text-gray-400 text-sm">
+              <div class="text-gray-400 text-md">
                 $500
               </div>
             </div>

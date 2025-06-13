@@ -23,10 +23,7 @@
             duration-300 ease-in-out"
           :class="ui.isSidebarOpen ? 'pl-20' : 'pl-0'"
         >
-          <LayoutLogo
-            size="sm"
-            class="p-2"
-          />
+          <LayoutLogo class="p-2" />
           <div class="h-6 border-l border-nobel dark:border-onyx" />
           <CommonBtnGray
             size="sm"
@@ -59,10 +56,7 @@
         :class="ui.isSidebarOpen ? 'ml-36' : 'ml-0'"
       >
         <div class="flex items-center justify-between w-full space-x-3 px-1">
-          <LayoutLogo
-            size="sm"
-            class="p-2"
-          />
+          <LayoutLogo class="p-2" />
           <div class="h-6 border-l border-nobel dark:border-onyx" />
           <CommonBtnGray
             size="sm"
