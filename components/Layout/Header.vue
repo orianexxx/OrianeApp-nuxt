@@ -31,13 +31,13 @@
           <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"
-            class="bg-neutral-200 dark:bg-neutral-800 mx-2"
+            class="mx-2"
             @click="ui.toggleSidebar"
           />
           <CommonBtnGray
             size="sm"
             icon="i-hugeicons-search-01"
-            class="bg-neutral-200 dark:bg-neutral-800 mx-2"
+            class="mx-2"
             @click="() => navigateTo('/')"
           />
           <div
@@ -64,10 +64,10 @@
             class="p-2"
           />
           <div class="h-6 border-l border-neutral-200 dark:border-neutral-800" />
-          <CommonBtnIcon
+          <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"
-            class="bg-neutral-200 dark:bg-neutral-800 mx-2"
+            class="mx-2"
             @click="ui.toggleSidebar"
           />
         </div>

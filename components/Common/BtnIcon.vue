@@ -4,10 +4,9 @@
     class="focus:outline-transparent focus-visible:outline-0
       disabled:cursor-not-allowed disabled:opacity-75
       flex-shrink-0 font-medium rounded-full text-sm gap-x-1.5
-      text-black dark:text-white
-      align-middle dark:focus-visible:ring-primary-400
+      text-black dark:text-white align-middle focus-visible:ring-0
       bg-transparent flex items-center justify-center
-      hover:bg-nobel dark:hover:bg-onyx
+      hover:bg-black10 dark:hover:bg-white10
       border border-transparent dark:border-transparent
       cursor-pointer focus:outline-none focus:ring-0 ring-0"
     :class="[
