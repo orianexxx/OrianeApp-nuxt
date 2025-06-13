@@ -15,17 +15,17 @@
       <div class="p-6">
         <div
           class="flex flex-row justify-between items-center mb-6 pb-2
-          border-b-1 border-nobel dark:border-onyx"
+          border-b-1 border-black10 dark:border-white10"
         >
-          <h1 class="text-2xl font-bold">
+          <h1 class="text-2xl">
             {{ $t('credits.creditsBalance') }}
           </h1>
           <div class="flex items-center space-x-2">
             <UIcon
               name="i-hugeicons-coins-02"
-              class="h-4 w-4 text-onyx75 dark:text-nobel75"
+              class="h-4 w-4"
             />
-            <span class="text-lg font-semibold">9985</span>
+            <span class="text-md">9985</span>
           </div>
         </div>
 
@@ -34,10 +34,10 @@
           <!-- Web App - Text search -->
           <div class="flex justify-between items-start">
             <div class="flex-1">
-              <div class="text-white font-medium">
+              <div class="font-medium">
                 Web App - Text search
               </div>
-              <div class="text-gray-400 text-md">
+              <div class="text-black30 dark:text-white30 text-md">
                 "Person putting lemon on her hair"
               </div>
             </div>
@@ -49,10 +49,10 @@
           <!-- Web App - Video search -->
           <div class="flex justify-between items-start">
             <div class="flex-1">
-              <div class="text-white font-medium">
+              <div class="font-medium">
                 Web App - Video search
               </div>
-              <div class="text-gray-400 text-md">
+              <div class="text-black30 dark:text-white30 text-md">
                 A suite of dreamy dresses sashayed into the evening at the conclusion to the unveiling of the #DiorFall2...
               </div>
             </div>
@@ -64,10 +64,10 @@
           <!-- Web App - Image search -->
           <div class="flex justify-between items-start">
             <div class="flex-1">
-              <div class="text-white font-medium">
+              <div class="font-medium">
                 Web App - Image search
               </div>
-              <div class="text-gray-400 text-md">
+              <div class="text-black30 dark:text-white30 text-md">
                 donald-trump.png
               </div>
             </div>
@@ -79,10 +79,10 @@
           <!-- API - Video search 1 -->
           <div class="flex justify-between items-start">
             <div class="flex-1">
-              <div class="text-white font-medium">
+              <div class="font-medium">
                 API - Video search
               </div>
-              <div class="text-gray-400 text-md">
+              <div class="text-black30 dark:text-white30 text-md">
                 When the marketing team is always asking you to do more reels. #socialmediamarketing #reels #algory...
               </div>
             </div>
@@ -94,10 +94,10 @@
           <!-- API - Video search 2 -->
           <div class="flex justify-between items-start">
             <div class="flex-1">
-              <div class="text-white font-medium">
+              <div class="font-medium">
                 API - Video search
               </div>
-              <div class="text-gray-400 text-md">
+              <div class="text-black30 dark:text-white30 text-md">
                 y-combinator.mp4
               </div>
             </div>
@@ -109,10 +109,10 @@
           <!-- Account top up -->
           <div class="flex justify-between items-start">
             <div class="flex-1">
-              <div class="text-white font-medium">
+              <div class="font-medium">
                 Account top up
               </div>
-              <div class="text-gray-400 text-md">
+              <div class="text-black30 dark:text-white30 text-md">
                 $500
               </div>
             </div>

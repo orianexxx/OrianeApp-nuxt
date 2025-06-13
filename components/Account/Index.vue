@@ -3,7 +3,7 @@
     <NuxtLayout name="header">
       {{ $t("account.title") }}
     </NuxtLayout>
-    <div class="w-full h-full flex flex-col items-center justify-center mt-8">
+    <div class="w-full h-full flex flex-col items-center justify-center min-h-[720px]">
       <div class="grid grid-cols-2 gap-6">
         <UFormField :label="$t('account.firstName')">
           <CommonInput
@@ -66,10 +66,10 @@
           </CommonBtnGray>
         </div>
         <div
-          class="mt-6 border-b border-nobel dark:border-onyx w-[110%]"
+          class="mt-6 border-b border-black10 dark:border-white10 w-[110%]"
         />
         <div
-          class="mt-6 border-b border-nobel dark:border-onyx w-full"
+          class="mt-6 border-b border-black10 dark:border-white10 w-full"
         />
         <div class="flex flex-col gap-2 mt-3">
           <div class="grid grid-cols-2 gap-2">

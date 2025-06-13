@@ -13,10 +13,10 @@
     >
       <header
         v-if="route.path !== '/'"
-        class="absolute top-0 left-0 w-full h-[75px] border-b border-nobel
-          dark:border-onyx text-left flex items-center justify-start
+        class="absolute top-0 left-0 w-full h-[75px] border-b border-black10
+          dark:border-white10 text-left flex items-center justify-start
           px-4 transition-all duration-300 ease-in-out bg-white dark:bg-black
-          text-black dark:text-white"
+          text-black dark:text-white !z-[9999]"
       >
         <div
           class="flex items-center justify-start w-52 space-x-3 px-1 transition-all
@@ -24,7 +24,7 @@
           :class="ui.isSidebarOpen ? 'pl-20' : 'pl-0'"
         >
           <LayoutLogo class="p-2" />
-          <div class="h-6 border-l border-nobel dark:border-onyx" />
+          <div class="h-6 border-l border-black10 dark:border-white10" />
           <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"
@@ -38,7 +38,7 @@
             @click="() => navigateTo('/')"
           />
           <div
-            class="h-[75px] ml-4 border-l border-nobel dark:border-onyx"
+            class="h-[75px] ml-4 border-l border-black10 dark:border-white10"
           />
         </div>
         <div
@@ -50,14 +50,14 @@
       </header>
       <div
         v-else
-        class="absolute top-3 left-10 z-50 p-2 shadow shadow-nobel
-          dark:shadow-onyx rounded-2xl transition-all duration-300 ease-in-out
+        class="absolute top-3 left-10 z-50 p-2 shadow shadow-black10
+          dark:shadow-white10 rounded-2xl transition-all duration-300 ease-in-out
           bg-white dark:bg-black"
         :class="ui.isSidebarOpen ? 'ml-36' : 'ml-0'"
       >
         <div class="flex items-center justify-between w-full space-x-3 px-1">
           <LayoutLogo class="p-2" />
-          <div class="h-6 border-l border-nobel dark:border-onyx" />
+          <div class="h-6 border-l border-black10 dark:border-white10" />
           <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"

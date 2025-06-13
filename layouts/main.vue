@@ -1,5 +1,7 @@
 <template>
-  <div class="bg-white dark:bg-black text-black dark:text-white">
+  <div
+    class="bg-white dark:bg-black text-black dark:text-white w-screen h-screen"
+  >
     <LayoutSidebar>
       <div
         class="absolute inset-0 overflow-hidden transition-all duration-300
@@ -11,7 +13,9 @@
       >
         <LayoutBgVideoGrid />
       </div>
-      <slot />
+      <div class="overflow-y-auto w-full h-full">
+        <slot />
+      </div>
     </LayoutSidebar>
   </div>
 </template>

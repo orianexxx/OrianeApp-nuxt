@@ -3,31 +3,27 @@
     <NuxtLayout name="header">
       {{ $t('api.title') }}
     </NuxtLayout>
-    <UContainer class="w-96 sm:w-[770px] mx-auto -mt-12">
+    <UContainer class="w-full max-w-[770px] mx-auto -mt-12">
       <div class="p-6">
         <div
           class="flex flex-row justify-between items-center mb-6 pb-2 border-b-1
-            border-nobel dark:border-onyx"
+            border-black10 dark:border-white10"
         >
-          <h1 class="text-2xl font-bold">
+          <h1 class="text-lg">
             {{ $t('api.apiKeys') }}
           </h1>
-          <div class="flex items-center space-x-2">
-            <NuxtLink
-              class="flex items-center space-x-2 p-2"
+          <div class=" flex flex-col justify-end">
+            <CommonBtnGhost
+              icon="i-hugeicons-link-square-01"
+              :label="$t('api.documentation')"
               to="/api/docs"
               target="_blank"
-            >
-              <UIcon
-                name="i-hugeicons-link-square-01"
-                class="h-4 w-4"
-              />
-              <span class="text-md">{{ $t('api.documentation') }}</span>
-            </NuxtLink>
+              class="hover:bg-transparent -mb-2"
+            />
           </div>
         </div>
         <div class="text-center mb-12">
-          <p class="text-onyx75 dark:text-nobel75 text-lg my-12">
+          <p class="text-black30 dark:text-white30 text-md my-12">
             {{ $t('api.createFirstKey') }}
           </p>
         </div>
