@@ -27,6 +27,9 @@
           </span>
         </UTooltip>
       </div>
+      <div class="!hidden">
+        <UIcon name="i-hugeicons-reload" />
+      </div>
     </div>
   </footer>
 </template>

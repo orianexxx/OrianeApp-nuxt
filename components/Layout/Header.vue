@@ -13,8 +13,8 @@
     >
       <header
         v-if="route.path !== '/'"
-        class="absolute top-0 left-0 w-full h-[75px] border-b border-neutral-200
-          dark:border-neutral-800 text-left flex items-center justify-start
+        class="absolute top-0 left-0 w-full h-[75px] border-b border-nobel
+          dark:border-onyx text-left flex items-center justify-start
           px-4 transition-all duration-300 ease-in-out bg-white dark:bg-black
           text-black dark:text-white"
       >
@@ -27,7 +27,7 @@
             size="sm"
             class="p-2"
           />
-          <div class="h-6 border-l border-neutral-200 dark:border-neutral-800" />
+          <div class="h-6 border-l border-nobel dark:border-onyx" />
           <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"
@@ -41,7 +41,7 @@
             @click="() => navigateTo('/')"
           />
           <div
-            class="h-[75px] ml-4 border-l border-neutral-200 dark:border-neutral-800"
+            class="h-[75px] ml-4 border-l border-nobel dark:border-onyx"
           />
         </div>
         <div
@@ -53,8 +53,8 @@
       </header>
       <div
         v-else
-        class="absolute top-3 left-10 z-50 p-2 shadow shadow-neutral-200
-          dark:shadow-neutral-800 rounded-2xl transition-all duration-300 ease-in-out
+        class="absolute top-3 left-10 z-50 p-2 shadow shadow-nobel
+          dark:shadow-onyx rounded-2xl transition-all duration-300 ease-in-out
           bg-white dark:bg-black"
         :class="ui.isSidebarOpen ? 'ml-36' : 'ml-0'"
       >
@@ -63,7 +63,7 @@
             size="sm"
             class="p-2"
           />
-          <div class="h-6 border-l border-neutral-200 dark:border-neutral-800" />
+          <div class="h-6 border-l border-nobel dark:border-onyx" />
           <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"

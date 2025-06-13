@@ -44,13 +44,14 @@
         </CommonBtnBlack>
       </div>
     </UForm>
-    <!-- <div class="flex items-center justify-between w-full mt-16">
+    <!-- Signup
+    <div class="flex items-center justify-between w-full mt-16">
       <div class="text-sm text-start">
         {{ $t('auth.noAccount') }}
       </div>
       <CommonBtnGhost
         to="/signup"
-        class="hover:bg-neutral-200 dark:hover:bg-neutral-800 rounded-full px-3 py-2
+        class="hover:bg-black10 dark:hover:bg-white10 rounded-full px-3 py-2
           text-sm"
       >
         {{ $t('auth.signUp') }}

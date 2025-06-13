@@ -69,10 +69,10 @@
           </CommonBtnGray>
         </div>
         <div
-          class="mt-6 border-b border-neutral-200 dark:border-neutral-800 w-[110%]"
+          class="mt-6 border-b border-nobel dark:border-onyx w-[110%]"
         />
         <div
-          class="mt-6 border-b border-neutral-200 dark:border-neutral-800 w-full"
+          class="mt-6 border-b border-nobel dark:border-onyx w-full"
         />
         <div class="flex flex-col gap-2 mt-3">
           <div class="grid grid-cols-2 gap-2">

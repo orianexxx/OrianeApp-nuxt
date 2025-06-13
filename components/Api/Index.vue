@@ -7,7 +7,7 @@
       <div class="p-6">
         <div
           class="flex flex-row justify-between items-center mb-6 pb-2 border-b-1
-            border-neutral-200 dark:border-neutral-800"
+            border-nobel dark:border-onyx"
         >
           <h1 class="text-2xl font-bold">
             {{ $t('api.apiKeys') }}
@@ -27,7 +27,7 @@
           </div>
         </div>
         <div class="text-center mb-12">
-          <p class="text-neutral-500 text-lg my-12">
+          <p class="text-onyx75 dark:text-nobel75 text-lg my-12">
             {{ $t('api.createFirstKey') }}
           </p>
         </div>

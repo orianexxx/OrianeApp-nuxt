@@ -15,7 +15,7 @@
       <div class="p-6">
         <div
           class="flex flex-row justify-between items-center mb-6 pb-2
-          border-b-1 border-neutral-200 dark:border-neutral-800"
+          border-b-1 border-nobel dark:border-onyx"
         >
           <h1 class="text-2xl font-bold">
             {{ $t('credits.creditsBalance') }}
@@ -23,7 +23,7 @@
           <div class="flex items-center space-x-2">
             <UIcon
               name="i-hugeicons-coins-02"
-              class="h-4 w-4 text-neutral-500"
+              class="h-4 w-4 text-onyx75 dark:text-nobel75"
             />
             <span class="text-lg font-semibold">9985</span>
           </div>

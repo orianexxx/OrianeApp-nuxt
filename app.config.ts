@@ -60,6 +60,8 @@ export default defineAppConfig({
         variant: {
           ghost: 'focus:outline-none focus:ring-0 ring-0',
         },
+        leadingIcon: '!w-[20px] !h-[20px] text-black dark:text-white',
+        trailingIcon: '!w-[20px] !h-[20px] text-black dark:text-white',
       },
     },
     switch: {
@@ -71,6 +73,7 @@ export default defineAppConfig({
       slots: {
         base: '!w-[20px] !h-[20px] text-black dark:text-white',
       },
+      loading: 'i-hugeicons-loading',
     },
   },
 });
