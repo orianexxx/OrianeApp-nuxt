@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="ui.videoGrid.show"
-    class="absolute inset-0 h-screen w-screen overflow-hidden"
+    class="absolute inset-0 h-screen w-screen overflow-hidden bg-black"
   >
     <div
       ref="columnsWrapper"
@@ -25,7 +25,7 @@
               <div
                 class="video-item relative w-full shrink-0 overflow-hidden"
                 :class="ui.videoGrid.borderWidth
-                  && 'border-neutral-200 dark:border-neutral-800'"
+                  && 'border-white10 dark:border-black10'"
                 :style="getVideoWrapperStyle"
                 @mouseenter="onVideoMouseEnter"
                 @mouseleave="onVideoMouseLeave"
