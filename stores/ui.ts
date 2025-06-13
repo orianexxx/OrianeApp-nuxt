@@ -2,7 +2,6 @@ export const useUIStore = defineStore('oriane.ui', {
   persist: true,
   state: () => ({
     key: 0,
-    logoURL: 'https://oriane.xyz/',
     isDark: true,
     lang: 'es' as LangCode,
     isSidebarOpen: false,

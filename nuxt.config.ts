@@ -27,6 +27,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       version: process.env.NUXT_APP_VERSION || '0.0.1',
+      logoUrl: process.env.NUXT_LOGO_URL,
       whatsappNumber: process.env.NUXT_WHATSAPP_NUMBER,
     },
     adminServerUrl: process.env.NUXT_ADMIN_SERVER,
