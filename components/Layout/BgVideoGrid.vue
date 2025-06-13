@@ -36,14 +36,14 @@
                     class="absolute inset-0"
                     :style="{ borderRadius: `${ui.videoGrid.borderRadius}px` }"
                   />
-                  <img
+                  <NuxtImg
                     :src="videoItem.thumbnail"
                     loading="lazy"
                     class="absolute inset-0 h-full w-full object-cover
                       transition-opacity duration-500"
                     :style="getThumbStyle(videoItem.uniqueId)"
                     @load="markThumbLoaded(videoItem.uniqueId)"
-                  >
+                  />
                   <video
                     muted
                     loop
