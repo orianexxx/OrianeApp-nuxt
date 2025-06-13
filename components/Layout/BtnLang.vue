@@ -23,7 +23,7 @@
             size="sm"
             :icon="e.icon"
             :class="selectedLang?.value === e.value
-              ? `bg-nobel dark:bg-onyx` : ''"
+              ? `bg-black10 dark:bg-white10` : ''"
             @click="selectedLang = langs[i]"
           />
         </div>

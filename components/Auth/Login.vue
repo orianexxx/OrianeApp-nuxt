@@ -36,7 +36,7 @@
         </CommonBtnGray>
         <CommonBtnBlack
           type="submit"
-          :icon="validForm ? 'i-hugeicons-login-03' : ''"
+          icon="i-hugeicons-login-03"
           :disabled="!validForm"
           :loading="isLoading"
         >

@@ -30,7 +30,7 @@
               @click="setTheme('dark')"
             />
           </div>
-          <div class="border-b my-2 border-nobel dark:border-onyx" />
+          <div class="border-b my-2 border-black10 dark:border-white10" />
           <CommonBtnIcon
             size="sm"
             :icon="iconSystem"
@@ -54,7 +54,7 @@ const colorMode = useColorMode();
 const iconSun = 'i-hugeicons-sun-03';
 const iconMoon = 'i-hugeicons-moon-02';
 const iconSystem = 'i-hugeicons-computer';
-const selectedClass = 'bg-nobel dark:bg-onyx';
+const selectedClass = 'bg-black10 dark:bg-white10';
 
 const systemDarkMode = ref(
   window.matchMedia('(prefers-color-scheme: dark)').matches,
