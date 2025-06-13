@@ -37,6 +37,11 @@ export default defineAppConfig({
         label: 'text-md',
       },
     },
+    input: {
+      slots: {
+        base: '!bg-transparent p-[8px] text-md',
+      },
+    },
     modal: {
       slots: {
         overlay: 'bg-white/50 dark:bg-black/50',

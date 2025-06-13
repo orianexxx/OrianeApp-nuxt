@@ -14,7 +14,7 @@
       icon="i-hugeicons-grid-table"
     />
     <template #content>
-      <div class="space-y-1 py-5 pl-[24px] pr-0">
+      <div class="space-y-2 py-5 pl-[24px] pr-0">
         <div class="grid grid-cols-2 gap-2">
           <div class="w-16">
             <UFormField
@@ -50,7 +50,7 @@
               label-for="opacity"
               :ui="{ label: '!text-xs' }"
             >
-              <CommonInput
+              <UInput
                 v-model="ui.videoGrid.opacity"
                 class="w-10"
                 color="neutral"
@@ -67,7 +67,7 @@
               label-for="duration"
               :ui="{ label: '!text-xs' }"
             >
-              <CommonInput
+              <UInput
                 v-model="ui.videoGrid.scrollDurationSec"
                 class="w-10"
                 color="neutral"
@@ -86,7 +86,7 @@
               label-for="columns"
               :ui="{ label: '!text-xs' }"
             >
-              <CommonInput
+              <UInput
                 v-model="ui.videoGrid.numColumns"
                 class="w-10"
                 color="neutral"
@@ -103,7 +103,7 @@
               label-for="padding"
               :ui="{ label: '!text-xs' }"
             >
-              <CommonInput
+              <UInput
                 v-model="ui.videoGrid.itemPadding"
                 class="w-10"
                 color="neutral"
@@ -122,7 +122,7 @@
               label-for="borderWidth"
               :ui="{ label: '!text-xs' }"
             >
-              <CommonInput
+              <UInput
                 v-model="ui.videoGrid.borderWidth"
                 class="w-10"
                 color="neutral"
@@ -139,7 +139,7 @@
               label-for="borderRadius"
               :ui="{ label: '!text-xs' }"
             >
-              <CommonInput
+              <UInput
                 v-model="ui.videoGrid.borderRadius"
                 class="w-10"
                 color="neutral"
@@ -158,7 +158,7 @@
               label-for="phoneWidth"
               :ui="{ label: '!text-xs' }"
             >
-              <CommonInput
+              <UInput
                 v-model="ui.videoGrid.phoneWidth"
                 class="w-10"
                 color="neutral"
@@ -175,7 +175,7 @@
               label-for="phoneHeight"
               :ui="{ label: '!text-xs' }"
             >
-              <CommonInput
+              <UInput
                 v-model="ui.videoGrid.phoneHeight"
                 class="w-10"
                 color="neutral"
