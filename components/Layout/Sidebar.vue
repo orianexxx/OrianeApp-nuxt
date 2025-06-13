@@ -10,7 +10,7 @@
       :ui="{
         content: 'w-80 bg-white dark:bg-black p-2 sm:p-2 sm:shadow-none',
         body: 'border-none p-2 sm:p-2',
-        footer: 'border-none justify-end',
+        footer: 'border-none justify-end p-2 sm:p-2',
         header: 'border-none p-2 sm:p-2 min-h-10',
       }"
     >
