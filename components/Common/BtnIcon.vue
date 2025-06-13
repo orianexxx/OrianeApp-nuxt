@@ -23,6 +23,7 @@
         ? 'text-[10px]' : size === 'sm'
           ? 'text-[12px]' : size === 'md'
             ? 'text-[14px]' : 'text-[16px]',
+      trailingIcon: '!w-[20px] !h-[20px] !text-white dark:!text-black',
     }"
   >
     <slot />
