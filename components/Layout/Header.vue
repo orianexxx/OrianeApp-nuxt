@@ -11,7 +11,13 @@
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <CommonHeader v-if="route.path !== '/'">
+      <header
+        v-if="route.path !== '/'"
+        class="absolute top-0 left-0 w-full h-[75px] border-b border-neutral-200
+          dark:border-neutral-800 text-left flex items-center justify-start
+          px-4 transition-all duration-300 ease-in-out bg-white dark:bg-black
+          text-black dark:text-white"
+      >
         <div
           class="flex items-center justify-start w-52 space-x-3 px-1 transition-all
             duration-300 ease-in-out"
@@ -22,13 +28,13 @@
             class="p-2"
           />
           <div class="h-6 border-l border-neutral-200 dark:border-neutral-800" />
-          <CommonBtnIcon
+          <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"
             class="bg-neutral-200 dark:bg-neutral-800 mx-2"
             @click="ui.toggleSidebar"
           />
-          <CommonBtnIcon
+          <CommonBtnGray
             size="sm"
             icon="i-hugeicons-search-01"
             class="bg-neutral-200 dark:bg-neutral-800 mx-2"
@@ -44,7 +50,7 @@
         >
           <slot />
         </div>
-      </CommonHeader>
+      </header>
       <div
         v-else
         class="absolute top-3 left-10 z-50 p-2 shadow shadow-neutral-200

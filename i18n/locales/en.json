@@ -52,6 +52,12 @@
     "back": "Back",
     "create": "Create"
   },
+  "home": {
+    "title": "Find videos",
+    "inputBox": {
+      "placeholder": "Paste a video link or describe with text"
+    }
+  },
   "account": {
     "title": "My account",
     "firstName": "First name",

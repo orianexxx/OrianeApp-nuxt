@@ -67,5 +67,10 @@ export default defineAppConfig({
         thumb: 'bg-neutral-100 dark:!bg-neutral-900',
       },
     },
+    icon: {
+      slots: {
+        base: '!w-[20px] !h-[20px] text-black dark:text-white',
+      },
+    },
   },
 });

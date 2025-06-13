@@ -20,7 +20,7 @@
             size="sm"
             class="pt-0.5 ml-2.5"
           />
-          <CommonBtnIcon
+          <CommonBtnGray
             size="sm"
             icon="i-hugeicons-sidebar-left"
             class="mr-2.5"
@@ -41,9 +41,7 @@
         </div>
       </template>
       <template #footer>
-        <div
-          class="flex items-center justify-center w-full text-sm"
-        >
+        <div class="flex items-center justify-start w-full text-sm">
           <LayoutNavItem
             icon="i-hugeicons-coins-02"
             :label="`${credits.toLocaleString()} ${$t('credits.remaining')}`"
@@ -58,7 +56,7 @@
         ? 'ml-80 w-[calc(100vw-20rem)] h-screen'
         : 'w-screen h-screen'"
       class="flex flex-col items-center justify-center
-      overflow-hidden transition-all duration-300 ease-in-out
+        overflow-hidden transition-all duration-300 ease-in-out
       bg-white dark:bg-black text-black dark:text-white"
     >
       <slot />

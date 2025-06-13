@@ -6,7 +6,7 @@
     <div class="w-full p-4">
       <input
         type="text"
-        placeholder="Paste a video link or describe with text"
+        :placeholder="$t('home.inputBox.placeholder')"
         class="flex-1 bg-transparent text-nobel dark:text-nobel placeholder-nobel
         dark:placeholder-nobel outline-none text-md font-normal p-[4px] w-full
           focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-none"

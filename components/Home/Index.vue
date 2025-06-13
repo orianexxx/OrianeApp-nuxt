@@ -2,7 +2,7 @@
   <UContainer class="flex flex-col items-center justify-center w-full h-full">
     <NuxtLayout name="header" />
     <h1 class="text-xl font-medium text-white dark:text-white mb-4 z-50">
-      Find videos
+      {{ $t('home.title') }}
     </h1>
     <div
       class="relative mx-auto sm:w-[770px] h-fit"
