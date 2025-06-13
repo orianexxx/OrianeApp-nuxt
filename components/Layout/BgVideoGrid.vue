@@ -25,7 +25,7 @@
               <div
                 class="video-item relative w-full shrink-0 overflow-hidden"
                 :class="ui.videoGrid.borderWidth
-                  && 'border-white10 dark:border-black10'"
+                  && 'border-white10 dark:border-white10'"
                 :style="getVideoWrapperStyle"
                 @mouseenter="onVideoMouseEnter"
                 @mouseleave="onVideoMouseLeave"
