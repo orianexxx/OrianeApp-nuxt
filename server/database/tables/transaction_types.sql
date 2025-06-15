@@ -1,6 +1,6 @@
-CREATE TABLE TransactionTypes (
+CREATE TABLE transaction_types (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   description text,
-  createdAt timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now()
 );

@@ -1,8 +1,8 @@
-CREATE TABLE Organizations (
+CREATE TABLE organizations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
   description text,
   website text,
   address text,
-  createdAt timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now()
 );
