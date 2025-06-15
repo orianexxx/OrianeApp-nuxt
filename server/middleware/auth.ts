@@ -13,12 +13,12 @@ const verifier = CognitoJwtVerifier.create({
 const PROTECTED_API_ROUTES_PREFIX = '/api/';
 const PUBLIC_API_ROUTES = [
   '/api/docs',
-  '/api/auth/login',
-  '/api/auth/signup',
-  '/api/auth/reset-password',
-  '/api/auth/change-password',
-  '/api/auth/confirm-email',
-  '/api/auth/forgot-password',
+  '/api/app/auth/login',
+  '/api/app/auth/signup',
+  '/api/app/auth/reset-password',
+  '/api/app/auth/change-password',
+  '/api/app/auth/confirm-email',
+  '/api/app/auth/forgot-password',
 ];
 
 export default defineEventHandler(async (event: H3Event) => {
