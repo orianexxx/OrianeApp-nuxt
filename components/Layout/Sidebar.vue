@@ -7,12 +7,6 @@
       :portal="true"
       :dismissible="false"
       :modal="false"
-      :ui="{
-        content: 'w-80 bg-white dark:bg-black p-2 sm:p-2 sm:shadow-none',
-        body: 'border-none p-2 sm:p-2',
-        footer: 'border-none justify-end p-2 sm:p-2',
-        header: 'border-none p-2 sm:p-2 min-h-10',
-      }"
     >
       <template #header>
         <div class="flex items-center justify-between w-full h-10">

@@ -3,8 +3,8 @@
     <NuxtLayout name="header">
       {{ $t('api.title') }}
     </NuxtLayout>
-    <UContainer class="w-full max-w-[770px] mx-auto -mt-12">
-      <div class="p-6">
+    <UContainer>
+      <div class="py-6 px-12 w-full">
         <div
           class="flex flex-row justify-between items-center mb-6 pb-2 border-b-1
             border-black10 dark:border-white10"

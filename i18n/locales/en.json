@@ -68,6 +68,8 @@
     "language": "Language",
     "theme": "Theme",
     "videoGrid": "Video grid",
+    "rememberSession": "Remember me",
+    "forgetSession": "Forget me",
     "videoGridConfig": {
       "show": "Show",
       "opacity": "Opacity",
@@ -93,7 +95,10 @@
     "apiKeys": "API Keys",
     "whatsappBtn": "Whatsapp Yuri (co-founder)",
     "createNewKey": "Create a new API key",
-    "keyName": "Give a name to the key"
+    "keyName": "Name",
+    "keyExpiration": "Expiration",
+    "keyExpirationNeverWarning": "We recommend setting an expiration date to ensure your key is not used after a certain period.",
+    "keyExpirationDate": "Key will expire on {date}"
   },
   "credits": {
     "title": "Credits",

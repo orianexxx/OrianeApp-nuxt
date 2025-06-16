@@ -1,4 +1,3 @@
-import { createHmac } from 'crypto';
 import {
   CognitoIdentityProviderClient,
   ConfirmSignUpCommand,
@@ -13,20 +12,11 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import { defineEventHandler, readBody, createError } from 'h3';
 import type { H3Event } from 'h3';
+import { calculateSecretHash } from '~/server/utils/auth';
 
 interface ConfirmEmailRequestBody {
   email: string;
   code: string;
-}
-
-function calculateSecretHash(
-  username: string,
-  clientId: string,
-  clientSecret: string,
-): string {
-  const hmac = createHmac('sha256', clientSecret);
-  hmac.update(username + clientId);
-  return hmac.digest('base64');
 }
 
 export default defineEventHandler(async (event: H3Event) => {

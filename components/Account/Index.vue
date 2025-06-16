@@ -3,7 +3,7 @@
     <NuxtLayout name="header">
       {{ $t("account.title") }}
     </NuxtLayout>
-    <div class="w-full h-full flex flex-col items-center justify-center min-h-[720px]">
+    <UContainer>
       <div class="grid grid-cols-2 gap-6">
         <UFormField :label="$t('account.firstName')">
           <CommonInput
@@ -65,40 +65,46 @@
             {{ $t("account.whatsappYuri") }}
           </CommonBtnGray>
         </div>
-        <div
-          class="mt-6 border-b border-black10 dark:border-white10 w-[110%]"
-        />
-        <div
-          class="mt-6 border-b border-black10 dark:border-white10 w-full"
-        />
-        <div class="flex flex-col gap-2 mt-3">
-          <div class="grid grid-cols-2 gap-2">
-            <div class="text-base mr-2 flex items-center">
-              {{ $t("account.language") }}
-            </div>
-            <div>
-              <LayoutBtnLang side="right" />
-            </div>
+        <div class="flex items-center gap-2">
+          <div>
+            <USwitch v-model="auth.rememberMe" />
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="text-base mr-2 flex items-center">
-              {{ $t("account.theme") }}
-            </div>
-            <div>
-              <LayoutBtnTheme side="right" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="text-base mr-2 flex items-center">
-              {{ $t("account.videoGrid") }}
-            </div>
-            <div>
-              <LayoutBtnGrid side="right" />
-            </div>
+          <div class="text-md flex items-center">
+            {{ auth.rememberMe
+              ? $t("account.rememberSession") : $t("account.forgetSession") }}
           </div>
         </div>
       </div>
-    </div>
+      <div class="px-7 my-4 w-full">
+        <div class="border-b border-black10 dark:border-white10 w-full" />
+      </div>
+      <div class="flex flex-col w-full pl-8 space-y-2 mt-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="text-base mr-2 flex items-center">
+            {{ $t("account.language") }}
+          </div>
+          <div>
+            <LayoutBtnLang side="right" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="text-base mr-2 flex items-center">
+            {{ $t("account.theme") }}
+          </div>
+          <div>
+            <LayoutBtnTheme side="right" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="text-base mr-2 flex items-center">
+            {{ $t("account.videoGrid") }}
+          </div>
+          <div>
+            <LayoutBtnGrid side="right" />
+          </div>
+        </div>
+      </div>
+    </UContainer>
   </div>
 </template>
 

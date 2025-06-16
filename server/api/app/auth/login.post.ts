@@ -1,4 +1,3 @@
-import { createHmac } from 'crypto';
 import {
   CognitoIdentityProviderClient,
   InitiateAuthCommand,
@@ -16,46 +15,7 @@ import {
   createError,
 } from 'h3';
 import type { H3Event } from 'h3';
-
-interface IdTokenPayload {
-  'sub': string;
-  'email_verified'?: boolean;
-  'iss': string;
-  'cognito:username': string;
-  'origin_jti'?: string;
-  'aud': string;
-  'event_id': string;
-  'token_use': 'id';
-  'auth_time': number;
-  'exp': number;
-  'iat': number;
-  'jti'?: string;
-  'email'?: string;
-  [key: string]: string | number | boolean | undefined;
-}
-
-function calculateSecretHash(
-  username: string,
-  clientId: string,
-  clientSecret: string,
-): string {
-  const hmac = createHmac('sha256', clientSecret);
-  hmac.update(username + clientId);
-  return hmac.digest('base64');
-}
-
-function parseIdTokenPayload(idToken: string): IdTokenPayload | null {
-  try {
-    const payloadBase64 = idToken.split('.')[1];
-    if (!payloadBase64) return null;
-    const decoded = Buffer
-      .from(payloadBase64, 'base64')
-      .toString('utf-8');
-    return JSON.parse(decoded) as IdTokenPayload;
-  } catch {
-    return null;
-  }
-}
+import { calculateSecretHash, parseIdTokenPayload } from '~/server/utils/auth';
 
 export default defineEventHandler(
   async (event: H3Event): Promise<AuthLoginRes> => {
