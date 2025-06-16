@@ -70,6 +70,7 @@
     "videoGrid": "Video grid",
     "rememberSession": "Remember me",
     "forgetSession": "Forget me",
+    "rememberSessionDescription": "You won't be logged out automatically.",
     "videoGridConfig": {
       "show": "Show",
       "opacity": "Opacity",

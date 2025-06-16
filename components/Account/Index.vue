@@ -65,15 +65,17 @@
             {{ $t("account.whatsappYuri") }}
           </CommonBtnGray>
         </div>
-        <div class="flex items-center gap-2">
-          <div>
-            <USwitch v-model="auth.rememberMe" />
-          </div>
-          <div class="text-md flex items-center">
-            {{ auth.rememberMe
-              ? $t("account.rememberSession") : $t("account.forgetSession") }}
-          </div>
+      </div>
+      <div class="w-full flex items-center justify-start gap-2 mt-4 pl-8">
+        <div class="text-md flex items-center">
+          {{ auth.rememberMe
+            ? $t("account.rememberSession") : $t("account.forgetSession") }}
         </div>
+        <USwitch v-model="auth.rememberMe" />
+        <span class="text-sm opacity-80">
+          {{ auth.rememberMe
+            ? $t("account.rememberSessionDescription") : '' }}
+        </span>
       </div>
       <div class="px-7 my-4 w-full">
         <div class="border-b border-black10 dark:border-white10 w-full" />
