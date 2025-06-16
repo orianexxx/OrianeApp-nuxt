@@ -20,9 +20,9 @@ export default defineEventHandler(async (event: H3Event) => {
         name: key.name,
         disabled: key.disabled,
         revoked: key.revoked,
-        expires_at: key.expires_at,
-        last_used: key.last_used,
-        created_at: key.created_at,
+        expiresAt: key.expires_at,
+        lastUsed: key.last_used,
+        createdAt: key.created_at,
       })),
     };
   } catch (error) {

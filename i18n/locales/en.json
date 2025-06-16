@@ -50,7 +50,8 @@
     "confirm": "Confirm",
     "next": "Next",
     "back": "Back",
-    "create": "Create"
+    "create": "Create",
+    "done": "Done"
   },
   "home": {
     "title": "Find videos",
@@ -91,7 +92,7 @@
   },
   "api": {
     "title": "API",
-    "create": "Create new key",
+    "createKey": "Create new key",
     "createFirstKey": "Create your first key",
     "documentation": "API Documentation",
     "apiKeys": "API Keys",
@@ -101,7 +102,10 @@
     "keyNamePlaceholder": "Give a name to your API key",
     "keyExpiration": "Expiration",
     "keyExpirationNeverWarning": "It's a good practice to set an expiration date to make sure to refresh your API key in case of a security breach.",
-    "keyExpirationDate": "API key will expire on {date}. Make sure to create a new API key and update your environment variables before it expires."
+    "keyExpirationDate": "API key will expire on {date}. Make sure to create a new API key and update your environment variables before it expires.",
+    "createdKey": "API key created",
+    "keyStoreWarning": "For security reasons, you won't be able to view this key again. Store it in secure manner. If you lose it, you'll need to generate a new one.",
+    "copyKey": "Copy key"
   },
   "credits": {
     "title": "Credits",
@@ -120,6 +124,10 @@
   "toast": {
     "auth": {
       "login": {
+        "success": {
+          "title": "Login successful",
+          "description": "Welcome back {name}!"
+        },
         "error": {
           "title": "Login failed",
           "description": "Please check your email and password"
@@ -141,6 +149,17 @@
         "sessionRefreshed": "Your session has been refreshed",
         "remeberMeActivated": "Remember me is activated, make sure you trust this computer. "
       }
+    },
+    "api": {
+      "keyCreated": "API key created",
+      "keyCreatedDescription": "Your API key has been created successfully. Store it in secure manner. If you lose it, you'll need to generate a new one.",
+      "keyRemoved": "API key removed",
+      "keyRemovedDescription": "Your API key has been removed successfully.",
+      "keyVerified": "API key verified",
+      "keyVerifiedDescription": "Your API key has been verified successfully.",
+      "doNotCreateOnPublic": "DO NOT CREATE KEYS ON PUBLIC NETWORKS.",
+      "getKeysError": "Error fetching API keys",
+      "getKeysErrorDescription": "Please try again later."
     }
   }
 }

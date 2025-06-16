@@ -1,6 +1,7 @@
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import { getHeader, sendError } from 'h3';
 import type { H3Event } from 'h3';
+import { dbClient } from '../database/client';
 
 const config = useRuntimeConfig();
 
@@ -44,10 +45,26 @@ export default defineEventHandler(async (event: H3Event) => {
         tokenUse: 'access',
         clientId: config.cognito.clientId,
       });
-      event.context.auth = { user: payload };
+
+      let dbUser = await dbClient.findOne<{ id: string }>('users', {
+        cognito_sub: payload.sub,
+      });
+      if (!dbUser) {
+        dbUser = await dbClient.insert<{ id: string }>('users', {
+          cognito_sub: payload.sub,
+          email: payload.email ?? null,
+          created_at: new Date(),
+        });
+      }
+
+      event.context.auth = {
+        user: {
+          ...payload,
+          id: dbUser?.id,
+        },
+      };
     } catch (error) {
-      console.error('Access token verification failed for API route:', path, error);
-      // TODO: handle token expiry here by trying to refresh it
+      console.warn('Access token verification failed for API route:', path, error);
       return sendError(event, createError({
         statusCode: 401,
         statusMessage: 'Unauthorized: Invalid access token',

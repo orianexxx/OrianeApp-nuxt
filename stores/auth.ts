@@ -15,10 +15,12 @@ export const useAuthStore = defineStore('oriane.auth', {
     },
     user: {
       id: '',
+      sub: '',
       email: '',
       firstName: '',
       lastName: '',
       organization: '',
+      organizationId: '',
       createdAt: null,
     },
   }),
@@ -59,6 +61,7 @@ export const useAuthStore = defineStore('oriane.auth', {
     },
     logout() {
       this.isAuth = false;
+      this.lastVerified = null;
       Object.assign(this.token, {
         accessToken: '',
         idToken: '',
@@ -69,10 +72,12 @@ export const useAuthStore = defineStore('oriane.auth', {
       });
       Object.assign(this.user, {
         id: '',
+        sub: '',
         email: '',
         firstName: '',
         lastName: '',
         organization: '',
+        organizationId: '',
         createdAt: null,
       });
       navigateTo('/login');

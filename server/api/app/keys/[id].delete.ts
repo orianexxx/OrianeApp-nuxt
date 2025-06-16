@@ -1,10 +1,9 @@
 import { dbClient } from '~/server/database/client';
-import type { ApiKey } from '~/server/database/interface';
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id');
 
-  const key = await dbClient.findOne<ApiKey>('ApiKeys', { id });
+  const key = await dbClient.findOne<ApiKey>('api_keys', { id });
   if (!key) {
     throw createError({
       statusCode: 404,
@@ -12,7 +11,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  await dbClient.remove('ApiKeys', 'id', id);
+  await dbClient.remove('api_keys', 'id', id);
 
   return { success: true };
 });

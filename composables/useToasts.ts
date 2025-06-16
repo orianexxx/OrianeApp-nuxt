@@ -1,5 +1,6 @@
 export const useToasts = () => {
   const toast = useToast();
+  const { auth } = useStore();
 
   let t: (key: string, ...args: unknown[]) => string;
   if (getCurrentInstance()) {
@@ -14,7 +15,9 @@ export const useToasts = () => {
       login: {
         success: () => toast.add({
           title: t('toast.auth.login.success.title'),
-          description: t('toast.auth.login.success.desc'),
+          description: t('toast.auth.login.success.description', {
+            name: auth.user.firstName || auth.user.email,
+          }),
           icon: 'i-line-md-emoji-grin-filled',
           color: 'success',
         }),
@@ -53,6 +56,38 @@ export const useToasts = () => {
           color: 'success',
         }),
       },
+    },
+    api: {
+      getKeysError: () => toast.add({
+        title: t('toast.api.getKeysError'),
+        description: t('toast.api.getKeysErrorDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'error',
+      }),
+      keyCreated: () => toast.add({
+        title: t('toast.api.keyCreated'),
+        description: t('toast.api.keyCreatedDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'success',
+      }),
+      keyVerified: () => toast.add({
+        title: t('toast.api.keyVerified'),
+        description: t('toast.api.keyVerifiedDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'success',
+      }),
+      keyVerificationFailed: () => toast.add({
+        title: t('toast.api.keyVerificationFailed'),
+        description: t('toast.api.keyVerificationFailedDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'error',
+      }),
+      keyRemoved: () => toast.add({
+        title: t('toast.api.keyRemoved'),
+        description: t('toast.api.keyRemovedDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'success',
+      }),
     },
   };
 };

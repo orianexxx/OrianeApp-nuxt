@@ -129,13 +129,14 @@ export default defineEventHandler(
         )?.Value;
 
         // Sync user with local database (create if not exist)
+        let dbUser: DbUser | null = null;
         try {
-          const existingUser = await dbClient.findOne<DbUser>('users', {
+          dbUser = await dbClient.findOne<DbUser>('users', {
             cognito_sub: userId,
           });
 
-          if (!existingUser) {
-            await dbClient.insert<DbUser>('users', {
+          if (!dbUser) {
+            dbUser = await dbClient.insert<DbUser>('users', {
               // Assume DB auto-generates id (UUID) if not provided
               organization_id: null,
               cognito_sub: userId,
@@ -195,14 +196,27 @@ export default defineEventHandler(
                 Date.now() + (ExpiresIn || 3600) * 1000,
               ),
             },
-            user: {
-              id: userId,
-              email,
-              firstName: firstName || undefined,
-              lastName: lastName || undefined,
-              organization: organization || undefined,
-              createdAt: createdAt ? new Date(createdAt) : null,
-            },
+            user: dbUser
+              ? {
+                  id: dbUser.id,
+                  sub: dbUser.cognito_sub,
+                  email: dbUser.email,
+                  firstName: dbUser.first_name || undefined,
+                  lastName: dbUser.last_name || undefined,
+                  organization: organization || undefined,
+                  organizationId: dbUser.organization_id || undefined,
+                  createdAt: dbUser.created_at,
+                }
+              : {
+                  id: userId,
+                  sub: userId,
+                  email,
+                  firstName: firstName || undefined,
+                  lastName: lastName || undefined,
+                  organization: organization || undefined,
+                  organizationId: undefined,
+                  createdAt: createdAt ? new Date(createdAt) : null,
+                },
           },
         };
       }

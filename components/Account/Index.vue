@@ -82,7 +82,7 @@
         <div class="border-b border-black10 dark:border-white10 w-full" />
       </div>
       <div class="flex flex-col w-full pl-8 space-y-2 mt-2">
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <div class="text-base mr-2 flex items-center">
             {{ $t("account.language") }}
           </div>
@@ -90,7 +90,7 @@
             <LayoutBtnLang side="right" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <div class="text-base mr-2 flex items-center">
             {{ $t("account.theme") }}
           </div>
@@ -98,7 +98,7 @@
             <LayoutBtnTheme side="right" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <div class="text-base mr-2 flex items-center">
             {{ $t("account.videoGrid") }}
           </div>
