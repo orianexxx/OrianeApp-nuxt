@@ -1,4 +1,4 @@
-export interface User {
+interface User {
   id: string;
   organizationId: string | null;
   cognitoSub: string;
@@ -8,7 +8,7 @@ export interface User {
   createdAt: Date;
 }
 
-export interface Organization {
+interface Organization {
   id: string;
   name: string;
   description: string | null;
@@ -17,13 +17,13 @@ export interface Organization {
   createdAt: Date;
 }
 
-export interface CreditBalance {
+interface CreditBalance {
   organizationId: string;
   balance: number;
   updatedAt: Date;
 }
 
-export interface ApiKey {
+interface ApiKey {
   id: string;
   userId: string;
   identifier: string;
@@ -36,7 +36,7 @@ export interface ApiKey {
   createdAt: Date;
 }
 
-export interface Chat {
+interface Chat {
   id: string;
   userId: string | null;
   imageUrl: string | null;
@@ -45,7 +45,7 @@ export interface Chat {
   createdAt: Date;
 }
 
-export interface ChatResult {
+interface ChatResult {
   id: string;
   chatId: string;
   videoCodes: string[];
@@ -53,14 +53,14 @@ export interface ChatResult {
   createdAt: Date;
 }
 
-export interface TransactionType {
+interface TransactionType {
   id: string;
   name: string;
   description: string | null;
   createdAt: Date;
 }
 
-export interface CreditTransaction {
+interface CreditTransaction {
   id: string;
   chatId: string | null;
   apiKeyId: string | null;

@@ -1,4 +1,4 @@
-interface User {
+interface DbUser {
   id: string;
   organization_id: string | null;
   cognito_sub: string;
@@ -8,7 +8,7 @@ interface User {
   created_at: Date;
 }
 
-interface Organization {
+interface DbOrganization {
   id: string;
   name: string;
   description: string | null;
@@ -17,13 +17,13 @@ interface Organization {
   created_at: Date;
 }
 
-interface CreditBalance {
+interface DbCreditBalance {
   organization_id: string;
   balance: number;
   updated_at: Date;
 }
 
-interface ApiKey {
+interface DbApiKey {
   id: string;
   user_id: string;
   identifier: string;
@@ -36,7 +36,7 @@ interface ApiKey {
   created_at: Date;
 }
 
-interface Chat {
+interface DbChat {
   id: string;
   user_id: string | null;
   image_url: string | null;
@@ -45,7 +45,7 @@ interface Chat {
   created_at: Date;
 }
 
-interface ChatResult {
+interface DbChatResult {
   id: string;
   chat_id: string;
   video_codes: string[];
@@ -53,14 +53,14 @@ interface ChatResult {
   created_at: Date;
 }
 
-interface TransactionType {
+interface DbTransactionType {
   id: string;
   name: string;
   description: string | null;
   created_at: Date;
 }
 
-interface CreditTransaction {
+interface DbCreditTransaction {
   id: string;
   chat_id: string | null;
   api_key_id: string | null;
