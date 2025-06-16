@@ -46,10 +46,11 @@ export default defineAppConfig({
     modal: {
       slots: {
         overlay: 'bg-white/50 dark:bg-black/50',
-        header: 'bg-white dark:bg-black rounded-t-lg border-none',
-        body: 'bg-white dark:bg-black border-none !p-0 !px-6',
-        footer: 'bg-white dark:bg-black rounded-b-lg border-none',
-        close: 'absolute top-4 end-4 rounded-full',
+        header: 'bg-white dark:bg-black rounded-t-lg !border-none',
+        body: 'bg-white dark:bg-black !border-none !p-0 !px-6',
+        footer: 'bg-white dark:bg-black rounded-b-lg !border-none',
+        content: '!divide-none !divide-y-0 !divide-transparent',
+        close: 'absolute top-4 end-4 rounded-full bg-white dark:bg-black hover:bg-black10 dark:hover:bg-white10',
       },
     },
     toast: {

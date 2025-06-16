@@ -16,6 +16,7 @@ import {
 } from 'h3';
 import type { H3Event } from 'h3';
 import { calculateSecretHash, parseIdTokenPayload } from '~/server/utils/auth';
+import { dbClient } from '~/server/database/client';
 
 export default defineEventHandler(
   async (event: H3Event): Promise<AuthLoginRes> => {
@@ -126,6 +127,28 @@ export default defineEventHandler(
         const organization = userDetails.UserAttributes?.find(
           attr => attr.Name === 'custom:organization',
         )?.Value;
+
+        // Sync user with local database (create if not exist)
+        try {
+          const existingUser = await dbClient.findOne<DbUser>('users', {
+            cognito_sub: userId,
+          });
+
+          if (!existingUser) {
+            await dbClient.insert<DbUser>('users', {
+              // Assume DB auto-generates id (UUID) if not provided
+              organization_id: null,
+              cognito_sub: userId,
+              first_name: firstName || null,
+              last_name: lastName || null,
+              email,
+              created_at: createdAt ? new Date(createdAt) : new Date(),
+            });
+          }
+        } catch (dbError) {
+          // Log but do not block authentication flow
+          console.error('Failed to sync user with database:', dbError);
+        }
 
         const secureCookieOptions = {
           httpOnly: true,

@@ -67,14 +67,15 @@
         </div>
       </div>
       <div class="w-full flex items-center justify-start gap-2 mt-4 pl-8">
-        <div class="text-md flex items-center">
+        <USwitch v-model="auth.rememberMe" />
+        <div class="text-md flex items-center ml-1">
           {{ auth.rememberMe
             ? $t("account.rememberSession") : $t("account.forgetSession") }}
         </div>
-        <USwitch v-model="auth.rememberMe" />
-        <span class="text-sm opacity-80">
+        <span class="text-sm opacity-60 pt-[4px]">
           {{ auth.rememberMe
-            ? $t("account.rememberSessionDescription") : '' }}
+            ? $t("account.rememberSessionDescription")
+            : $t("account.forgetSessionDescription") }}
         </span>
       </div>
       <div class="px-7 my-4 w-full">

@@ -71,6 +71,7 @@
     "rememberSession": "Remember me",
     "forgetSession": "Forget me",
     "rememberSessionDescription": "You won't be logged out automatically.",
+    "forgetSessionDescription": "You will have to login again every 1 hour.",
     "videoGridConfig": {
       "show": "Show",
       "opacity": "Opacity",
@@ -97,9 +98,10 @@
     "whatsappBtn": "Whatsapp Yuri (co-founder)",
     "createNewKey": "Create a new API key",
     "keyName": "Name",
+    "keyNamePlaceholder": "Give a name to your API key",
     "keyExpiration": "Expiration",
-    "keyExpirationNeverWarning": "We recommend setting an expiration date to ensure your key is not used after a certain period.",
-    "keyExpirationDate": "Key will expire on {date}"
+    "keyExpirationNeverWarning": "It's a good practice to set an expiration date to make sure to refresh your API key in case of a security breach.",
+    "keyExpirationDate": "API key will expire on {date}. Make sure to create a new API key and update your environment variables before it expires."
   },
   "credits": {
     "title": "Credits",

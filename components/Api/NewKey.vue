@@ -8,6 +8,7 @@
         <UFormField :label="$t('api.keyName')">
           <CommonInput
             v-model="payload.name"
+            :placeholder="$t('api.keyNamePlaceholder')"
             class="w-96"
           />
         </UFormField>
@@ -20,15 +21,17 @@
           />
           <p
             v-if="expiration.value === 0"
-            class="text-sm text-red-500 mt-2"
+            class="text-sm text-red mt-2"
           >
             {{ $t('api.keyExpirationNeverWarning') }}
           </p>
           <p
             v-else
-            class="text-sm text-black dark:text-white mt-2"
+            class="text-sm text-yellow mt-2"
           >
-            {{ $t('api.keyExpirationDate', { date: 'hello' }) }}
+            {{ $t('api.keyExpirationDate', {
+              date: new Date(expirationDate).toLocaleDateString(),
+            }) }}
           </p>
         </UFormField>
       </div>
@@ -38,6 +41,7 @@
         <CommonBtnGray
           trailing-icon="i-hugeicons-key-01"
           :loading="isLoading"
+          :disabled="!payload.name"
           @click="createKey"
         >
           {{ $t('btn.create') }}
@@ -65,7 +69,7 @@ const expirationOptions = [
 const expiration = ref(expirationOptions[0]);
 const expirationDate = computed<string>(() => {
   if (expiration.value.value === 0) {
-    return 'Never';
+    return '';
   }
   return new Date(
     Date.now() + expiration.value.value * 24 * 60 * 60 * 1000,
@@ -81,9 +85,7 @@ const createKey = async () => {
       method: 'POST',
       body: {
         name: payload.name,
-        expires_at: new Date(
-          Date.now() + payload.expires_in_days * 24 * 60 * 60 * 1000,
-        ).toISOString(),
+        expires_at: expirationDate.value,
       },
       headers: {
         Authorization: `Bearer ${auth.token.accessToken}`,

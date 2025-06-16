@@ -1,5 +1,5 @@
 export default defineNuxtRouteMiddleware(async (to) => {
-  /* Don’t run on the server */
+  /* Don't run on the server */
   if (import.meta.server) return;
 
   const publicPages = new Set([
@@ -19,16 +19,21 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (auth.isAuth) {
     const verifyEveryMs = Number(verifyTokenEveryMinutes) * 60_000;
-    const timeToVerifyToken = auth.lastVerified instanceof Date
+    const shouldReverify = auth.lastVerified instanceof Date
       && (Date.now() - auth.lastVerified.getTime()) > verifyEveryMs;
 
-    if (!timeToVerifyToken) {
-      tokenValid = await auth.validateToken();
-    } else if (auth.rememberMe) {
-      tokenValid = await auth.refreshToken();
-      if (tokenValid) {
-        toasts.auth.middleware.sessionRefreshed();
+    if (shouldReverify) {
+      if (auth.rememberMe) {
+        tokenValid = await auth.refreshToken();
+        if (tokenValid) {
+          toasts.auth.middleware.sessionRefreshed();
+        }
+      } else {
+        tokenValid = await auth.validateToken();
       }
+    } else {
+      /* Token was recently verified, consider it still valid */
+      tokenValid = true;
     }
   } else if (auth.token.accessToken && auth.token.refreshToken) {
     tokenValid = await auth.validateToken();
