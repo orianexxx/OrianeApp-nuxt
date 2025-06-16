@@ -4,7 +4,7 @@ import { defineEventHandler, getQuery, createError } from 'h3';
 import type { H3Event } from 'h3';
 
 /**
- * GET /api/assets/video-grid
+ * GET /api/app/assets/video-grid
  *
  * Returns a list of video objects with their thumbnails from the S3 bucket.
  * Each object contains:

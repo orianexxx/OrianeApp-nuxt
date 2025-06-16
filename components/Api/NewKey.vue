@@ -37,7 +37,7 @@ const isLoading = ref(false);
 const createKey = async () => {
   isLoading.value = true;
   try {
-    const res = await $fetch('/api/keys/create', {
+    const res = await $fetch('/api/core/keys/create', {
       method: 'POST',
       body: {
         name: apiKeyName.value,

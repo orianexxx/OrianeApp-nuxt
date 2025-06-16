@@ -112,7 +112,7 @@ const videoLoadedStates = ref<Record<string, boolean>>({});
 let uidCounter = 0;
 
 const { data: allVideos, error: err, pending } = useLazyFetch<BackendVideo[]>(
-  '/api/assets/video-grid',
+  '/api/app/assets/video-grid',
   {
     headers: { Authorization: `Bearer ${auth.token.accessToken}` },
     server: false,

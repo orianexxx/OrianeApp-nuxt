@@ -127,7 +127,7 @@
 </template>
 
 <script setup lang="ts">
-// const { data, error, status } = await useLazyFetch('/api/credits/balance');
+// const { data, error, status } = await useLazyFetch('/api/core/credits/balance');
 </script>
 
 <style scoped>

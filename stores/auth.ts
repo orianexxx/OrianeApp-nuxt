@@ -25,7 +25,7 @@ export const useAuthStore = defineStore('oriane.auth', {
   actions: {
     async login(email: string, password: string) {
       try {
-        const res = await $fetch<AuthLoginRes>('/api/auth/login', {
+        const res = await $fetch<AuthLoginRes>('/api/app/auth/login', {
           method: 'POST',
           body: { email, password },
         });
@@ -82,7 +82,7 @@ export const useAuthStore = defineStore('oriane.auth', {
         return false;
       }
       try {
-        const validToken = await $fetch<boolean>('/api/auth/validate-token', {
+        const validToken = await $fetch<boolean>('/api/app/auth/validate-token', {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${this.token.accessToken}`,
@@ -108,7 +108,7 @@ export const useAuthStore = defineStore('oriane.auth', {
     }) {
       try {
         const res = await $fetch<{ success: boolean; message: string }>(
-          '/api/auth/change-password',
+          '/api/app/auth/change-password',
           {
             method: 'POST',
             body: params,
@@ -130,7 +130,7 @@ export const useAuthStore = defineStore('oriane.auth', {
     ): Promise<{ success: boolean; message: string } | Error> {
       try {
         return await $fetch<{ success: boolean; message: string }>(
-          '/api/auth/forgot-password',
+          '/api/app/auth/forgot-password',
           {
             method: 'POST',
             body: params,
@@ -150,7 +150,7 @@ export const useAuthStore = defineStore('oriane.auth', {
     }) {
       try {
         const res = await $fetch<{ success: boolean; message: string }>(
-          '/api/auth/reset-password',
+          '/api/app/auth/reset-password',
           {
             method: 'POST',
             body: params,
