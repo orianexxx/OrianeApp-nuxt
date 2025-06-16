@@ -3,87 +3,82 @@
     v-if="ui.videoGrid.show"
     class="absolute inset-0 h-screen w-screen overflow-hidden bg-black"
   >
-    <transition
-      name="fade"
-      mode="out-in"
+    <LayoutBgSkeletonGrid
+      v-if="showSkeleton"
+      :num-columns="ui.videoGrid.numColumns"
+      :item-padding="ui.videoGrid.itemPadding"
+      :border-radius="ui.videoGrid.borderRadius"
+      :border-width="ui.videoGrid.borderWidth"
+      :phone-width="ui.videoGrid.phoneWidth"
+      :phone-height="ui.videoGrid.phoneHeight"
+      :opacity="ui.videoGrid.opacity"
+      :animate="ui.videoGrid.animate"
+      :screens-per-column="ui.videoGrid.screensPerColumn"
+      :column-positions="columnPositions"
+      :column-durations="columnDurations"
+    />
+    <div
+      v-else
+      ref="columnsWrapper"
+      class="grid h-full w-full overflow-hidden"
+      :style="gridWrapperStyles"
     >
-      <LayoutBgSkeletonGrid
-        v-if="showSkeleton"
-        :num-columns="ui.videoGrid.numColumns"
-        :item-padding="ui.videoGrid.itemPadding"
-        :border-radius="ui.videoGrid.borderRadius"
-        :border-width="ui.videoGrid.borderWidth"
-        :phone-width="ui.videoGrid.phoneWidth"
-        :phone-height="ui.videoGrid.phoneHeight"
-        :opacity="ui.videoGrid.opacity"
-        :animate="ui.videoGrid.animate"
-        :screens-per-column="ui.videoGrid.screensPerColumn"
-        :column-positions="columnPositions"
-        :column-durations="columnDurations"
-      />
-      <div
-        v-else
-        ref="columnsWrapper"
-        class="grid h-full w-full overflow-hidden"
-        :style="gridWrapperStyles"
+      <template
+        v-for="(column, colIndex) in columnsData"
+        :key="colIndex"
       >
-        <template
-          v-for="(column, colIndex) in columnsData"
-          :key="colIndex"
-        >
-          <div class="video-column relative h-full min-w-0 overflow-hidden">
-            <div
-              class="scrolling-content flex flex-col"
-              :class="ui.videoGrid.animate ? column.animationClass : ''"
-              :style="getColumnStyle(colIndex, column)"
+        <div class="video-column relative h-full min-w-0 overflow-hidden">
+          <div
+            class="scrolling-content flex flex-col"
+            :class="ui.videoGrid.animate ? column.animationClass : ''"
+            :style="getColumnStyle(colIndex, column)"
+          >
+            <template
+              v-for="videoItem in column.videos"
+              :key="videoItem.uniqueId"
             >
-              <template
-                v-for="videoItem in column.videos"
-                :key="videoItem.uniqueId"
+              <div
+                class="video-item relative w-full shrink-0 overflow-hidden"
+                :class="ui.videoGrid.borderWidth
+                  && 'border-white10 dark:border-white10'"
+                :style="getVideoWrapperStyle"
+                @mouseenter="onVideoMouseEnter"
+                @mouseleave="onVideoMouseLeave"
               >
-                <div
-                  class="video-item relative w-full shrink-0 overflow-hidden"
-                  :class="ui.videoGrid.borderWidth
-                    && 'border-white10 dark:border-white10'"
-                  :style="getVideoWrapperStyle"
-                  @mouseenter="onVideoMouseEnter"
-                  @mouseleave="onVideoMouseLeave"
-                >
-                  <div class="relative h-full w-full">
-                    <USkeleton
-                      v-if="isLoading || !thumbLoadedStates[videoItem.uniqueId]"
-                      class="absolute inset-0"
-                      :style="{ borderRadius: `${ui.videoGrid.borderRadius}px` }"
-                    />
-                    <NuxtImg
-                      :src="videoItem.thumbnail"
-                      loading="lazy"
-                      class="absolute inset-0 h-full w-full object-cover
+                <div class="relative h-full w-full">
+                  <USkeleton
+                    v-if="isLoading || !thumbLoadedStates[videoItem.uniqueId]"
+                    class="absolute inset-0"
+                    :style="{ borderRadius: `${ui.videoGrid.borderRadius}px` }"
+                  />
+                  <NuxtImg
+                    :src="videoItem.thumbnail"
+                    loading="lazy"
+                    class="absolute inset-0 h-full w-full object-cover
                         transition-opacity duration-500"
-                      :style="getThumbStyle(videoItem.uniqueId)"
-                      @load="markThumbLoaded(videoItem.uniqueId)"
-                    />
-                    <video
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                      :data-src="videoItem.src"
-                      :poster="videoItem.thumbnail"
-                      class="absolute inset-0 h-full w-full object-cover
+                    :style="getThumbStyle(videoItem.uniqueId)"
+                    @load="markThumbLoaded(videoItem.uniqueId)"
+                  />
+                  <video
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    :data-src="videoItem.src"
+                    :poster="videoItem.thumbnail"
+                    class="absolute inset-0 h-full w-full object-cover
                         transition-opacity duration-500"
-                      :style="getVideoStyle(videoItem.uniqueId)"
-                      @loadeddata="markVideoLoaded(videoItem.uniqueId)"
-                      @error="onVideoError(videoItem.src, $event)"
-                    />
-                  </div>
+                    :style="getVideoStyle(videoItem.uniqueId)"
+                    @loadeddata="markVideoLoaded(videoItem.uniqueId)"
+                    @error="onVideoError(videoItem.src, $event)"
+                  />
                 </div>
-              </template>
-            </div>
+              </div>
+            </template>
           </div>
-        </template>
-      </div>
-    </Transition>
+        </div>
+      </template>
+    </div>
     <div
       v-if="!ui.videoGrid.animate"
       class="absolute inset-0 z-[-1] flex items-center justify-center bg-black/10"
@@ -132,6 +127,7 @@ const thumbLoadedStates = ref<Record<string, boolean>>({});
 const videoLoadedStates = ref<Record<string, boolean>>({});
 const isLoading = ref(true);
 const showSkeleton = ref(true);
+
 let uidCounter = 0;
 
 const { data: allVideos, error: err, pending } = useLazyFetch<BackendVideo[]>(
@@ -319,18 +315,20 @@ onBeforeUnmount(() => {
 
 watchEffect(() => {
   if (!pending.value && allVideos.value) {
-    isLoading.value = true;
-    layout();
+    // Videos are ready, hide skeleton to mount the real grid
+    showSkeleton.value = false;
   }
 });
 
-// Watch for layout completion
-watch([columnsData, isLoading], ([cols, loading]) => {
-  if (cols.length > 0 && !loading) {
-    // Small delay to ensure everything is rendered
-    setTimeout(() => {
-      showSkeleton.value = false;
-    }, 100);
+// When skeleton is hidden and grid is mounted, compute layout
+watch(showSkeleton, (val) => {
+  if (!val) {
+    // Wait for DOM to render columnsWrapper
+    nextTick(() => {
+      isLoading.value = true;
+      layout();
+      isLoading.value = false;
+    });
   }
 });
 
