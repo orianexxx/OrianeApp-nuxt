@@ -19,8 +19,11 @@ interface ApiKeyPublicData {
   id: string;
   identifier: string;
   name: string;
+  disabled: boolean;
+  revoked: boolean;
+  lastUsed: string | null;
+  expiresAt: string | null;
   createdAt: string;
-  expiresAt: string;
 }
 
 interface ApiKeysResponse {

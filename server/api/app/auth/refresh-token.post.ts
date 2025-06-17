@@ -9,9 +9,12 @@ import {
   readBody,
   setCookie,
   createError,
+  getCookie,
+  getHeader,
 } from 'h3';
 import type { H3Event } from 'h3';
-import { calculateSecretHash } from '~/server/utils/auth';
+import { CognitoJwtVerifier } from 'aws-jwt-verify';
+import { calculateSecretHash, parseIdTokenPayload } from '~/server/utils/auth';
 
 export default defineEventHandler(async (event: H3Event) => {
   const runtimeConfig = useRuntimeConfig(event);
@@ -41,6 +44,55 @@ export default defineEventHandler(async (event: H3Event) => {
     });
   }
 
+  /*
+   * If the caller already supplies a (possibly not yet expired) access token
+   * in the Authorization header we validate it first. When it is still valid
+   * we can skip hitting Cognito entirely, avoiding unnecessary refresh
+   * operations.
+   */
+  let existingAccessToken: string | undefined;
+  let existingAccessPayload: Record<string, unknown> | undefined;
+  const authHeader = getHeader(event, 'authorization');
+  if (authHeader) {
+    existingAccessToken = authHeader.startsWith('Bearer ')
+      ? authHeader.substring(7)
+      : authHeader;
+  }
+
+  if (existingAccessToken) {
+    const verifier = CognitoJwtVerifier.create({
+      userPoolId: cognito.userPoolId,
+      tokenUse: 'access',
+      clientId: cognito.clientId,
+    });
+    try {
+      existingAccessPayload = await verifier.verify(existingAccessToken, {
+        tokenUse: 'access',
+        clientId: cognito.clientId,
+      });
+    } catch {
+      // token invalid or expired – proceed to refresh
+    }
+  }
+
+  if (existingAccessPayload && existingAccessToken) {
+    const expSeconds = existingAccessPayload.exp as number;
+    const iatSeconds = existingAccessPayload.iat as number;
+    return {
+      success: true,
+      message: 'Access token still valid. No refresh performed.',
+      data: {
+        token: {
+          accessToken: existingAccessToken,
+          idToken: getCookie(event, 'oriane_id_token') ?? null,
+          issuedAt: new Date(iatSeconds * 1000),
+          expiresIn: expSeconds - Math.floor(Date.now() / 1000),
+          expiresAt: new Date(expSeconds * 1000),
+        },
+      },
+    };
+  }
+
   const cognitoClient = new CognitoIdentityProviderClient({
     region: cognito.region,
   });
@@ -54,7 +106,74 @@ export default defineEventHandler(async (event: H3Event) => {
   };
 
   if (cognito.clientSecret) {
-    const username = 'user';
+    /*
+     * When the app client is configured with a secret, Cognito expects a
+     * valid SECRET_HASH that has been generated with the *exact* user name
+     * that is linked to the provided refresh token. We try to infer this
+     * user name from the ID token cookie that is always stored together
+     * with the refresh-token on login. Even if the ID token is expired it
+     * still contains the immutable claims we need (email / username).
+     *
+     * 1. Try to read the "oriane_id_token" cookie and decode the payload
+     *    to obtain the email or the Cognito user name.
+     * 2. Fallback to a user supplied "username" value in the request body.
+     * 3. If we are still unable to determine the username we return a 400
+     *    because generating a valid SECRET_HASH would be impossible.
+     */
+    let username: string | undefined;
+    try {
+      const idTokenCookie = getCookie(event, 'oriane_id_token');
+      if (idTokenCookie && typeof idTokenCookie === 'string') {
+        const payload = parseIdTokenPayload(idTokenCookie);
+        username = (payload?.['cognito:username'] as string)
+          ?? (payload?.username as string)
+          ?? (payload?.email as string)
+          ?? undefined;
+      }
+    } catch {
+      // Ignore parsing errors – we'll fall back to the body.
+    }
+
+    if (!username) {
+      /*
+       * Many callers send the *current* (possibly soon-to-expire) access
+       * token in the Authorization header when requesting a refresh. We can
+       * leverage it to discover the username.
+       */
+      const authHeader = getHeader(event, 'authorization');
+      const maybeBearer = authHeader?.startsWith('Bearer ')
+        ? authHeader.substring(7)
+        : authHeader;
+      if (maybeBearer) {
+        try {
+          const payload = parseIdTokenPayload(maybeBearer);
+          username = (payload?.['cognito:username'] as string)
+            ?? (payload?.username as string)
+            ?? (payload?.email as string)
+            ?? (payload?.sub as string);
+        } catch {
+          /* swallow – we'll fallback further */
+        }
+      }
+    }
+
+    if (!username) {
+      // Allow the client to explicitly send the username when required.
+      const { username: bodyUsername } = body as { username?: string };
+      if (bodyUsername && typeof bodyUsername === 'string') {
+        username = bodyUsername;
+      }
+    }
+
+    if (!username) {
+      throw createError({
+        statusCode: 400,
+        statusMessage:
+          'Unable to determine user name for secret hash calculation.',
+        data: { code: 'MissingUsername' },
+      });
+    }
+
     authParams.AuthParameters.SECRET_HASH = calculateSecretHash(
       username,
       cognito.clientId,
