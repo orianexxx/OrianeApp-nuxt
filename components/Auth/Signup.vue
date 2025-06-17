@@ -108,7 +108,7 @@ const isPasswordValid = ref(false);
 
 const onSignup = async (e: SubmitEvent) => {
   e.preventDefault();
-  const res = await $fetch('/api/auth/login', {
+  const res = await $fetch('/api/app/auth/login', {
     method: 'POST',
     body: {
       email: state.email,

@@ -11,3 +11,77 @@ export function goToWhatsapp(message: string) {
   const encodedMessage = encodeURIComponent(message);
   window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
 }
+
+export function truncate(str: string, length: number) {
+  return str.length > length ? str.slice(0, length) + '…' : str;
+}
+
+export function truncateWithEllipsis(str: string, front = 3, back = 3) {
+  if (str.length <= front + back) {
+    return str;
+  }
+  return `${str.slice(0, front)}…${str.slice(-back)}`;
+}
+
+export function stringToDate(str: string) {
+  return new Date(str);
+}
+
+export function formatDate(date: Date | string, locale: string = 'en-US') {
+  if (typeof date === 'string') {
+    date = stringToDate(date);
+  }
+  return date.toLocaleDateString(locale, {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  });
+}
+
+export function formatTime(date: Date | string, locale: string = 'en-US') {
+  if (typeof date === 'string') {
+    date = stringToDate(date);
+  }
+  return date.toLocaleTimeString(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+export function formatDateTime(date: Date | string, locale: string = 'en-US') {
+  if (typeof date === 'string') {
+    date = stringToDate(date);
+  }
+  return date.toLocaleDateString(locale, {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+export function formatLongDateTime(date: Date | string, locale: string = 'en-US') {
+  if (typeof date === 'string') {
+    date = stringToDate(date);
+  }
+  return date.toLocaleDateString(locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+export function calculateTimeDifference(date1: Date | string, date2: Date | string) {
+  const diff = new Date(date2).getTime() - new Date(date1).getTime();
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  return { days, hours, minutes, seconds };
+}

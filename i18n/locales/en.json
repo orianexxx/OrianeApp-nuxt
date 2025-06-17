@@ -50,7 +50,8 @@
     "confirm": "Confirm",
     "next": "Next",
     "back": "Back",
-    "create": "Create"
+    "create": "Create",
+    "done": "Done"
   },
   "home": {
     "title": "Find videos",
@@ -68,6 +69,10 @@
     "language": "Language",
     "theme": "Theme",
     "videoGrid": "Video grid",
+    "rememberSession": "Remember me",
+    "forgetSession": "Forget me",
+    "rememberSessionDescription": "You won't be logged out automatically.",
+    "forgetSessionDescription": "You will have to login again every 1 hour.",
     "videoGridConfig": {
       "show": "Show",
       "opacity": "Opacity",
@@ -87,13 +92,39 @@
   },
   "api": {
     "title": "API",
-    "create": "Create new key",
+    "createKey": "Create new key",
     "createFirstKey": "Create your first key",
     "documentation": "API Documentation",
     "apiKeys": "API Keys",
     "whatsappBtn": "Whatsapp Yuri (co-founder)",
     "createNewKey": "Create a new API key",
-    "keyName": "Give a name to the key"
+    "keyName": "Name",
+    "keyNamePlaceholder": "Give a name to your API key",
+    "keyExpiration": "Expiration",
+    "keyExpirationNeverWarning": "It's a good practice to set an expiration date to make sure to refresh your API key in case of a security breach.",
+    "keyExpirationDate": "API key will expire on {date}. Make sure to create a new API key and update your environment variables before it expires.",
+    "createdKey": "API key {name} created",
+    "doNotCreateOnPublic": "DO NOT CREATE KEYS ON PUBLIC NETWORKS.",
+    "keyStoreWarning": "For security reasons, you won't be able to view this key again. Store it in secure manner. If you lose it, you'll need to generate a new one.",
+    "keyId": "Key id",
+    "keySecret": "Key secret",
+    "copyKeyId": "Copy key id",
+    "copyKeySecret": "Copy key secret",
+    "testKey": "Test your key",
+    "error": "Error fetching API keys",
+    "errorDescription": "Check your internet connection and try again.",
+    "item": {
+      "key": "id:",
+      "created_at": "created at:",
+      "expires_at": "expires at:",
+      "last_used": "last used:",
+      "status": "status:"
+    },
+    "delKey": {
+      "title": "Delete API key",
+      "description": "Are you sure you want to delete {key} key?",
+      "delete": "Delete"
+    }
   },
   "credits": {
     "title": "Credits",
@@ -107,6 +138,54 @@
       "description": "The page you are looking for does not exist.",
       "description2": "Go back home to be safe.",
       "btn": "Go home"
+    }
+  },
+  "toast": {
+    "auth": {
+      "login": {
+        "success": {
+          "title": "Login successful",
+          "description": "Welcome back {name}!"
+        },
+        "error": {
+          "title": "Login failed",
+          "description": "Please check your email and password"
+        }
+      },
+      "logout": {
+        "success": {
+          "title": "Logout successful",
+          "description": "You have been logged out successfully"
+        },
+        "error": {
+          "title": "Logout failed",
+          "description": "You have been logged out successfully"
+        }
+      },
+      "middleware": {
+        "sessionExpired": "Session expired",
+        "pleaseLoginAgain": "Please login again",
+        "sessionRefreshed": "Your session has been refreshed",
+        "remeberMeActivated": "Remember me is activated, make sure you trust this computer. "
+      }
+    },
+    "api": {
+      "keyCreated": "API key created",
+      "keyCreatedDescription": "Your API key has been created successfully. Store it in secure manner. If you lose it, you'll need to generate a new one.",
+      "keyRemoved": "API key removed",
+      "keyRemovedDescription": "Your API key has been removed successfully.",
+      "keyVerified": "API key tested",
+      "keyVerifiedDescription": "Your API key has been tested successfully.",
+      "getKeysError": "Error fetching API keys",
+      "getKeysErrorDescription": "Please try again later.",
+      "keyIdCopied": "API key id copied to clipboard",
+      "keyIdCopiedDescription": "The key id has been copied to your clipboard. You can now use it in your code.",
+      "keySecretCopied": "API key secret copied to clipboard",
+      "keySecretCopiedDescription": "The key secret has been copied to your clipboard. Make sure to store it securely.",
+      "keyDeleted": "API key deleted",
+      "keyDeletedDescription": "The API key has been deleted successfully.",
+      "keyDeletionFailed": "API key deletion failed",
+      "keyDeletionFailedDescription": "The API key deletion failed. Please try again."
     }
   }
 }

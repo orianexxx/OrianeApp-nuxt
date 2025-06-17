@@ -30,7 +30,7 @@ import { z } from 'zod';
 
 const { t } = useI18n();
 const { auth } = useStore();
-const { login: loginToast } = useAlerts();
+const toasts = useToasts();
 const route = useRoute();
 const router = useRouter();
 
@@ -76,13 +76,13 @@ const onChangePassword = async (e: SubmitEvent) => {
     });
 
     if (res) {
-      loginToast.success();
+      toasts.auth.login.success();
       navigateTo('/login');
     } else {
-      loginToast.error();
+      toasts.auth.login.error();
     }
   } catch {
-    loginToast.error();
+    toasts.auth.login.error();
   }
   isLoading.value = false;
 };

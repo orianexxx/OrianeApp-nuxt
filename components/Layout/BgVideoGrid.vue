@@ -3,7 +3,22 @@
     v-if="ui.videoGrid.show"
     class="absolute inset-0 h-screen w-screen overflow-hidden bg-black"
   >
+    <LayoutBgSkeletonGrid
+      v-if="showSkeleton"
+      :num-columns="ui.videoGrid.numColumns"
+      :item-padding="ui.videoGrid.itemPadding"
+      :border-radius="ui.videoGrid.borderRadius"
+      :border-width="ui.videoGrid.borderWidth"
+      :phone-width="ui.videoGrid.phoneWidth"
+      :phone-height="ui.videoGrid.phoneHeight"
+      :opacity="ui.videoGrid.opacity"
+      :animate="ui.videoGrid.animate"
+      :screens-per-column="ui.videoGrid.screensPerColumn"
+      :column-positions="columnPositions"
+      :column-durations="columnDurations"
+    />
     <div
+      v-else
       ref="columnsWrapper"
       class="grid h-full w-full overflow-hidden"
       :style="gridWrapperStyles"
@@ -32,7 +47,7 @@
               >
                 <div class="relative h-full w-full">
                   <USkeleton
-                    v-if="!thumbLoadedStates[videoItem.uniqueId]"
+                    v-if="isLoading || !thumbLoadedStates[videoItem.uniqueId]"
                     class="absolute inset-0"
                     :style="{ borderRadius: `${ui.videoGrid.borderRadius}px` }"
                   />
@@ -40,7 +55,7 @@
                     :src="videoItem.thumbnail"
                     loading="lazy"
                     class="absolute inset-0 h-full w-full object-cover
-                      transition-opacity duration-500"
+                        transition-opacity duration-500"
                     :style="getThumbStyle(videoItem.uniqueId)"
                     @load="markThumbLoaded(videoItem.uniqueId)"
                   />
@@ -52,7 +67,7 @@
                     :data-src="videoItem.src"
                     :poster="videoItem.thumbnail"
                     class="absolute inset-0 h-full w-full object-cover
-                      transition-opacity duration-500"
+                        transition-opacity duration-500"
                     :style="getVideoStyle(videoItem.uniqueId)"
                     @loadeddata="markVideoLoaded(videoItem.uniqueId)"
                     @error="onVideoError(videoItem.src, $event)"
@@ -106,13 +121,17 @@ const { ui, auth } = useStore();
 const columnsWrapper = ref<HTMLDivElement | null>(null);
 const phoneVideoItemHeightPx = ref(250);
 const columnPositions = ref<Record<number, number>>({});
+const columnDurations = ref<Record<number, number>>({});
 const columnsData = ref<ColumnData[]>([]);
 const thumbLoadedStates = ref<Record<string, boolean>>({});
 const videoLoadedStates = ref<Record<string, boolean>>({});
+const isLoading = ref(true);
+const showSkeleton = ref(true);
+
 let uidCounter = 0;
 
 const { data: allVideos, error: err, pending } = useLazyFetch<BackendVideo[]>(
-  '/api/assets/video-grid',
+  '/api/app/assets/video-grid',
   {
     headers: { Authorization: `Bearer ${auth.token.accessToken}` },
     server: false,
@@ -185,6 +204,7 @@ const layout = () => {
   const thumb: Record<string, boolean> = {};
   const vid: Record<string, boolean> = {};
   columnPositions.value = {};
+  columnDurations.value = {};
   uidCounter = 0;
 
   let idx = 0;
@@ -203,17 +223,21 @@ const layout = () => {
       vid[d.uniqueId] = false;
     });
 
+    const duration = Math.random() * (maxDur - minDur) + minDur;
+    columnDurations.value[c] = duration;
+    columnPositions.value[c] = Math.random() * -350;
+
     cols.push({
       videos: [...items, ...dup],
       animationClass: c % 2 ? 'animate-scroll-down' : 'animate-scroll-up',
-      animationDuration: Math.random() * (maxDur - minDur) + minDur,
+      animationDuration: duration,
     });
-    columnPositions.value[c] = Math.random() * -350;
   }
 
   columnsData.value = cols;
   thumbLoadedStates.value = thumb;
   videoLoadedStates.value = vid;
+  isLoading.value = false;
 
   setupObserver();
 };
@@ -290,7 +314,22 @@ onBeforeUnmount(() => {
 });
 
 watchEffect(() => {
-  if (!pending.value && allVideos.value) layout();
+  if (!pending.value && allVideos.value) {
+    // Videos are ready, hide skeleton to mount the real grid
+    showSkeleton.value = false;
+  }
+});
+
+// When skeleton is hidden and grid is mounted, compute layout
+watch(showSkeleton, (val) => {
+  if (!val) {
+    // Wait for DOM to render columnsWrapper
+    nextTick(() => {
+      isLoading.value = true;
+      layout();
+      isLoading.value = false;
+    });
+  }
 });
 
 watch(
@@ -344,5 +383,16 @@ watch(
 
 .content-overlay > * {
   pointer-events: auto;
+}
+
+/* Transition styles */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

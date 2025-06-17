@@ -62,7 +62,7 @@ import { z } from 'zod';
 
 const { t } = useI18n();
 const { auth } = useStore();
-const { login: loginToast } = useAlerts();
+const toasts = useToasts();
 
 const schema = z.object({
   email: z.string().email(t('auth.invalidEmail')),
@@ -89,10 +89,10 @@ const onLogin = async (e: SubmitEvent) => {
   isLoading.value = true;
   const res = await auth.login(state.email, state.password);
   if (res) {
-    loginToast.success();
+    toasts.auth.login.success();
     navigateTo('/');
   } else {
-    loginToast.error();
+    toasts.auth.login.error();
   }
   setTimeout(() => {
     isLoading.value = false;

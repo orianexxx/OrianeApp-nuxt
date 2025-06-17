@@ -15,17 +15,19 @@ export const useAuthStore = defineStore('oriane.auth', {
     },
     user: {
       id: '',
+      sub: '',
       email: '',
       firstName: '',
       lastName: '',
       organization: '',
+      organizationId: '',
       createdAt: null,
     },
   }),
   actions: {
     async login(email: string, password: string) {
       try {
-        const res = await $fetch<AuthLoginRes>('/api/auth/login', {
+        const res = await $fetch<AuthLoginRes>('/api/app/auth/login', {
           method: 'POST',
           body: { email, password },
         });
@@ -59,6 +61,7 @@ export const useAuthStore = defineStore('oriane.auth', {
     },
     logout() {
       this.isAuth = false;
+      this.lastVerified = null;
       Object.assign(this.token, {
         accessToken: '',
         idToken: '',
@@ -69,10 +72,12 @@ export const useAuthStore = defineStore('oriane.auth', {
       });
       Object.assign(this.user, {
         id: '',
+        sub: '',
         email: '',
         firstName: '',
         lastName: '',
         organization: '',
+        organizationId: '',
         createdAt: null,
       });
       navigateTo('/login');
@@ -82,7 +87,7 @@ export const useAuthStore = defineStore('oriane.auth', {
         return false;
       }
       try {
-        const validToken = await $fetch<boolean>('/api/auth/validate-token', {
+        const validToken = await $fetch<boolean>('/api/app/auth/validate-token', {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${this.token.accessToken}`,
@@ -108,7 +113,7 @@ export const useAuthStore = defineStore('oriane.auth', {
     }) {
       try {
         const res = await $fetch<{ success: boolean; message: string }>(
-          '/api/auth/change-password',
+          '/api/app/auth/change-password',
           {
             method: 'POST',
             body: params,
@@ -130,7 +135,7 @@ export const useAuthStore = defineStore('oriane.auth', {
     ): Promise<{ success: boolean; message: string } | Error> {
       try {
         return await $fetch<{ success: boolean; message: string }>(
-          '/api/auth/forgot-password',
+          '/api/app/auth/forgot-password',
           {
             method: 'POST',
             body: params,
@@ -150,7 +155,7 @@ export const useAuthStore = defineStore('oriane.auth', {
     }) {
       try {
         const res = await $fetch<{ success: boolean; message: string }>(
-          '/api/auth/reset-password',
+          '/api/app/auth/reset-password',
           {
             method: 'POST',
             body: params,
@@ -166,6 +171,54 @@ export const useAuthStore = defineStore('oriane.auth', {
         }
         return false;
       }
+    },
+    async refreshToken() {
+      if (!this.token.refreshToken) {
+        return false;
+      }
+      try {
+        const res = await $fetch<{
+          success: boolean;
+          message: string;
+          data?: {
+            token: {
+              accessToken: string;
+              idToken: string;
+              issuedAt: Date;
+              expiresIn: number;
+              expiresAt: Date;
+            };
+          };
+        }>('/api/app/auth/refresh-token', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${this.token.refreshToken}`,
+          },
+          body: {
+            refreshToken: this.token.refreshToken,
+          },
+        });
+        if (res?.success && res.data?.token) {
+          Object.assign(this.token, {
+            ...res.data.token,
+            refreshToken: this.token.refreshToken,
+          });
+
+          this.lastVerified = new Date();
+          this.isAuth = true;
+          return true;
+        }
+        throw new Error(res.message);
+      } catch (error: unknown) {
+        const err = error as { statusCode?: number; data?: { code?: string } };
+        if (err?.statusCode === 401 || err?.data?.code === 'NotAuthorizedException') {
+          this.logout();
+        }
+        if (this._debug) {
+          console.error(error);
+        }
+      }
+      return false;
     },
   },
 });

@@ -16,7 +16,7 @@
         class="absolute top-0 left-0 w-full h-[75px] border-b border-black10
           dark:border-white10 text-left flex items-center justify-start
           px-4 transition-all duration-300 ease-in-out bg-white dark:bg-black
-          text-black dark:text-white !z-[9999]"
+          text-black dark:text-white z-[9998]"
       >
         <div
           class="flex items-center justify-start w-52 space-x-3 px-1 transition-all
