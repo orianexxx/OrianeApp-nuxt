@@ -1,12 +1,10 @@
 <template>
   <UModal
+    v-model:open="isOpen"
     :title="$t('api.delKey.title')"
-    :open="isOpen"
-    @close="isOpen = false"
   >
     <CommonBtnGray
       icon="i-hugeicons-delete-02"
-      @click="isOpen = true"
     />
     <template #body>
       <div>
@@ -43,7 +41,7 @@ const isLoading = ref(false);
 const onDelete = async () => {
   isLoading.value = true;
   try {
-    await $fetch(`/api/keys/${props.keyId}`, {
+    await $fetch(`/api/app/keys/${props.keyId}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
