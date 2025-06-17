@@ -106,9 +106,8 @@
               :icon="isSecretCopied
                 ? 'i-hugeicons-checkmark-circle-02' : 'i-hugeicons-copy-01'"
               :class="isSecretCopied
-                ? 'bg-green-600 disabled:bg-green-600 dark:bg-green-600 dark:disabled:bg-green-600'
-                : 'bg-red-600 disabled:bg-red-600'"
-              :disabled="isSecretCopied"
+                ? 'bg-green-600 dark:bg-green-600'
+                : 'bg-red-600'"
               @click="copyKeySecret"
             >
               {{ $t('api.copyKeySecret') }}
