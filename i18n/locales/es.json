@@ -1,17 +1,203 @@
 {
-  "app": "Oriane App",
+  "app": "Aplicación Oriane",
   "welcome": "Bienvenido a la aplicación Oriane",
   "footer": {
-    "copyright": "Todos los derechos reservados",
+    "copyright": "Oriane, Inc. Todos los derechos reservados.",
     "version": "Versión"
   },
   "auth": {
     "login": "Iniciar sesión",
-    "forgotPassword": "¿Olvidaste tu contraseña?"
+    "logout": "Cerrar sesión",
+    "code": "Código",
+    "emailCode": "Código de correo",
+    "signUp": "Registrarse",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "newPassword": "Nueva contraseña",
+    "resetPassword": "Restablecer contraseña",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "changePassword": "Cambiar contraseña",
+    "noAccount": "¿No tienes una cuenta?",
+    "invalidEmail": "Dirección de correo inválida",
+    "invalidPassword": "Contraseña inválida",
+    "loggingOut": "Hasta luego",
+    "formReqs": {
+      "firstNameRequired": "El nombre es obligatorio",
+      "lastNameRequired": "El apellido es obligatorio",
+      "organizationRequired": "La organización es obligatoria",
+      "emailRequired": "Se requiere una dirección de correo válida"
+    },
+    "passReqs": {
+      "requirementMet": "Requisito cumplido",
+      "requirementNotMet": "Requisito no cumplido",
+      "ariaLabel": "Requisitos de la contraseña",
+      "atLeast8Chars": "Al menos 8 caracteres",
+      "atLeast1Number": "Al menos 1 número",
+      "atLeast1Lowercase": "Al menos 1 letra minúscula",
+      "atLeast1Uppercase": "Al menos 1 letra mayúscula",
+      "atLeast1SpecialChar": "Al menos 1 carácter especial (!#$%^&*)"
+    }
   },
   "sidebar": {
-    "home": "Inicio",
-    "account": "Cuenta",
+    "newSearch": "Nueva búsqueda",
+    "myAccount": "Mi cuenta",
     "api": "API"
+  },
+  "btn": {
+    "open": "Abrir",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "create": "Crear",
+    "done": "Hecho"
+  },
+  "home": {
+    "title": "Buscar videos",
+    "inputBox": {
+      "placeholder": "Pega un enlace de video o describe con texto"
+    }
+  },
+  "account": {
+    "title": "Mi cuenta",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "email": "Correo electrónico",
+    "emailAddress": "Dirección de correo",
+    "organization": "Organización",
+    "whatsappYuri": "Whatsapp Yuri (cofundador)",
+    "language": "Idioma",
+    "theme": "Tema",
+    "videoGrid": "Cuadrícula de videos",
+    "rememberSession": "Recordarme",
+    "forgetSession": "Olvidarme",
+    "rememberSessionDescription": "No se cerrará la sesión automáticamente.",
+    "forgetSessionDescription": "Tendrás que iniciar sesión cada 1 hora.",
+    "videoGridConfig": {
+      "show": "Mostrar",
+      "opacity": "Opacidad",
+      "animate": "Animar",
+      "duration": "Duración",
+      "columns": "Columnas",
+      "padding": "Relleno",
+      "borderWidth": "Ancho del borde",
+      "borderRadius": "Radio del borde",
+      "phoneWidth": "Ancho del teléfono",
+      "phoneHeight": "Alto del teléfono"
+    },
+    "resetPass": {
+      "title": "Restablecer contraseña",
+      "description": "¿Estás seguro de que quieres restablecer tu contraseña? Recibirás un correo con un código de 6 dígitos."
+    }
+  },
+  "api": {
+    "title": "API",
+    "createKey": "Crear nueva clave",
+    "createFirstKey": "Crea tu primera clave",
+    "documentation": "Documentación API",
+    "apiKeys": "Claves API",
+    "whatsappBtn": "Whatsapp Yuri (cofundador)",
+    "createNewKey": "Crear nueva clave API",
+    "keyName": "Nombre",
+    "keyNamePlaceholder": "Pon un nombre a tu clave API",
+    "keyExpiration": "Expiración",
+    "keyExpirationNeverWarning": "Es recomendable establecer una fecha de expiración por seguridad.",
+    "keyExpirationDate": "La clave API expirará el {date}. Crea una nueva clave y actualiza tus variables de entorno antes de que expire.",
+    "createdKey": "Clave API {name} creada",
+    "doNotCreateOnPublic": "NO CREAR CLAVES EN REDES PÚBLICAS.",
+    "keyStoreWarning": "Por seguridad, no podrás ver esta clave de nuevo. Guárdala de forma segura. Si la pierdes, deberás generar una nueva.",
+    "keyId": "ID de clave",
+    "keySecret": "Secreto de clave",
+    "copyKeyId": "Copiar ID de clave",
+    "copyKeySecret": "Copiar secreto de clave",
+    "testKey": "Probar tu clave",
+    "error": "Error al obtener las claves API",
+    "errorDescription": "Verifica tu conexión a Internet e intenta de nuevo.",
+    "item": {
+      "key": "id:",
+      "created_at": "creado el:",
+      "expires_at": "expira el:",
+      "last_used": "último uso:",
+      "status": "estado:",
+      "lastUsed": "último uso:",
+      "active": "Activa",
+      "inactive": "Inactiva",
+      "expired": "Expirada",
+      "neverExpires": "Nunca expira",
+      "expiresIn": {
+        "days": "Expira en {days}d",
+        "hours": "Expira en {hours}h",
+        "minutes": "Expira en {minutes}m",
+        "seconds": "Expira en {seconds}s"
+      }
+    },
+    "delKey": {
+      "title": "Eliminar clave API",
+      "description": "¿Estás seguro de que quieres eliminar la clave {key}?",
+      "delete": "Eliminar"
+    }
+  },
+  "credits": {
+    "title": "Créditos",
+    "creditsBalance": "Saldo de créditos",
+    "remaining": "créditos restantes",
+    "topUp": "Recargar saldo"
+  },
+  "error": {
+    "404": {
+      "title": "404 - Página no encontrada",
+      "description": "La página que buscas no existe.",
+      "description2": "Vuelve al inicio para estar seguro.",
+      "btn": "Ir al inicio"
+    }
+  },
+  "toast": {
+    "auth": {
+      "login": {
+        "success": {
+          "title": "Inicio de sesión exitoso",
+          "description": "¡Bienvenido de nuevo {name}!"
+        },
+        "error": {
+          "title": "Error al iniciar sesión",
+          "description": "Por favor verifica tu correo y contraseña"
+        }
+      },
+      "logout": {
+        "success": {
+          "title": "Cierre de sesión exitoso",
+          "description": "Se ha cerrado la sesión correctamente"
+        },
+        "error": {
+          "title": "Fallo al cerrar sesión",
+          "description": "Se ha cerrado la sesión correctamente"
+        }
+      },
+      "middleware": {
+        "sessionExpired": "Sesión expirada",
+        "pleaseLoginAgain": "Por favor inicia sesión de nuevo",
+        "sessionRefreshed": "Tu sesión ha sido renovada",
+        "remeberMeActivated": "Recordarme está activado, asegúrate de confiar en este dispositivo."
+      }
+    },
+    "api": {
+      "keyCreated": "Clave API creada",
+      "keyCreatedDescription": "Tu clave API se ha creado con éxito. Guárdala de forma segura. Si la pierdes, deberás generar una nueva.",
+      "keyRemoved": "Clave API eliminada",
+      "keyRemovedDescription": "Tu clave API ha sido eliminada con éxito.",
+      "keyVerified": "Clave API verificada",
+      "keyVerifiedDescription": "Tu clave API ha sido verificada con éxito.",
+      "getKeysError": "Error al obtener claves API",
+      "getKeysErrorDescription": "Por favor, inténtalo más tarde.",
+      "keyIdCopied": "ID de clave copiado al portapapeles",
+      "keyIdCopiedDescription": "El ID de clave se ha copiado al portapapeles. Ahora puedes usarlo en tu código.",
+      "keySecretCopied": "Secreto de clave copiado al portapapeles",
+      "keySecretCopiedDescription": "El secreto de la clave se ha copiado. Guárdalo de forma segura.",
+      "keyDeleted": "Clave API eliminada",
+      "keyDeletedDescription": "La clave API ha sido eliminada con éxito.",
+      "keyDeletionFailed": "Fallo al eliminar clave API",
+      "keyDeletionFailedDescription": "La eliminación falló. Intenta de nuevo."
+    }
   }
 }

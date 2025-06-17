@@ -63,6 +63,7 @@
     "title": "My account",
     "firstName": "First name",
     "lastName": "Last name",
+    "email": "Email",
     "emailAddress": "Email address",
     "organization": "Organization",
     "whatsappYuri": "Whatsapp Yuri (co-founder)",
@@ -115,10 +116,21 @@
     "errorDescription": "Check your internet connection and try again.",
     "item": {
       "key": "id:",
-      "created_at": "created at:",
-      "expires_at": "expires at:",
-      "last_used": "last used:",
-      "status": "status:"
+      "createdAt": "created at:",
+      "expiresAt": "expires at:",
+      "lastUsedAt": "last used:",
+      "status": "status:",
+      "lastUsed": "last used:",
+      "active": "Active",
+      "inactive": "Inactive",
+      "expired": "Expired",
+      "neverExpires": "Never expires",
+      "expiresIn": {
+        "days": "Expires in {days}d",
+        "hours": "Expires in {hours}h",
+        "minutes": "Expires in {minutes}m",
+        "seconds": "Expires in {seconds}s"
+      }
     },
     "delKey": {
       "title": "Delete API key",
