@@ -58,9 +58,9 @@
           class="flex flex-col space-y-4 mb-10"
         >
           <ApiKeyItem
-            v-for="key in apiKeys?.data"
-            :key="key.id"
-            :item="key"
+            v-for="keyItem in apiKeys?.data"
+            :key="keyItem.id"
+            :item="keyItem"
             @refresh="refresh"
           />
         </div>
