@@ -30,7 +30,7 @@ export default defineNuxtConfig({
       version: process.env.NUXT_APP_VERSION || '0.0.1',
       logoUrl: process.env.NUXT_LOGO_URL,
       whatsappNumber: process.env.NUXT_WHATSAPP_NUMBER,
-      verifyTokenEveryMinutes: process.env.NUXT_VERIFY_TOKEN_EVERY_MINUTES || '15',
+      validateAuthEveryMinutes: process.env.NUXT_VALIDATE_AUTH_EVERY_MINUTES || '15',
     },
     adminServerUrl: process.env.NUXT_ADMIN_SERVER,
     cognito: {

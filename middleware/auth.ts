@@ -10,7 +10,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   ]);
   const isPublic = publicPages.has(to.path);
 
-  const { public: { verifyTokenEveryMinutes } } = useRuntimeConfig();
+  const { public: { validateAuthEveryMinutes } } = useRuntimeConfig();
 
   const { auth } = useStore();
   const toasts = useToasts();
@@ -18,7 +18,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   let tokenValid = false;
 
   if (auth.isAuth) {
-    const verifyEveryMs = Number(verifyTokenEveryMinutes) * 60_000;
+    const verifyEveryMs = Number(validateAuthEveryMinutes) * 60_000;
 
     let lastVerifiedMs = 0;
     if (auth.lastVerified) {
