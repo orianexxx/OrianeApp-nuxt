@@ -176,7 +176,6 @@ export const useAuthStore = defineStore('oriane.auth', {
       if (!this.token.refreshToken) {
         return false;
       }
-
       try {
         const res = await $fetch<{
           success: boolean;
@@ -193,13 +192,12 @@ export const useAuthStore = defineStore('oriane.auth', {
         }>('/api/app/auth/refresh-token', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${this.token.refreshToken}`,
           },
           body: {
             refreshToken: this.token.refreshToken,
           },
         });
-
         if (res?.success && res.data?.token) {
           Object.assign(this.token, {
             ...res.data.token,
@@ -210,14 +208,12 @@ export const useAuthStore = defineStore('oriane.auth', {
           this.isAuth = true;
           return true;
         }
-
         throw new Error(res.message);
       } catch (error: unknown) {
         const err = error as { statusCode?: number; data?: { code?: string } };
         if (err?.statusCode === 401 || err?.data?.code === 'NotAuthorizedException') {
           this.logout();
         }
-
         if (this._debug) {
           console.error(error);
         }

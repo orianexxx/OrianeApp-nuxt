@@ -14,7 +14,6 @@ export default defineEventHandler(async (event: H3Event) => {
       });
     }
 
-    // Get the key and verify it belongs to the user
     const key = await dbClient.findOne('api_keys', {
       id: keyId,
       user_id: userId,
@@ -27,7 +26,6 @@ export default defineEventHandler(async (event: H3Event) => {
       });
     }
 
-    // Return key information without the secret
     return {
       success: true,
       data: {

@@ -53,6 +53,10 @@
 
   --ui-primary: var(--color-primary);
   --ui-gray: var(--color-secondary);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb: var(--color-terciary-75);
+  --scrollbar-thumb-hover: var(--color-secondary);
 }
 
 .dark {
@@ -65,6 +69,9 @@
 
   --ui-primary: var(--color-primary);
   --ui-gray: var(--color-secondary);
+
+  --scrollbar-thumb: var(--color-onyx75);
+  --scrollbar-thumb-hover: var(--color-white30);
 }
 
 body {
@@ -106,4 +113,27 @@ html.dark input:-webkit-autofill:active {
   border: 1px solid hsl(0, 0%, 20%) !important;
   -webkit-text-fill-color: hsl(0, 0%, 100%) !important;
   -webkit-backface-visibility: hidden;
+}
+
+/* WebKit browsers (Chrome, Safari, Edge, Opera) */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-bg);
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 10px;
+  border: 1px solid transparent; /* creates extra padding around thumb */
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-bg);
 }

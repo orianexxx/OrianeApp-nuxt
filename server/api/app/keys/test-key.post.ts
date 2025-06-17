@@ -4,11 +4,6 @@ import type { H3Event } from 'h3';
 import { dbClient } from '~/server/database/client';
 import { decrypt } from '~/server/utils/crypt';
 
-interface VerifyKeyRequestBody {
-  identifier?: string;
-  secret?: string;
-}
-
 function constantTimeEquals(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
@@ -16,13 +11,11 @@ function constantTimeEquals(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB);
 }
 
-export default defineEventHandler(async (event: H3Event) => {
-  // If already authenticated with JWT, simply return success true.
+export default defineEventHandler(async (event: H3Event): Promise<TestKeyResponse> => {
   if (event.context.auth?.user?.id) {
-    return { success: true }; // JWT already verified elsewhere
+    return { success: true };
   }
 
-  // 1. Try Authorization header (preferred) -------------------------
   let identifier: string | undefined;
   let secret: string | undefined;
 
@@ -33,10 +26,9 @@ export default defineEventHandler(async (event: H3Event) => {
     secret = parts[1];
   }
 
-  // 2. Fallback to JSON body (useful for testing) -------------------
   if (!identifier || !secret) {
-    const body = await readBody<VerifyKeyRequestBody>(event).catch(
-      () => ({}) as VerifyKeyRequestBody,
+    const body = await readBody<TestKeyRequestBody>(event).catch(
+      () => ({}) as TestKeyRequestBody,
     );
     identifier ||= body.identifier;
     secret ||= body.secret;
@@ -46,7 +38,6 @@ export default defineEventHandler(async (event: H3Event) => {
     return { success: false };
   }
 
-  // 3. Fetch key record ---------------------------------------------
   const key = await dbClient.findOne<{
     id: string;
     user_id: string;
@@ -60,7 +51,6 @@ export default defineEventHandler(async (event: H3Event) => {
   if (key.disabled || key.revoked) return { success: false };
   if (key.expires_at && key.expires_at < new Date()) return { success: false };
 
-  // 4. Verify secret -------------------------------------------------
   let storedSecret: string;
   try {
     storedSecret = decrypt(key.secret_hash);
@@ -73,16 +63,7 @@ export default defineEventHandler(async (event: H3Event) => {
     return { success: false };
   }
 
-  // 5. Update last_used (ignore errors) -----------------------------
-  dbClient.patch('api_keys', 'id', key.id, { last_used: new Date() }).catch(
-    () => {},
-  );
-
-  // 6. Attach auth context (optional) -------------------------------
-  event.context.auth = {
-    user: { id: key.user_id, authType: 'apiKey' },
-    apiKey: { id: key.id, identifier },
-  };
+  dbClient.patch('api_keys', 'id', key.id, { last_used: new Date() }).catch(() => {});
 
   return { success: true };
 });

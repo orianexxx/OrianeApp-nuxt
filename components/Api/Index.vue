@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col items-center justify-center w-full h-full">
+  <div class="flex flex-col items-start justify-start w-full h-full">
     <NuxtLayout name="header">
       {{ $t('api.title') }}
     </NuxtLayout>
@@ -9,21 +9,26 @@
           class="flex flex-row justify-between items-center mb-6 pb-2 border-b-1
             border-black10 dark:border-white10"
         >
-          <h1 class="text-lg">
-            {{ $t('api.apiKeys') }}
-          </h1>
-          <div class=" flex flex-col justify-end">
-            <CommonBtnGhost
-              icon="i-hugeicons-link-square-01"
-              :label="$t('api.documentation')"
-              to="/api/docs"
-              target="_blank"
-              class="hover:bg-transparent -mb-2"
+          <div class=" flex justify-end max-h-20 space-x-2">
+            <h1 class="text-lg">
+              {{ $t('api.apiKeys') }}
+            </h1>
+            <CommonBtnReload
+              :loading="pending"
+              class="mt-0.5"
+              @refresh="refresh"
             />
           </div>
+          <CommonBtnGhost
+            icon="i-hugeicons-link-square-01"
+            :label="$t('api.documentation')"
+            to="/api/docs"
+            target="_blank"
+            class="hover:bg-transparent -mb-2"
+          />
         </div>
         <div
-          v-if="apiKeys && apiKeys.length === 0"
+          v-if="apiKeys && apiKeys.data?.length === 0"
           class="text-center mb-12"
         >
           <p class="text-black30 dark:text-white30 text-md my-12">
@@ -31,39 +36,36 @@
           </p>
         </div>
         <div v-else-if="pending">
-          <CommonLoader />
+          <CommonSpinner class="my-28" />
         </div>
-
-        <!-- Keys list -->
+        <div
+          v-else-if="error"
+          class="flex flex-col items-center justify-center py-16"
+        >
+          <UIcon
+            name="i-mdi-dinosaur-pixel"
+            class="size-8"
+          />
+          <p class="text-black30 dark:text-white30 text-md mt-4">
+            {{ $t('api.error') }}
+          </p>
+          <p class="text-black30 dark:text-white30 text-sm mt-2">
+            {{ $t('api.errorDescription') }}
+          </p>
+        </div>
         <div
           v-else
           class="flex flex-col space-y-4 mb-10"
         >
-          <div
-            v-for="key in apiKeys"
+          <ApiKeyItem
+            v-for="key in apiKeys?.data"
             :key="key.id"
-            class="flex flex-row justify-between items-center"
-          >
-            <div>
-              <div class="text-base font-semibold">
-                {{ key.name }}
-              </div>
-              <div class="text-sm text-black30 dark:text-white30">
-                {{ $t('api.keyRowSubtitle', {
-                  id: key.identifier?.slice(0, 3) + '…' + key.identifier?.slice(-3),
-                  date: new Date(key.createdAt).toLocaleDateString('en-US'),
-                }) }}
-              </div>
-            </div>
-            <CommonBtnGray
-              icon="i-hugeicons-trash-02"
-              @click="deleteKey(key.id)"
-            />
-          </div>
+            :item="key"
+            @delete="deleteKey"
+          />
         </div>
-
         <div class="flex flex-row justify-between items-center">
-          <ApiNewKey @created="refresh" />
+          <ApiNewKey @refresh="refresh" />
           <CommonBtnGray
             icon="i-hugeicons-whatsapp"
             @click="goToWhatsapp(`Hey Yuri, I'm ${
@@ -84,21 +86,12 @@
 const { auth } = useStore();
 const toasts = useToasts();
 
-interface ApiKeySummary {
-  id: string;
-  identifier: string;
-  name: string;
-  createdAt: string;
-  disabled: boolean;
-  revoked: boolean;
-}
-
 const {
   data: apiKeys,
   error,
   pending,
   refresh,
-} = useLazyFetch<ApiKeySummary[]>('/api/app/keys', {
+} = useLazyFetch<ApiKeysResponse>('/api/app/keys', {
   headers: {
     Authorization: `Bearer ${auth.token.accessToken}`,
   },

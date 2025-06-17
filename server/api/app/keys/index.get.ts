@@ -2,16 +2,14 @@ import { defineEventHandler, createError } from 'h3';
 import type { H3Event } from 'h3';
 import { dbClient } from '~/server/database/client';
 
-export default defineEventHandler(async (event: H3Event) => {
+export default defineEventHandler(async (event: H3Event): Promise<ApiKeysResponse> => {
   try {
     const userId = event.context.auth.user.id;
 
-    // Get all keys for the user
     const keys = await dbClient.find('api_keys', {
       user_id: userId,
     });
 
-    // Return key information without secrets
     return {
       success: true,
       data: keys.map(key => ({

@@ -20,6 +20,7 @@ const PUBLIC_API_ROUTES = [
   '/api/app/auth/change-password',
   '/api/app/auth/confirm-email',
   '/api/app/auth/forgot-password',
+  '/api/app/auth/refresh-token',
 ];
 
 export default defineEventHandler(async (event: H3Event) => {

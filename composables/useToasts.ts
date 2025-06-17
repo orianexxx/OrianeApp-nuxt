@@ -23,7 +23,7 @@ export const useToasts = () => {
         }),
         error: () => toast.add({
           title: t('toast.auth.login.error.title'),
-          description: t('toast.auth.login.error.desc'),
+          description: t('toast.auth.login.error.description'),
           icon: 'i-line-md-alert-loop',
           color: 'error',
         }),
@@ -31,13 +31,13 @@ export const useToasts = () => {
       logout: {
         success: () => toast.add({
           title: t('toast.auth.logout.success.title'),
-          description: t('toast.auth.logout.success.desc'),
+          description: t('toast.auth.logout.success.description'),
           icon: 'i-heroicons-lock-closed-20-solid',
           color: 'success',
         }),
         error: () => toast.add({
           title: t('toast.auth.logout.error.title'),
-          description: t('toast.auth.logout.error.desc'),
+          description: t('toast.auth.logout.error.description'),
           icon: 'i-heroicons-lock-open-20-solid',
           color: 'error',
         }),
@@ -87,6 +87,30 @@ export const useToasts = () => {
         description: t('toast.api.keyRemovedDescription'),
         icon: 'i-hugeicons-key-01',
         color: 'success',
+      }),
+      keyIdCopied: () => toast.add({
+        title: t('toast.api.keyIdCopied'),
+        description: t('toast.api.keyIdCopiedDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'success',
+      }),
+      keySecretCopied: () => toast.add({
+        title: t('toast.api.keySecretCopied'),
+        description: t('toast.api.keySecretCopiedDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'success',
+      }),
+      keyDeleted: () => toast.add({
+        title: t('toast.api.keyDeleted'),
+        description: t('toast.api.keyDeletedDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'success',
+      }),
+      keyDeletionFailed: () => toast.add({
+        title: t('toast.api.keyDeletionFailed'),
+        description: t('toast.api.keyDeletionFailedDescription'),
+        icon: 'i-hugeicons-key-01',
+        color: 'error',
       }),
     },
   };

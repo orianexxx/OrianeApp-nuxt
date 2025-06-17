@@ -1,6 +1,10 @@
 import { randomBytes } from 'crypto';
+import {
+  defineEventHandler,
+  createError,
+  readBody,
+} from 'h3';
 import type { H3Event } from 'h3';
-import { defineEventHandler, createError, readBody } from 'h3';
 import { dbClient } from '~/server/database/client';
 import { encrypt } from '~/server/utils/crypt';
 
@@ -11,23 +15,17 @@ export default defineEventHandler(async (
     const userId = event.context.auth.user.id;
     const body = await readBody<CreateKeyRequestBody>(event);
 
-    // Generate a unique identifier (32 bytes = 64 hex chars)
     const identifier = randomBytes(32).toString('hex');
-
-    // Generate a secret (48 bytes = 96 hex chars)
     const secret = randomBytes(48).toString('hex');
 
-    // Encrypt the secret before storing
     const secretHash = encrypt(secret);
 
-    // Server-side calculation of expiration date.
     let expiresAt: Date | null = null;
     if (typeof body.expires_in_days === 'number' && body.expires_in_days > 0) {
       const msPerDay = 24 * 60 * 60 * 1000;
       expiresAt = new Date(Date.now() + body.expires_in_days * msPerDay);
     }
 
-    // Create the API key record
     const key = await dbClient.insert('api_keys', {
       user_id: userId,
       identifier,
@@ -36,13 +34,12 @@ export default defineEventHandler(async (
       expires_at: expiresAt,
     });
 
-    // Return the key details (only return the secret once)
     return {
       success: true,
       data: {
         id: key.id,
         identifier,
-        secret, // Only returned once during creation
+        secret,
         name: key.name,
         expiresAt: key.expires_at,
         createdAt: key.created_at,

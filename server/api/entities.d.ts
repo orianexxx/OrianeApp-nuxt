@@ -1,5 +1,3 @@
-/* Database tables */
-
 interface User {
   id: string;
   organizationId: string | null;

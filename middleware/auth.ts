@@ -19,8 +19,20 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (auth.isAuth) {
     const verifyEveryMs = Number(verifyTokenEveryMinutes) * 60_000;
-    const shouldReverify = auth.lastVerified instanceof Date
-      && (Date.now() - auth.lastVerified.getTime()) > verifyEveryMs;
+
+    let lastVerifiedMs = 0;
+    if (auth.lastVerified) {
+      if (auth.lastVerified instanceof Date) {
+        lastVerifiedMs = auth.lastVerified.getTime();
+      } else if (typeof (auth.lastVerified as unknown) === 'string') {
+        const parsed = Date.parse(auth.lastVerified as string);
+        if (!Number.isNaN(parsed)) {
+          lastVerifiedMs = parsed;
+        }
+      }
+    }
+
+    const shouldReverify = (Date.now() - lastVerifiedMs) > verifyEveryMs;
 
     if (shouldReverify) {
       if (auth.rememberMe) {
@@ -36,7 +48,15 @@ export default defineNuxtRouteMiddleware(async (to) => {
       tokenValid = true;
     }
   } else if (auth.token.accessToken && auth.token.refreshToken) {
-    tokenValid = await auth.validateToken();
+    /* If user has tokens but is not marked as authenticated (e.g. after reload) */
+    if (auth.rememberMe) {
+      tokenValid = await auth.refreshToken();
+      if (tokenValid) {
+        toasts.auth.middleware.sessionRefreshed();
+      }
+    } else {
+      tokenValid = await auth.validateToken();
+    }
   }
 
   if (!tokenValid && !isPublic) {

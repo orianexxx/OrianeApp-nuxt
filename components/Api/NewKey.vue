@@ -1,11 +1,28 @@
 <template>
   <UModal
-    ref="modalRef"
-    :title="step === 1 ? $t('api.createNewKey') : $t('api.createdKey')"
+    :title="step === 1
+      ? $t('api.createNewKey')
+      : $t('api.createdKey', { name: keyName })"
+    :icon="step === 1
+      ? 'i-hugeicons-add-01'
+      : 'i-hugeicons-checkmark-circle-02'"
+    :close="!(step === 2 && (isSecretCopied && isKeyTested))"
   >
-    <CommonBtnGray icon="i-hugeicons-add-01">
+    <CommonBtnGray
+      icon="i-hugeicons-add-01"
+    >
       {{ $t('api.createKey') }}
     </CommonBtnGray>
+    <template #header>
+      <div class="flex flex-row items-center justify-between">
+        <h2 class="text-md font-semibold">
+          {{ $t('api.createNewKey') }}
+        </h2>
+      </div>
+      <div class="flex flex-row items-center">
+        <CommonBtnClose :close="closeModal" />
+      </div>
+    </template>
     <template #body>
       <div
         v-if="step === 1"
@@ -13,7 +30,7 @@
       >
         <UFormField :label="$t('api.keyName')">
           <CommonInput
-            v-model="payload.name"
+            v-model="keyName"
             :placeholder="$t('api.keyNamePlaceholder')"
             class="w-96"
           />
@@ -33,7 +50,7 @@
           </p>
           <p
             v-else
-            class="text-sm text-yellow mt-2"
+            class="text-sm mt-2"
           >
             {{ $t('api.keyExpirationDate', {
               date: new Date(expirationDate).toLocaleDateString('en-US', {
@@ -46,7 +63,11 @@
               }),
             }) }}
           </p>
-          <p class="text-md text-yellow mt-2">
+          <p class="text-md text-yellow my-2">
+            <UIcon
+              name="i-hugeicons-alert-02"
+              class="mr-1 -mb-0.5"
+            />
             {{ $t('api.doNotCreateOnPublic') }}
           </p>
         </UFormField>
@@ -55,24 +76,48 @@
         v-else-if="step === 2"
         class="space-y-4"
       >
-        <div class="text-lg font-semibold">
-          {{ }}
-        </div>
-        <UInput
-          :model-value="createdKey"
-          readonly
-          class="w-96"
-          size="lg"
-        />
-        <p class="text-sm opacity-70">
+        <UFormField
+          :label="$t('api.keyId')"
+        >
+          <div class="flex flex-row items-center justify-between">
+            <CommonInput
+              :model-value="createdKeyIdentifier"
+              class="w-[330px]"
+              readonly
+            />
+            <CommonBtnGray
+              icon="i-hugeicons-copy-01"
+              @click="copyKeyId"
+            >
+              {{ $t('api.copyKeyId') }}
+            </CommonBtnGray>
+          </div>
+        </UFormField>
+        <UFormField
+          :label="$t('api.keySecret')"
+        >
+          <div class="flex flex-row items-center justify-between">
+            <CommonInput
+              :model-value="createdKeySecret"
+              class="w-[300px]"
+              readonly
+            />
+            <CommonBtnGray
+              :icon="isSecretCopied
+                ? 'i-hugeicons-checkmark-circle-02' : 'i-hugeicons-copy-01'"
+              :class="isSecretCopied
+                ? 'bg-green-600 disabled:bg-green-600 dark:bg-green-600 dark:disabled:bg-green-600'
+                : 'bg-red-600 disabled:bg-red-600'"
+              :disabled="isSecretCopied"
+              @click="copyKeySecret"
+            >
+              {{ $t('api.copyKeySecret') }}
+            </CommonBtnGray>
+          </div>
+        </UFormField>
+        <p class="text-sm opacity-70 text-yellow mb-2">
           {{ $t('api.keyStoreWarning') }}
         </p>
-        <CommonBtnGray
-          icon="i-hugeicons-copy-01"
-          @click="copyKey"
-        >
-          {{ $t('api.copyKey') }}
-        </CommonBtnGray>
       </div>
     </template>
     <template #footer>
@@ -80,36 +125,40 @@
         <CommonBtnGray
           v-if="step === 1"
           trailing-icon="i-hugeicons-key-01"
+          :label="$t('btn.create')"
           :loading="isLoading"
-          :disabled="!payload.name"
+          :disabled="!keyName"
           @click="createKey"
-        >
-          {{ $t('btn.create') }}
-        </CommonBtnGray>
+        />
         <CommonBtnGray
           v-else-if="step === 2"
-          @click="verifyKey"
-        >
-          {{ $t('api.verifyKey') }}
-        </CommonBtnGray>
+          ref="testKeyBtn"
+          :label="$t('api.testKey')"
+          :loading="isLoading"
+          :disabled="!isSecretCopied"
+          :class="isSecretCopied
+            ? 'bg-green-600 dark:bg-green-600' : 'bg-black10 dark:bg-white10'"
+          :icon="isKeyTested
+            ? 'i-hugeicons-checkmark-circle-02' : 'i-hugeicons-test-tube-03'"
+          @click="testKey"
+        />
       </div>
     </template>
   </UModal>
 </template>
 
 <script setup lang="ts">
+const emit = defineEmits(['refresh']);
+
 const { auth } = useStore();
 const toasts = useToasts();
 
 const step = ref(1);
-const modalRef = ref();
-const createdKey = ref('');
+const closeModal = ref(false);
+const keyName = ref('');
 const createdKeyId = ref('');
 const createdKeyIdentifier = ref('');
-
-const payload = reactive({
-  name: '',
-});
+const createdKeySecret = ref('');
 
 const expirationOptions = [
   { label: '1 day', value: 1 },
@@ -130,17 +179,13 @@ const expirationDate = computed<string>(() => {
 
 const isLoading = ref(false);
 
-const emit = defineEmits<{
-  (e: 'created'): void;
-}>();
-
 const createKey = async () => {
   isLoading.value = true;
   try {
-    const res = await $fetch('/api/app/keys/create', {
+    const res = await $fetch<CreateKeyResponse>('/api/app/keys/create', {
       method: 'POST',
       body: {
-        name: payload.name,
+        name: keyName.value,
         expires_in_days: expiration.value.value,
       },
       headers: {
@@ -148,10 +193,12 @@ const createKey = async () => {
       },
     });
     if (res?.success) {
-      createdKey.value = res.data.secret;
       createdKeyId.value = res.data?.id;
-      createdKeyIdentifier.value = res.data.identifier;
+      createdKeySecret.value = res.data?.secret;
+      createdKeyIdentifier.value = res.data?.identifier;
       step.value = 2;
+      toasts.api.keyCreated();
+      emit('refresh');
     }
   } catch (error) {
     console.error(error);
@@ -159,23 +206,48 @@ const createKey = async () => {
   isLoading.value = false;
 };
 
-const verifyKey = async () => {
+const copyKeyId = async () => {
+  try {
+    await navigator.clipboard.writeText(createdKeyId.value);
+    toasts.api.keyIdCopied();
+  } catch (err) {
+    console.error('Failed to copy key:', err);
+  }
+};
+
+const isSecretCopied = ref(false);
+const copyKeySecret = async () => {
+  try {
+    await navigator.clipboard.writeText(createdKeySecret.value);
+    isSecretCopied.value = true;
+    toasts.api.keySecretCopied();
+  } catch (err) {
+    console.error('Failed to copy key:', err);
+  }
+};
+
+const isKeyTested = ref(false);
+const testKey = async () => {
   isLoading.value = true;
   try {
-    const res = await $fetch('/api/app/keys/verify', {
+    const res = await $fetch<TestKeyResponse>('/api/app/keys/test-key', {
       method: 'POST',
       body: {
         identifier: createdKeyIdentifier.value,
-        secret: createdKey.value,
+        secret: createdKeySecret.value,
       },
       headers: {
         Authorization: `Bearer ${auth.token.accessToken}`,
       },
     });
     if (res?.success) {
-      toasts.api.keyCreated();
-      modalRef.value?.close?.();
-      emit('created');
+      toasts.api.keyVerified();
+      step.value = 1;
+      keyName.value = '';
+      expiration.value = expirationOptions[0];
+      createdKeyId.value = '';
+      createdKeySecret.value = '';
+      createdKeyIdentifier.value = '';
     } else {
       toasts.api.keyVerificationFailed();
       if (createdKeyId.value) {
@@ -186,10 +258,7 @@ const verifyKey = async () => {
           },
         });
       }
-      step.value = 1;
-      createdKey.value = '';
-      createdKeyId.value = '';
-      createdKeyIdentifier.value = '';
+      emit('refresh');
     }
   } catch (error) {
     console.error(error);
@@ -203,13 +272,5 @@ const verifyKey = async () => {
     }
   }
   isLoading.value = false;
-};
-
-const copyKey = async () => {
-  try {
-    await navigator.clipboard.writeText(createdKey.value);
-  } catch (err) {
-    console.error('Failed to copy key:', err);
-  }
 };
 </script>
