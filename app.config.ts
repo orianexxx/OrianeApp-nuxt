@@ -57,7 +57,7 @@ export default defineAppConfig({
         header: 'bg-white dark:bg-black rounded-t-lg !border-white dark:!border-black !divide-white dark:!divide-black border-none divide-none',
         body: 'bg-white dark:bg-black !p-0 !px-6 border !border-white dark:!border-black !divide-white dark:!divide-black',
         footer: 'bg-white dark:bg-black rounded-b-lg !border-white dark:!border-black !divide-white dark:!divide-black',
-        close: 'absolute top-4 end-4 rounded-full bg-white dark:bg-black hover:bg-black10 dark:hover:bg-white10',
+        close: 'absolute top-4 end-4  h-8 rounded-full bg-white dark:bg-black hover:bg-black10 dark:hover:bg-white10',
       },
     },
     toast: {

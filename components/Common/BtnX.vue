@@ -1,7 +1,7 @@
 <template>
   <CommonBtnIcon
-    icon="i-hugeicons-close-01"
-    class="rounded-full !w-3 !h-3 p-[3px] transition-all duration-300 ease-in-out"
+    icon="i-heroicons-x-mark"
+    class="!w-4 !h-4"
     @click="close"
   />
 </template>

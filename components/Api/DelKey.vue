@@ -1,6 +1,13 @@
 <template>
-  <UModal :title="$t('api.delKey.title')">
-    <CommonBtnGray icon="i-hugeicons-delete-02" />
+  <UModal
+    :title="$t('api.delKey.title')"
+    :open="isOpen"
+    @close="isOpen = false"
+  >
+    <CommonBtnGray
+      icon="i-hugeicons-delete-02"
+      @click="isOpen = true"
+    />
     <template #body>
       <div>
         {{ $t('api.delKey.description', { key: props.name || 'this' }) }}
@@ -25,8 +32,12 @@ const props = defineProps<{
   keyId: string;
 }>();
 
+const emit = defineEmits(['refresh']);
+
 const { auth } = useStore();
 const toasts = useToasts();
+
+const isOpen = ref(false);
 
 const isLoading = ref(false);
 const onDelete = async () => {
@@ -40,6 +51,8 @@ const onDelete = async () => {
       },
     });
     toasts.api.keyDeleted();
+    emit('refresh');
+    isOpen.value = false;
   } catch {
     toasts.api.keyDeletionFailed();
   }

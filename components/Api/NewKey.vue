@@ -1,12 +1,13 @@
 <template>
   <UModal
+    v-model:open="isOpen"
     :title="step === 1
       ? $t('api.createNewKey')
       : $t('api.createdKey', { name: keyName })"
     :icon="step === 1
       ? 'i-hugeicons-add-01'
       : 'i-hugeicons-checkmark-circle-02'"
-    :close="!(step === 2 && (isSecretCopied && isKeyTested))"
+    :dismissible="dismissible"
   >
     <CommonBtnGray
       icon="i-hugeicons-add-01"
@@ -14,13 +15,28 @@
       {{ $t('api.createKey') }}
     </CommonBtnGray>
     <template #header>
-      <div class="flex flex-row items-center justify-between">
+      <div class="flex flex-row items-center justify-between w-full">
         <h2 class="text-md font-semibold">
-          {{ $t('api.createNewKey') }}
+          <UIcon
+            v-if="step === 1"
+            name="i-hugeicons-add-01"
+            class="mr-1 -mb-0.5"
+          />
+          <UIcon
+            v-else-if="step === 2"
+            name="i-hugeicons-checkmark-circle-02"
+            class="mr-1 -mb-0.5"
+          />
+          {{ step === 1
+            ? $t('api.createNewKey')
+            : $t('api.createdKey', { name: keyName }) }}
         </h2>
       </div>
       <div class="flex flex-row items-center">
-        <CommonBtnClose :close="closeModal" />
+        <CommonBtnX
+          v-if="dismissible"
+          :close="() => isOpen = false"
+        />
       </div>
     </template>
     <template #body>
@@ -53,15 +69,7 @@
             class="text-sm mt-2"
           >
             {{ $t('api.keyExpirationDate', {
-              date: new Date(expirationDate).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-              }),
-            }) }}
+              date: formatLongDateTime(expirationDate) }) }}
           </p>
           <p class="text-md text-yellow my-2">
             <UIcon
@@ -107,14 +115,14 @@
                 ? 'i-hugeicons-checkmark-circle-02' : 'i-hugeicons-copy-01'"
               :class="isSecretCopied
                 ? 'bg-green-600 dark:bg-green-600'
-                : 'bg-red-600'"
+                : 'bg-red-600 dark:bg-red-600'"
               @click="copyKeySecret"
             >
               {{ $t('api.copyKeySecret') }}
             </CommonBtnGray>
           </div>
         </UFormField>
-        <p class="text-sm opacity-70 text-yellow mb-2">
+        <p class="text-sm text-yellow mb-2">
           {{ $t('api.keyStoreWarning') }}
         </p>
       </div>
@@ -135,8 +143,6 @@
           :label="$t('api.testKey')"
           :loading="isLoading"
           :disabled="!isSecretCopied"
-          :class="isSecretCopied
-            ? 'bg-green-600 dark:bg-green-600' : 'bg-black10 dark:bg-white10'"
           :icon="isKeyTested
             ? 'i-hugeicons-checkmark-circle-02' : 'i-hugeicons-test-tube-03'"
           @click="testKey"
@@ -153,11 +159,16 @@ const { auth } = useStore();
 const toasts = useToasts();
 
 const step = ref(1);
-const closeModal = ref(false);
+const isOpen = ref(false);
 const keyName = ref('');
 const createdKeyId = ref('');
 const createdKeyIdentifier = ref('');
 const createdKeySecret = ref('');
+
+const dismissible = computed(() => {
+  return step.value === 1
+    || (step.value === 2 && isSecretCopied.value && isKeyTested.value);
+});
 
 const expirationOptions = [
   { label: '1 day', value: 1 },
@@ -175,6 +186,17 @@ const expirationDate = computed<string>(() => {
     Date.now() + expiration.value.value * 24 * 60 * 60 * 1000,
   ).toISOString();
 });
+
+const resetValues = () => {
+  step.value = 1;
+  keyName.value = '';
+  expiration.value = expirationOptions[0];
+  createdKeyId.value = '';
+  createdKeySecret.value = '';
+  createdKeyIdentifier.value = '';
+  isSecretCopied.value = false;
+  isKeyTested.value = false;
+};
 
 const isLoading = ref(false);
 
@@ -241,12 +263,6 @@ const testKey = async () => {
     });
     if (res?.success) {
       toasts.api.keyVerified();
-      step.value = 1;
-      keyName.value = '';
-      expiration.value = expirationOptions[0];
-      createdKeyId.value = '';
-      createdKeySecret.value = '';
-      createdKeyIdentifier.value = '';
     } else {
       toasts.api.keyVerificationFailed();
       if (createdKeyId.value) {
@@ -256,10 +272,11 @@ const testKey = async () => {
             Authorization: `Bearer ${auth.token.accessToken}`,
           },
         });
+        emit('refresh');
       }
-      emit('refresh');
     }
   } catch (error) {
+    toasts.api.keyVerificationFailed();
     console.error(error);
     if (createdKeyId.value) {
       await $fetch(`/api/app/keys/${createdKeyId.value}`, {
@@ -268,8 +285,11 @@ const testKey = async () => {
           Authorization: `Bearer ${auth.token.accessToken}`,
         },
       }).catch(() => {});
+      emit('refresh');
     }
   }
+  resetValues();
   isLoading.value = false;
+  isOpen.value = false;
 };
 </script>

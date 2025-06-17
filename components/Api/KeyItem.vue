@@ -51,6 +51,7 @@
       <ApiDelKey
         :name="item.name"
         :key-id="item.identifier"
+        @refresh="emit('refresh')"
       />
     </div>
   </div>
@@ -60,6 +61,8 @@
 const props = defineProps<{
   item: ApiKeyPublicData;
 }>();
+
+const emit = defineEmits(['refresh']);
 
 const toasts = useToasts();
 

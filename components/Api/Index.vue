@@ -61,11 +61,13 @@
             v-for="key in apiKeys?.data"
             :key="key.id"
             :item="key"
-            @delete="deleteKey"
+            @refresh="refresh"
           />
         </div>
         <div class="flex flex-row justify-between items-center">
-          <ApiNewKey @refresh="refresh" />
+          <ApiNewKey
+            @refresh="refresh"
+          />
           <CommonBtnGray
             icon="i-hugeicons-whatsapp"
             @click="goToWhatsapp(`Hey Yuri, I'm ${
@@ -97,25 +99,4 @@ const {
   },
 });
 watch(error, toasts.api.getKeysError);
-
-const deleteKey = async (id: string) => {
-  try {
-    const res = await $fetch(`/api/app/keys/${id}`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: `Bearer ${auth.token.accessToken}`,
-      },
-    });
-    if (res) {
-      refresh();
-    }
-  } catch (err) {
-    console.error(err);
-  }
-};
-
-function goToWhatsapp(message: string) {
-  const url = `https://wa.me/14155550123?text=${encodeURIComponent(message)}`;
-  window.open(url, '_blank');
-}
 </script>
