@@ -116,9 +116,9 @@
     "errorDescription": "Verifica tu conexión a Internet e intenta de nuevo.",
     "item": {
       "key": "id:",
-      "created_at": "creado el:",
-      "expires_at": "expira el:",
-      "last_used": "último uso:",
+      "createdAt": "creado el:",
+      "expiresAt": "expira el:",
+      "lastUsedAt": "último uso:",
       "status": "estado:",
       "lastUsed": "último uso:",
       "active": "Activa",

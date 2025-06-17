@@ -116,9 +116,9 @@
     "errorDescription": "Vérifiez votre connexion internet et réessayez.",
     "item": {
       "key": "id :",
-      "created_at": "créé le :",
-      "expires_at": "expire le :",
-      "last_used": "dernière utilisation :",
+      "createdAt": "créé le :",
+      "expiresAt": "expire le :",
+      "lastUsedAt": "dernière utilisation :",
       "status": "statut :",
       "lastUsed": "dernière utilisation :",
       "active": "Active",
