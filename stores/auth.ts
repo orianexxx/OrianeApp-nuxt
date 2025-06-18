@@ -196,6 +196,7 @@ export const useAuthStore = defineStore('oriane.auth', {
           },
           body: {
             refreshToken: this.token.refreshToken,
+            username: this.user.sub,
           },
         });
         if (res?.success && res.data?.token) {
