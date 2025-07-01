@@ -63,8 +63,8 @@ const handleSearch = async () => {
 
     emit('searchCompleted', results);
 
-    // Navigate to results page with search query
-    await navigateTo(`/c/${genGuid()}?q=${encodeURIComponent(query)}`);
+    // Navigate to chat page with search query using random UUID
+    await navigateTo(`/c/${genGuid()}?search=${encodeURIComponent(query)}`);
   } catch (error: unknown) {
     console.error('Search failed:', error);
     const errorMessage = (error as Error).message || 'Search failed. Please try again.';
