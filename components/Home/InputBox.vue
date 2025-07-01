@@ -5,18 +5,77 @@
   >
     <div class="w-full p-4">
       <input
+        ref="searchInput"
+        v-model="searchQuery"
         type="text"
         :placeholder="$t('home.inputBox.placeholder')"
+        :disabled="isSearching"
         class="flex-1 bg-transparent text-nobel dark:text-nobel placeholder-nobel
         dark:placeholder-nobel outline-none text-md font-normal p-[4px] w-full
-          focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-none"
+          focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-none
+          disabled:opacity-50"
+        @keyup.enter="handleSearch"
       >
     </div>
     <div class="w-full px-4 flex justify-end">
       <CommonBtnGray
-        icon="i-hugeicons-arrow-up-02"
-        :to="`/c/${genGuid()}`"
+        :icon="isSearching ? 'i-hugeicons-loading-03' : 'i-hugeicons-arrow-up-02'"
+        :disabled="!searchQuery.trim() || isSearching"
+        :class="{ 'animate-spin': isSearching }"
+        @click="handleSearch"
       />
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+interface SearchResult {
+  id: string;
+  score: number;
+  payload: Record<string, unknown>;
+}
+
+const emit = defineEmits(['searchStarted', 'searchCompleted', 'searchError']);
+const { auth } = useStore();
+
+const searchQuery = ref('');
+const isSearching = ref(false);
+const searchInput = ref<HTMLInputElement>();
+
+const handleSearch = async () => {
+  const query = searchQuery.value.trim();
+  if (!query || isSearching.value) return;
+
+  isSearching.value = true;
+  emit('searchStarted', query);
+
+  try {
+    const results = await $fetch<SearchResult[]>('/api/core/search/text', {
+      method: 'POST',
+      body: {
+        prompt: query,
+        limit: 10,
+      },
+      headers: {
+        Authorization: `Bearer ${auth.token.accessToken}`,
+      },
+    });
+
+    emit('searchCompleted', results);
+
+    // Navigate to results page with search query
+    await navigateTo(`/c/${genGuid()}?q=${encodeURIComponent(query)}`);
+  } catch (error: unknown) {
+    console.error('Search failed:', error);
+    const errorMessage = (error as Error).message || 'Search failed. Please try again.';
+    emit('searchError', errorMessage);
+  } finally {
+    isSearching.value = false;
+  }
+};
+
+// Focus input on mount
+onMounted(() => {
+  searchInput.value?.focus();
+});
+</script>

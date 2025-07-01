@@ -1,75 +1,64 @@
-# Nuxt Minimal Starter
+# Oriane App – Nuxt 3 (Bun Powered)
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+[![Lint & Test](https://github.com/Orianexyz/OrianeApp-nuxt/actions/workflows/lint-test.yml/badge.svg)](https://github.com/Orianexyz/OrianeApp-nuxt/actions/workflows/lint-test.yml)
+[![Docker Build](https://github.com/Orianexyz/OrianeApp-nuxt/actions/workflows/docker-build.yml/badge.svg)](https://github.com/Orianexyz/OrianeApp-nuxt/actions/workflows/docker-build.yml)
+[![Deploy Production](https://github.com/Orianexyz/OrianeApp-nuxt/actions/workflows/deploy-prod.yml/badge.svg)](https://github.com/Orianexyz/OrianeApp-nuxt/actions/workflows/deploy-prod.yml)
+[![Security](https://github.com/Orianexyz/OrianeApp-nuxt/actions/workflows/security.yml/badge.svg)](https://github.com/Orianexyz/OrianeApp-nuxt/actions/workflows/security.yml)
 
-## Setup
+Welcome to the **Oriane App** repository. This project is a Nuxt 3 application backed by a clean-architecture server, a comprehensive security stack, and a **Bun-based** development workflow.
 
-Make sure to install dependencies:
+## 📚 Documentation index
+
+| File | Summary |
+|------|---------|
+| [server/ARCHITECTURE.md](server/ARCHITECTURE.md) | Elaborates on the Ports & Adapters architecture, directory layout, dependency-injection registry, and migration strategy. |
+| [API_ENDPOINTS.md](API_ENDPOINTS.md) | Exhaustive reference for every API route (authentication, content upload, search, credits, etc.) with request/response examples. |
+| [SECURITY.md](SECURITY.md) | Implementation guide for secrets management, authentication flows, rate-limiting, database encryption, security headers and testing procedures. |
+| [AUDIT_SUMMARY.md](AUDIT_SUMMARY.md) | Executive audit summary highlighting strengths, critical issues, performance bottlenecks and the immediate action plan. |
+| [AUDIT_REPORT.md](AUDIT_REPORT.md) | Full technical audit report with C4 diagrams, module analysis, route inventory, database schema review and recommendations. |
+| [i18n/README.md](i18n/README.md) | Placeholder for internationalisation (i18n) module documentation. |
+| [CI_CD_SETUP.md](CI_CD_SETUP.md) | CI/CD pipeline overview, GitHub Actions workflows, secrets configuration, deployment strategy, and semantic release guidelines. |
+| [PERFORMANCE_OPTIMIZATIONS.md](PERFORMANCE_OPTIMIZATIONS.md) | Comprehensive guide to build-time and runtime performance improvements, bundle analysis, and monitoring instructions. |
+| [docs/CICD.md](docs/CICD.md) | In-depth CI/CD workflow reference covering lint-test, docker-build, deploy-prod, and release pipelines. |
+| [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) | Exhaustive reference for every API route (authentication, content upload, search, credits, etc.) with request/response examples. |
+| [docs/AUDIT_SUMMARY.md](docs/AUDIT_SUMMARY.md) | Executive audit summary highlighting strengths, critical issues, performance bottlenecks and the immediate action plan. |
+| [docs/AUDIT_REPORT.md](docs/AUDIT_REPORT.md) | Full technical audit report with C4 diagrams, module analysis, route inventory, database schema review and recommendations. |
+| [docs/CI_CD_SETUP.md](docs/CI_CD_SETUP.md) | CI/CD pipeline overview, GitHub Actions workflows, secrets configuration, deployment strategy, and semantic release guidelines. |
+| [docs/PERFORMANCE_OPTIMIZATIONS.md](docs/PERFORMANCE_OPTIMIZATIONS.md) | Comprehensive guide to build-time and runtime performance improvements, bundle analysis, and monitoring instructions. |
+| [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | Detailed observability, logging, tracing, and error-monitoring setup using Pino, OpenTelemetry, and Sentry. |
+
+## ⚡ Quick start
+
+### 1. Install dependencies (Bun)
 
 ```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
 bun install
 ```
 
-## Development Server
+> Bun is the recommended package manager and runtime for this repository. You can still use `npm`, `pnpm`, or `yarn` if required.
 
-Start the development server on `http://localhost:3000`:
+### 2. Run the development server
 
 ```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
 bun run dev
 ```
 
-## Production
+The application will be available at <http://localhost:3000>.
 
-Build the application for production:
+### 3. Build for production
 
 ```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
 bun run build
 ```
 
-Locally preview production build:
+### 4. Preview the production build locally
 
 ```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
 bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+For additional Nuxt-specific guidance, see the [official documentation](https://nuxt.com/docs/getting-started/introduction).
+
+---
+
+Happy shipping! 🚀

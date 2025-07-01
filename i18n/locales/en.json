@@ -56,7 +56,7 @@
   "home": {
     "title": "Find videos",
     "inputBox": {
-      "placeholder": "Paste a video link or describe with text"
+      "placeholder": "Search for any video with a text prompt"
     }
   },
   "account": {

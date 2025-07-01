@@ -56,7 +56,7 @@
   "home": {
     "title": "Buscar videos",
     "inputBox": {
-      "placeholder": "Pega un enlace de video o describe con texto"
+      "placeholder": "Busca cualquier video con un texto"
     }
   },
   "account": {

@@ -33,6 +33,8 @@ export default defineNuxtConfig({
       validateAuthEveryMinutes: process.env.NUXT_VALIDATE_AUTH_EVERY_MINUTES || '15',
     },
     adminServerUrl: process.env.NUXT_ADMIN_SERVER,
+    searchApiUrl: process.env.NUXT_SEARCH_API_URL || 'http://localhost:8000',
+    searchApiKey: process.env.NUXT_SEARCH_API_KEY,
     cognito: {
       region: process.env.NUXT_COGNITO_REGION,
       userPoolId: process.env.NUXT_COGNITO_USER_POOL_ID,
