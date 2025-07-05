@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.821.0",
-    "@aws-sdk/client-s3": "^3.840.0",
-    "@aws-sdk/s3-request-presigner": "^3.840.0",
+    "@aws-sdk/client-s3": "^3.821.0",
+    "@aws-sdk/s3-request-presigner": "^3.821.0",
     "@nuxt/eslint": "1.4.1",
     "@nuxt/image": "1.10.0",
     "@nuxt/ui-pro": "^3.1.3",
