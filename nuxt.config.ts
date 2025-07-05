@@ -33,7 +33,7 @@ export default defineNuxtConfig({
       validateAuthEveryMinutes: process.env.NUXT_VALIDATE_AUTH_EVERY_MINUTES || '15',
     },
     adminServerUrl: process.env.NUXT_ADMIN_SERVER,
-    searchApiUrl: process.env.NUXT_SEARCH_API_URL || 'http://localhost:8000',
+    searchApiUrl: process.env.NUXT_SEARCH_API_URL,
     searchApiKey: process.env.NUXT_SEARCH_API_KEY,
     cognito: {
       region: process.env.NUXT_COGNITO_REGION,
@@ -44,10 +44,16 @@ export default defineNuxtConfig({
       logoutUri: process.env.NUXT_COGNITO_LOGOUT_URI,
     },
     s3: {
-      bucket: process.env.NUXT_S3_BUCKET,
+      app: process.env.NUXT_S3_APP,
+      videos: process.env.NUXT_S3_VIDEOS,
+      frames: process.env.NUXT_S3_FRAMES,
       region: process.env.NUXT_S3_REGION,
       accessKeyId: process.env.NUXT_S3_ACCESS_KEY,
       secretAccessKey: process.env.NUXT_S3_SECRET_ACCESS_KEY,
+
+      // NEW – optional overrides for frames
+      framesAccessKeyId: process.env.NUXT_S3_FRAMES_ACCESS_KEY,
+      framesSecretAccessKey: process.env.NUXT_S3_FRAMES_SECRET_ACCESS_KEY,
     },
     db: {
       host: process.env.NUXT_DB_HOST,

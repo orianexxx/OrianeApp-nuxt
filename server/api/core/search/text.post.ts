@@ -41,7 +41,8 @@ export default defineEventHandler(
 
     // S3 configuration
     const { s3 } = runtimeConfig;
-    if (!s3?.bucket || !s3?.region || !s3?.accessKeyId || !s3?.secretAccessKey) {
+    if (!s3?.videos || !s3?.frames || !s3?.region
+      || !s3?.accessKeyId || !s3?.secretAccessKey) {
       throw createError({
         statusCode: 500,
         statusMessage: 'Server configuration error – S3 credentials missing',
@@ -54,6 +55,16 @@ export default defineEventHandler(
         accessKeyId: s3.accessKeyId,
         secretAccessKey: s3.secretAccessKey,
       },
+    });
+
+    const s3CredentialsForFrames = {
+      accessKeyId: s3.framesAccessKeyId || s3.accessKeyId,
+      secretAccessKey: s3.framesSecretAccessKey || s3.secretAccessKey,
+    };
+
+    const s3ClientFrames = new S3Client({
+      region: s3.region,
+      credentials: s3CredentialsForFrames,
     });
 
     if (!searchApiUrl) {
@@ -97,7 +108,7 @@ export default defineEventHandler(
             prompt: validatedBody.prompt,
             limit: validatedBody.limit,
           },
-        }
+        },
       );
 
       const validatedResponse = z
@@ -120,15 +131,15 @@ export default defineEventHandler(
 
       // Transform grouped results
       const transformedResults: Promise<GroupedSearchResult | null>[] = Array.from(
-        groupedResults.entries()
+        groupedResults.entries(),
       ).map(async ([videoId, frames]) => {
         // Filter out frames missing required fields
-        const validFrames = frames.filter(frame => {
+        const validFrames = frames.filter((frame) => {
           const p = frame.payload as Partial<{ frame_number: unknown; frame_second: unknown; path: unknown }>;
           return (
-            typeof p.frame_number === 'number' &&
-            typeof p.frame_second === 'number' &&
-            typeof p.path === 'string'
+            typeof p.frame_number === 'number'
+            && typeof p.frame_second === 'number'
+            && typeof p.path === 'string'
           );
         });
         if (validFrames.length === 0) {
@@ -147,7 +158,7 @@ export default defineEventHandler(
 
         // Signed URL for video
         const videoCmd = new GetObjectCommand({
-          Bucket: s3.bucket,
+          Bucket: s3.videos,
           Key: `${platform}/${videoCode}/video.mp4`,
           ResponseContentType: 'video/mp4',
         });
@@ -155,16 +166,24 @@ export default defineEventHandler(
 
         // Signed URLs for frames
         const framesWithPaths: FrameWithPaths[] = await Promise.all(
-          sortedFrames.map(async frame => {
-            const payload = frame.payload as { platform: string; video_code: string; frame_number: number; frame_second: number; path: string; [key: string]: unknown };
+          sortedFrames.map(async (frame) => {
+            const payload = frame.payload as {
+              platform: string; video_code: string;
+              frame_number: number;
+              frame_second: number; path: string; [key: string]: unknown;
+            };
             const frameCmd = new GetObjectCommand({
-              Bucket: 'oriane-frames',
+              Bucket: s3.frames,
               Key: payload.path,
               ResponseContentType: 'image/png',
             });
-            const framePath = await getSignedUrl(s3Client, frameCmd, { expiresIn: 3600 });
+            const framePath = await getSignedUrl(
+              s3ClientFrames,
+              frameCmd,
+              { expiresIn: 3600 },
+            );
             return { ...frame, frame_path: framePath };
-          })
+          }),
         );
 
         return {
@@ -179,7 +198,7 @@ export default defineEventHandler(
 
       // Resolve, drop nulls, sort by max_score desc
       const results = (await Promise.all(transformedResults)).filter(
-        (r): r is GroupedSearchResult => r !== null
+        (r): r is GroupedSearchResult => r !== null,
       );
       results.sort((a, b) => b.max_score - a.max_score);
 
@@ -199,5 +218,5 @@ export default defineEventHandler(
           (error as { statusText?: string }).statusText || 'Failed to search content',
       });
     }
-  }
+  },
 );

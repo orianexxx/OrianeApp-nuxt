@@ -31,7 +31,7 @@ export default defineEventHandler(async (event: H3Event) => {
   // ---------------------------------------------------------------------------
   // 1) Validate S3 config
   // ---------------------------------------------------------------------------
-  if (!s3?.bucket || !s3?.region || !s3?.accessKeyId || !s3?.secretAccessKey) {
+  if (!s3?.videos || !s3?.region || !s3?.accessKeyId || !s3?.secretAccessKey) {
     throw createError({
       statusCode: 500,
       statusMessage: 'Server configuration error – S3 credentials missing',
@@ -68,7 +68,7 @@ export default defineEventHandler(async (event: H3Event) => {
     // -------------------------------------------------------------------------
     const { Contents = [] } = await s3Client.send(
       new ListObjectsV2Command({
-        Bucket: s3.bucket,
+        Bucket: s3.videos,
         MaxKeys: limit * 4,
       }),
     );
@@ -106,7 +106,7 @@ export default defineEventHandler(async (event: H3Event) => {
         try {
           // Get video URL
           const videoCmd = new GetObjectCommand({
-            Bucket: s3.bucket,
+            Bucket: s3.videos,
             Key,
             ResponseContentType: 'video/mp4',
           });
@@ -116,7 +116,7 @@ export default defineEventHandler(async (event: H3Event) => {
           let thumbnailUrl = '';
           try {
             const imageCmd = new GetObjectCommand({
-              Bucket: s3.bucket,
+              Bucket: s3.videos,
               Key: imageKey,
               ResponseContentType: 'image/jpeg',
             });
@@ -128,7 +128,7 @@ export default defineEventHandler(async (event: H3Event) => {
           } catch {
             try {
               const thumbnailCmd = new GetObjectCommand({
-                Bucket: s3.bucket,
+                Bucket: s3.videos,
                 Key: thumbnailKey,
                 ResponseContentType: 'image/jpeg',
               });

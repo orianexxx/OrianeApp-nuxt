@@ -59,6 +59,15 @@ bun run preview
 
 For additional Nuxt-specific guidance, see the [official documentation](https://nuxt.com/docs/getting-started/introduction).
 
+## 🔐 S3 Bucket Credentials
+
+This application uses a dual-bucket setup for AWS S3 storage:
+
+- **Main bucket**: Used for general video storage (configured with `NUXT_S3_ACCESS_KEY` and `NUXT_S3_SECRET_ACCESS_KEY`)
+- **Frames bucket**: Used specifically for frame storage (configured with `NUXT_S3_FRAMES_ACCESS_KEY` and `NUXT_S3_FRAMES_SECRET_ACCESS_KEY`)
+
+The frames bucket uses dedicated credentials to ensure proper access to the `oriane-frames` S3 bucket. If the frames-specific credentials are not provided, the application will fall back to using the main bucket credentials.
+
 ---
 
 Happy shipping! 🚀
