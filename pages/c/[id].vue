@@ -1,5 +1,8 @@
 <template>
-  <Chat :chat-id="chatId" :search-query="searchQuery" />
+  <Chat
+    :chat-id="chatId"
+    :search-query="searchQuery"
+  />
 </template>
 
 <script setup lang="ts">
@@ -15,6 +18,6 @@ const chatId = Array.isArray(route.params.id)
 
 // Get search query from URL parameters
 const searchQuery = computed(() => {
-  return route.query.search as string || '';
+  return route.query.text as string || '';
 });
 </script>

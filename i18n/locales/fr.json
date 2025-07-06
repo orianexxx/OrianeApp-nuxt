@@ -56,12 +56,14 @@
   "home": {
     "title": "Rechercher des vidéos",
     "inputBox": {
-      "placeholder": "Recherchez n'importe quelle vidéo avec un texte"
+      "placeholder": "Recherchez n'importe quelle vidéo avec un texte",
+      "searching": "Recherche de vidéos pour '{searchQuery}'..."
     }
   },
   "chat": {
     "header": {
-      "title": "Recherche de texte pour \"{searchQuery}\""
+      "title": "Recherche de texte pour \"{searchQuery}\"",
+      "textSearchFor": "Recherche de texte pour \"{searchQuery}\""
     }
   },
   "account": {

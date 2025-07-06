@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full min-h-screen p-4">
+  <div class="w-full min-h-screen p-4 flex flex-col justify-center items-center">
     <!-- Error state -->
     <ChatErrorState
       v-if="error"

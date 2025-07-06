@@ -3,7 +3,7 @@
     <NuxtLayout name="header">
       <div class="flex items-center justify-between p-4">
         <h1 class="font-semibold">
-          {{ $t('chat.text_search_for', { searchQuery: searchQuery }) }}
+          {{ $t('chat.header.textSearchFor', { searchQuery: searchQuery }) }}
         </h1>
       </div>
     </NuxtLayout>

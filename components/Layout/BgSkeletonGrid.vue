@@ -20,44 +20,10 @@
               :key="item"
             >
               <div
-                class="video-item relative w-full shrink-0 overflow-hidden"
+                class="video-item relative w-full shrink-0 overflow-hidden
+                bg-white/5 dark:bg-white/5 animate-pulse"
                 :style="getVideoWrapperStyle"
-              >
-                cdiv class="relative h-full w-full"e
-                  c!-- Enhanced skeleton with shimmer --e
-                  cdiv
-                    class="absolute inset-0 bg-neutral-700 dark:bg-neutral-800 overflow-hidden"
-                    :style="{ borderRadius: `${borderRadius}px` }"
-                  e
-                    c!-- Base skeleton layer --e
-                    cdiv class="absolute inset-0 bg-gradient-to-br from-neutral-600 to-neutral-700 dark:from-neutral-700 dark:to-neutral-800" /e
-                    
-                    c!-- Shimmer overlay --e
-                    cdiv class="absolute inset-0 shimmer" /e
-                    
-                    c!-- Play button skeleton --e
-                    cdiv class="absolute inset-0 flex items-center justify-center"e
-                      cdiv
-                        class="w-8 h-8 bg-neutral-500 dark:bg-neutral-600 rounded-full opacity-60 animate-pulse
-                        flex items-center justify-center"
-                      e
-                        cdiv
-                          class="w-0 h-0 border-l-[4px] border-l-white/50
-                          border-t-[3px] border-t-transparent border-b-[3px] border-b-transparent ml-0.5"
-                        /e
-                      c/dive
-                    c/dive
-                    
-                    c!-- Bottom info bar skeleton --e
-                    cdiv class="absolute bottom-0 left-0 right-0 p-2"e
-                      cdiv class="space-y-1"e
-                        cdiv class="h-2 bg-neutral-500/50 rounded w-3/4" /e
-                        cdiv class="h-1.5 bg-neutral-500/30 rounded w-1/2" /e
-                      c/dive
-                    c/dive
-                  c/dive
-                c/dive
-              </div>
+              />
             </template>
           </div>
         </div>
@@ -98,10 +64,13 @@ const gridWrapperStyles = computed(() => ({
 }));
 
 const getColumnStyle = (colIndex: number) => {
+  // Create staggered starting positions for each column
+  const staggeredOffset = (colIndex * -30) % 100; // Different starting point
+
   return {
     gap: `${props.itemPadding}px`,
     animationDuration: props.animate ? `${props.columnDurations[colIndex]}s` : '0s',
-    transform: `translateY(${props.columnPositions[colIndex] ?? 0}px)`,
+    transform: `translateY(${props.columnPositions[colIndex] ?? staggeredOffset}px)`,
   };
 };
 

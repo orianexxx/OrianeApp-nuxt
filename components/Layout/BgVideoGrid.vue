@@ -19,7 +19,7 @@
       :column-durations="columnDurations"
       class="transition-opacity duration-500 ease-out"
     />
-    
+
     <!-- Video grid with smooth transition -->
     <Transition
       name="video-grid"
@@ -313,7 +313,6 @@ const onVideoMouseLeave = (e: MouseEvent) => {
 const onVideoError = (src: string, e: Event) => {
   console.error('Video error:', src, e);
 };
-
 
 /* Lifecycle */
 onMounted(() => {

@@ -10,9 +10,10 @@
         type="text"
         :placeholder="$t('home.inputBox.placeholder')"
         :disabled="isSearching"
-        class="flex-1 bg-transparent text-black10 dark:text-white10 placeholder-black10
-        dark:placeholder-white10 outline-none text-md font-normal p-[4px] w-full
-          focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-none
+        class="flex-1 bg-transparent text-black/90 dark:text-white/90
+        placeholder-black/50 dark:placeholder-white/50 outline-none
+          text-md font-normal p-[4px] w-full focus:outline-none focus:ring-0
+          focus:ring-offset-0 focus:border-none focus:bg-transparent
           disabled:opacity-50"
         @keyup.enter="handleSearch"
       >
@@ -45,6 +46,7 @@ defineShortcuts({
 });
 
 const emit = defineEmits(['searchStarted', 'searchCompleted', 'searchError']);
+const { t } = useI18n();
 const { auth } = useStore();
 
 const searchQuery = ref('');
@@ -54,6 +56,8 @@ const searchInput = ref<HTMLInputElement>();
 const handleSearch = async () => {
   const query = searchQuery.value.trim();
   if (!query || isSearching.value) return;
+
+  searchQuery.value = t('home.inputBox.searching', { searchQuery: query });
 
   isSearching.value = true;
   emit('searchStarted', query);
@@ -73,7 +77,7 @@ const handleSearch = async () => {
     emit('searchCompleted', results);
 
     // Navigate to chat page with search query using random UUID
-    await navigateTo(`/c/${genGuid()}?search=${encodeURIComponent(query)}`);
+    await navigateTo(`/c/${genGuid()}?text=${encodeURIComponent(query)}`);
   } catch (error: unknown) {
     console.error('Search failed:', error);
     const errorMessage = (error as Error).message || 'Search failed. Please try again.';

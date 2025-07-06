@@ -56,12 +56,14 @@
   "home": {
     "title": "Find videos",
     "inputBox": {
-      "placeholder": "Search for any video with a text prompt"
+      "placeholder": "Search for any video with a text prompt",
+      "searching": "Searching for '{searchQuery}' videos..."
     }
   },
   "chat": {
     "header": {
-      "title": "Text Search for \"{searchQuery}\""
+      "title": "Text search for \"{searchQuery}\"",
+      "textSearchFor": "Text search for \"{searchQuery}\""
     }
   },
   "account": {
