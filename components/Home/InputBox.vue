@@ -3,7 +3,18 @@
     class="shadow-big-up backdrop-blur-[20px] flex flex-col
       bg-white/60 dark:bg-onyx75 rounded-4xl z-50 pb-[16px]"
   >
-    <div class="w-full p-4">
+    <!-- Upload preview -->
+    <HomeUploadPreview
+      :files="uploadedFiles"
+      class="mt-4"
+      @remove-file="removeFile"
+    />
+
+    <!-- Text input (hidden when video is uploaded) -->
+    <div
+      v-if="!hasFiles"
+      class="w-full p-4"
+    >
       <input
         ref="searchInput"
         v-model="searchQuery"
@@ -18,31 +29,32 @@
         @keyup.enter="handleSearch"
       >
     </div>
+
     <div class="w-full px-4 flex justify-between items-center">
       <!-- File upload button -->
       <div class="flex items-center space-x-2">
         <input
           ref="fileInput"
           type="file"
-          multiple
           accept="image/*,video/*"
           class="hidden"
           @change="handleFileUpload"
         >
         <CommonBtnGray
+          v-if="!isSearching"
           icon="i-hugeicons-upload-04"
           :disabled="isUploading"
           :class="{ 'animate-pulse': isUploading }"
           @click="triggerFileUpload"
         >
-          {{ isUploading ? $t('home.inputBox.uploading') : $t('home.inputBox.upload') }}
+          {{ getUploadButtonText() }}
         </CommonBtnGray>
       </div>
-      
+
       <!-- Search button -->
       <CommonBtnGray
         :icon="isSearching ? 'i-hugeicons-loading-03' : 'i-hugeicons-arrow-up-02'"
-        :disabled="!searchQuery.trim() || isSearching"
+        :disabled="(!searchQuery.trim() && uploadedFiles.length === 0) || isSearching"
         :class="{ 'animate-spin': isSearching }"
         @click="handleSearch"
       />
@@ -51,6 +63,8 @@
 </template>
 
 <script setup lang="ts">
+import type { UploadFile } from '~/components/Home/UploadPreview.vue';
+
 interface SearchResult {
   id: string;
   score: number;
@@ -73,34 +87,136 @@ const { auth } = useStore();
 const searchQuery = ref('');
 const isSearching = ref(false);
 const isUploading = ref(false);
+const uploadPhase = ref<'uploading' | 'extracting' | null>(null);
+const uploadedFiles = ref<UploadFile[]>([]);
 const searchInput = ref<HTMLInputElement>();
 const fileInput = ref<HTMLInputElement>();
 
+const hasFiles = computed(() => uploadedFiles.value.length > 0);
+
 const handleSearch = async () => {
   const query = searchQuery.value.trim();
-  if (!query || isSearching.value) return;
+  const hasUploadedFiles = uploadedFiles.value.length > 0;
 
-  searchQuery.value = t('home.inputBox.searching', { searchQuery: query });
+  if ((!query && !hasUploadedFiles) || isSearching.value) return;
+
+  // Update search query display if there's text
+  if (query) {
+    searchQuery.value = t('home.inputBox.searching', { searchQuery: query });
+  }
 
   isSearching.value = true;
-  emit('searchStarted', query);
+  emit('searchStarted', query || 'file upload');
 
   try {
-    const results = await $fetch<SearchResult[]>('/api/core/search/text', {
-      method: 'POST',
-      body: {
-        prompt: query,
-        limit: 10,
-      },
-      headers: {
-        Authorization: `Bearer ${auth.token.accessToken}`,
-      },
-    });
+    let results: SearchResult[] = [];
+
+    // Perform search based on what's available
+    if (hasUploadedFiles && !query) {
+      // File search when only files are uploaded
+      const uploadedFile = uploadedFiles.value[0];
+      if (uploadedFile.contentId) {
+        if (uploadedFile.type.startsWith('image/')) {
+          // Image search
+          results = await $fetch<SearchResult[]>('/api/core/search/image', {
+            method: 'POST',
+            body: {
+              user_id: auth.user.id,
+              image_id: uploadedFile.contentId,
+              limit: 50,
+            },
+            headers: {
+              Authorization: `Bearer ${auth.token.accessToken}`,
+            },
+          });
+        } else if (uploadedFile.type.startsWith('video/')) {
+          // Video search
+          results = await $fetch<SearchResult[]>('/api/core/search/video', {
+            method: 'POST',
+            body: {
+              user_id: auth.user.id,
+              video_id: uploadedFile.contentId,
+              limit: 50,
+            },
+            headers: {
+              Authorization: `Bearer ${auth.token.accessToken}`,
+            },
+          });
+        }
+      }
+    } else if (query && !hasUploadedFiles) {
+      // Text search when only query is provided
+      results = await $fetch<SearchResult[]>('/api/core/search/text', {
+        method: 'POST',
+        body: {
+          prompt: query,
+          limit: 10,
+        },
+        headers: {
+          Authorization: `Bearer ${auth.token.accessToken}`,
+        },
+      });
+    } else if (query && hasUploadedFiles) {
+      // Both query and files - prioritize file search for now
+      const uploadedFile = uploadedFiles.value[0];
+      if (uploadedFile.contentId) {
+        if (uploadedFile.type.startsWith('image/')) {
+          // Image search
+          results = await $fetch<SearchResult[]>('/api/core/search/image', {
+            method: 'POST',
+            body: {
+              user_id: auth.user.id,
+              image_id: uploadedFile.contentId,
+              limit: 50,
+            },
+            headers: {
+              Authorization: `Bearer ${auth.token.accessToken}`,
+            },
+          });
+        } else if (uploadedFile.type.startsWith('video/')) {
+          // Video search
+          results = await $fetch<SearchResult[]>('/api/core/search/video', {
+            method: 'POST',
+            body: {
+              user_id: auth.user.id,
+              video_id: uploadedFile.contentId,
+              limit: 50,
+            },
+            headers: {
+              Authorization: `Bearer ${auth.token.accessToken}`,
+            },
+          });
+        }
+      }
+    }
 
     emit('searchCompleted', results);
 
-    // Navigate to chat page with search query using random UUID
-    await navigateTo(`/c/${genGuid()}?text=${encodeURIComponent(query)}`);
+    // Navigate to chat page with search query and/or files
+    const chatId = genGuid();
+    const params = new URLSearchParams();
+    if (query) {
+      params.set('text', query);
+    }
+    if (hasUploadedFiles) {
+      const uploadedFile = uploadedFiles.value[0];
+      if (uploadedFile.contentId) {
+        if (uploadedFile.type.startsWith('image/')) {
+          // For image search, pass the contentId
+          params.set('imageId', uploadedFile.contentId);
+          params.set('searchType', 'image');
+        } else if (uploadedFile.type.startsWith('video/')) {
+          // For video search, pass the contentId
+          params.set('videoId', uploadedFile.contentId);
+          params.set('searchType', 'video');
+        }
+      } else {
+        // Fallback to file ID if no contentId
+        params.set('files', uploadedFile.id);
+      }
+    }
+
+    await navigateTo(`/c/${chatId}?${params.toString()}`);
   } catch (error: unknown) {
     console.error('Search failed:', error);
     const errorMessage = (error as Error).message || 'Search failed. Please try again.';
@@ -117,44 +233,176 @@ const triggerFileUpload = () => {
 const handleFileUpload = async (event: Event) => {
   const target = event.target as HTMLInputElement;
   const files = target.files;
-  
+
   if (!files || files.length === 0) return;
-  
+
+  // Only allow one file
+  const file = files[0];
+
+  // Check file size (limit to 50MB for now)
+  const maxFileSize = 50 * 1024 * 1024; // 50MB in bytes
+  if (file.size > maxFileSize) {
+    console.error('File too large:', file.size, 'bytes');
+    // You could show a toast notification here
+    return;
+  }
+
+  // Check file type
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'image/webp',
+    'video/mp4',
+    'video/avi',
+    'video/mov',
+    'video/wmv',
+  ];
+  if (!allowedTypes.includes(file.type)) {
+    console.error('Unsupported file type:', file.type);
+    // You could show a toast notification here
+    return;
+  }
+
+  // Clear any existing files
+  uploadedFiles.value = [];
+
   isUploading.value = true;
-  
+  uploadPhase.value = 'uploading';
+
+  // Random delay between 2-5 seconds for "uploading" phase
+  const uploadDelay = Math.random() * 3000 + 2000; // 2000-5000ms
+
+  setTimeout(() => {
+    if (isUploading.value) {
+      uploadPhase.value = 'extracting';
+    }
+  }, uploadDelay);
+
+  // Create upload file object with preview
+  const fileObj: UploadFile = {
+    id: genGuid(),
+    name: file.name,
+    type: file.type,
+    size: file.size,
+    preview: URL.createObjectURL(file),
+    status: 'uploading',
+    file,
+  };
+
+  // Add to uploaded files immediately to show preview
+  uploadedFiles.value.push(fileObj);
+
   try {
     const formData = new FormData();
-    
-    // Add all selected files to FormData
-    Array.from(files).forEach(file => {
-      formData.append('files', file);
-    });
-    
-    const response = await $fetch('/api/core/content/add', {
+    formData.append('file', file);
+
+    // Determine endpoint based on file type
+    const endpoint = file.type.startsWith('image/')
+      ? '/api/core/content/add-image'
+      : '/api/core/content/add-video';
+
+    const response = await $fetch(endpoint, {
       method: 'POST',
       body: formData,
       headers: {
         Authorization: `Bearer ${auth.token.accessToken}`,
       },
     });
-    
-    console.log('Upload successful:', response);
-    
+
+    console.log('Upload response:', response);
+
+    // Check if upload was successful
+    const uploadResponse = response as {
+      success: boolean;
+      message: string;
+      data: {
+        files: Array<{ contentId: string; success: boolean; error?: string }>;
+      };
+    };
+
+    const fileIndex = uploadedFiles.value.findIndex(f => f.id === fileObj.id);
+    if (fileIndex !== -1) {
+      const fileData = uploadResponse.data.files[0];
+
+      // Check if we have a contentId (indicates successful processing)
+      if (fileData?.contentId) {
+        // Upload was successful (has contentId)
+        uploadedFiles.value[fileIndex].status = 'uploaded';
+        uploadedFiles.value[fileIndex].contentId = fileData.contentId;
+      } else if (uploadResponse.success && fileData?.success) {
+        // Alternative success check
+        uploadedFiles.value[fileIndex].status = 'uploaded';
+        uploadedFiles.value[fileIndex].contentId = fileData?.contentId;
+      } else {
+        // Upload failed
+        uploadedFiles.value[fileIndex].status = 'error';
+        const errorMsg = fileData?.error
+          || uploadResponse.message
+          || 'Upload failed';
+        uploadedFiles.value[fileIndex].error = errorMsg;
+      }
+    }
+
     // Reset file input
     if (fileInput.value) {
       fileInput.value.value = '';
     }
-    
+
     // Show success message (you can customize this)
     // emit('uploadCompleted', response);
-    
   } catch (error: unknown) {
-    console.error('Upload failed:', error);
-    const errorMessage = (error as Error).message || 'Upload failed. Please try again.';
+    let errorMessage = 'Upload failed. Please try again.';
+
+    // Handle specific error types
+    if (error && typeof error === 'object' && 'status' in error) {
+      const status = (error as { status: number }).status;
+      if (status === 413) {
+        errorMessage = 'File too large. Please try a smaller video file.';
+      } else if (status >= 500) {
+        errorMessage = 'Server error. Please try again later.';
+      } else if (status === 401) {
+        errorMessage = 'Authentication required. Please log in again.';
+      }
+    } else if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+
+    console.error('Upload failed:', errorMessage);
+
+    // Update status to error
+    fileObj.status = 'error';
+    fileObj.error = errorMessage;
+
     // emit('uploadError', errorMessage);
   } finally {
     isUploading.value = false;
+    uploadPhase.value = null;
   }
+};
+
+const getUploadButtonText = () => {
+  if (!isUploading.value) {
+    return t('home.inputBox.upload');
+  }
+
+  if (uploadPhase.value === 'uploading') {
+    return t('home.inputBox.uploading');
+  }
+
+  if (uploadPhase.value === 'extracting') {
+    return t('home.inputBox.extracting');
+  }
+
+  return t('home.inputBox.uploading');
+};
+
+const removeFile = (index: number) => {
+  const file = uploadedFiles.value[index];
+  if (file.preview) {
+    URL.revokeObjectURL(file.preview);
+  }
+  uploadedFiles.value.splice(index, 1);
 };
 
 // Focus input on mount

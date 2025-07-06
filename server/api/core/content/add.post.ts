@@ -374,7 +374,8 @@ async function processFiles(
     };
 
     const file = files[0];
-    const success = singleResponse.status === 'success' || singleResponse.status === 'completed';
+    const success = singleResponse.status === 'success'
+      || singleResponse.status === 'completed';
 
     const contentId = singleResponse.image_id || singleResponse.video_id || '';
     const result: FileStatus = {

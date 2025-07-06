@@ -59,13 +59,20 @@
       "placeholder": "Search for any video with a text prompt",
       "searching": "Searching for '{searchQuery}' videos...",
       "upload": "Upload",
-      "uploading": "Uploading..."
+      "uploading": "Uploading...",
+      "extracting": "Extracting..."
+    },
+    "uploadPreview": {
+      "uploading": "Uploading...",
+      "error": "Upload failed"
     }
   },
   "chat": {
     "header": {
-      "title": "Text search for \"{searchQuery}\"",
-      "textSearchFor": "Text search for \"{searchQuery}\""
+      "title": "Visual Search",
+      "textSearchFor": "Text semantic search for \"{searchQuery}\"",
+      "imageSearchFor": "Image visual search",
+      "videoSearchFor": "Video visual search"
     },
     "emptyState": {
       "title": "No videos found",

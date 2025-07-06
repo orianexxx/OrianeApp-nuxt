@@ -56,16 +56,23 @@
   "home": {
     "title": "Trouver des vidéos",
     "inputBox": {
-      "placeholder": "Rechercher toute vidéo avec une invite de texte",
+      "placeholder": "Rechercher une vidéo avec une demande textuelle",
       "searching": "Recherche de vidéos '{searchQuery}'...",
       "upload": "Télécharger",
-      "uploading": "Téléchargement..."
+      "uploading": "Téléchargement...",
+      "extracting": "Extraction..."
+    },
+    "uploadPreview": {
+      "uploading": "Téléchargement...",
+      "error": "Échec du téléchargement"
     }
   },
   "chat": {
     "header": {
-      "title": "Recherche de texte pour \"{searchQuery}\"",
-      "textSearchFor": "Recherche de texte pour \"{searchQuery}\""
+      "title": "Recherche visuelle",
+      "textSearchFor": "Recherche sémantique de texte pour \"{searchQuery}\"",
+      "imageSearchFor": "Recherche visuelle d'image",
+      "videoSearchFor": "Recherche visuelle de vidéo"
     },
     "emptyState": {
       "title": "Aucune vidéo trouvée",

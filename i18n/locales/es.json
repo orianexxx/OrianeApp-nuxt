@@ -57,13 +57,22 @@
     "title": "Buscar videos",
     "inputBox": {
       "placeholder": "Busca cualquier video con un texto",
-      "searching": "Buscando videos para '{searchQuery}'..."
+      "searching": "Buscando videos para '{searchQuery}'...",
+      "upload": "Subir",
+      "uploading": "Subiendo...",
+      "extracting": "Extrayendo..."
+    },
+    "uploadPreview": {
+      "uploading": "Subiendo...",
+      "error": "La subida falló"
     }
   },
   "chat": {
     "header": {
-      "title": "Búsqueda de texto para \"{searchQuery}\"",
-      "textSearchFor": "Búsqueda de texto para \"{searchQuery}\""
+      "title": "Búsqueda visual",
+      "textSearchFor": "Búsqueda semántica de texto para \"{searchQuery}\"",
+      "imageSearchFor": "Búsqueda visual de imagen",
+      "videoSearchFor": "Búsqueda visual de video"
     },
     "emptyState": {
       "title": "No se encontraron videos",

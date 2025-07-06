@@ -35,7 +35,7 @@
       <template #footer>
         <div class="flex items-center justify-start w-full text-md">
           <LayoutNavItem
-            icon="i-hugeicons-coins-02"
+            icon="i-hugeicons-energy"
             :label="`${credits.toLocaleString()} ${$t('credits.remaining')}`"
             to="/credits"
             :active="route.path === '/credits'"

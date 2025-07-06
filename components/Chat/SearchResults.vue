@@ -120,6 +120,9 @@ interface VideoResult {
 
 defineProps<{
   query?: string;
+  searchType?: 'text' | 'image' | 'video';
+  imageId?: string;
+  videoId?: string;
 }>();
 
 const { auth } = useStore();
@@ -251,8 +254,15 @@ const startSynchronizedTransition = async () => {
   transitionState.value = 'complete';
 };
 
-const fetchVideos = async (searchQuery: string) => {
-  if (!searchQuery?.trim()) return;
+const fetchVideos = async (
+  searchQuery: string,
+  searchType: 'text' | 'image' | 'video' = 'text',
+  imageId?: string,
+  videoId?: string,
+) => {
+  if (!searchQuery?.trim() && searchType === 'text') return;
+  if (!imageId && searchType === 'image') return;
+  if (!videoId && searchType === 'video') return;
 
   isLoading.value = true;
   error.value = null;
@@ -260,17 +270,50 @@ const fetchVideos = async (searchQuery: string) => {
   videos.value = []; // Clear previous results
 
   try {
-    const response = await $fetch<VideoResult[]>('/api/core/search/text', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${auth.token.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: {
-        prompt: searchQuery,
-        limit: 50,
-      },
-    });
+    let response: VideoResult[];
+
+    if (searchType === 'image') {
+      // Image search
+      response = await $fetch<VideoResult[]>('/api/core/search/image', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${auth.token.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: {
+          user_id: auth.user.id,
+          image_id: imageId,
+          limit: 50,
+        },
+      });
+    } else if (searchType === 'video') {
+      // Video search
+      response = await $fetch<VideoResult[]>('/api/core/search/video', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${auth.token.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: {
+          user_id: auth.user.id,
+          video_id: videoId,
+          limit: 50,
+        },
+      });
+    } else {
+      // Text search
+      response = await $fetch<VideoResult[]>('/api/core/search/text', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${auth.token.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: {
+          prompt: searchQuery,
+          limit: 50,
+        },
+      });
+    }
 
     // Initialize video playing states
     const playingStates: Record<string, boolean> = {};
