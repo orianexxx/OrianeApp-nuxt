@@ -1,5 +1,9 @@
 <template>
-  <div class="video-wrapper relative bg-black30 dark:bg-white30">
+  <div 
+    class="video-wrapper relative bg-black30 dark:bg-white30"
+    @mouseenter="isHovered = true"
+    @mouseleave="isHovered = false"
+  >
     <NuxtLink
       :to="getUrlFromVideoId(video.video_id) || ''"
       target="_blank"
@@ -66,17 +70,15 @@
     />
 
     <!-- Video overlay info - shows when not hovered -->
-    <div
-      class="absolute inset-0"
-      :class="{ 'pointer-events-none': isPlaying && isHovered }"
-      @mouseenter="isHovered = true"
-      @mouseleave="isHovered = false"
-    >
-      <ChatVideoOverlay
-        v-if="!isHovered"
-        :video="video"
-      />
-    </div>
+    <!-- Always render overlay with opacity transition to prevent hover conflicts -->
+    <ChatVideoOverlay
+      :video="video"
+      :class="{
+        'opacity-0 pointer-events-none': isHovered && isPlaying,
+        'opacity-100': !isHovered || !isPlaying
+      }"
+      class="transition-opacity duration-300 ease-in-out"
+    />
   </div>
 </template>
 

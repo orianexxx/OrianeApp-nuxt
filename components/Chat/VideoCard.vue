@@ -1,7 +1,7 @@
 <template>
   <div
     class="phone-container border border-black10 dark:border-white10 rounded-2xl
-      overflow-hidden shadow-lg"
+      overflow-hidden shadow-lg shadow-black10 dark:shadow-white10/50"
     :style="phoneStyles"
   >
     <ChatVideoPlayer
@@ -81,7 +81,7 @@ const phoneStyles = computed(() => ({
 
 .phone-container:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 25px;
 }
 
 /* Ensure images fade in smoothly */
