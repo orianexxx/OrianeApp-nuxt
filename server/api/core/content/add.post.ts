@@ -1,8 +1,7 @@
-import { defineEventHandler, createError, getMethod, getHeader } from 'h3';
+import { defineEventHandler, createError, getHeader } from 'h3';
 import type { H3Event } from 'h3';
 import { parseMultipart } from '~/server/utils/multipart';
 import { callSearchApi } from '~/server/utils/searchApi';
-import { AddContentResponseSchema } from '~/server/api/schemas/content';
 import type { AddContentResponse, FileStatus } from '~/server/api/schemas/content';
 
 /**
@@ -197,7 +196,7 @@ export default defineEventHandler(async (event: H3Event) => {
     let failedFiles = 0;
 
     // 8. Handle mixed uploads by sending separate requests for images and videos
-    
+
     // Process images
     if (images.length > 0) {
       try {
@@ -259,7 +258,7 @@ export default defineEventHandler(async (event: H3Event) => {
     return response;
   } catch (error) {
     console.error('Error in add content endpoint:', error);
-    
+
     // Re-throw H3 errors
     if (error && typeof error === 'object' && 'statusCode' in error) {
       throw error;
@@ -278,20 +277,28 @@ async function processFiles(
   event: H3Event,
   files: Array<{ filename: string; data: Buffer; contentType: string; size: number }>,
   type: 'image' | 'video',
-  userId: string
+  userId: string,
 ): Promise<{ files: FileStatus[]; successfulFiles: number; failedFiles: number }> {
   // 3. Determine endpoint paths
   const isBatch = files.length > 1;
-  const basePath = isBatch 
+  const basePath = isBatch
     ? `/add-content/${type}/batch/${userId}`
     : `/add-content/${type}/${userId}`;
 
   // 4. Build FormData programmatically, append each file as Blob
   const formData = new FormData();
-  
-  for (const file of files) {
+
+  if (isBatch) {
+    // For batch uploads, use 'files' parameter
+    for (const file of files) {
+      const blob = new Blob([file.data], { type: file.contentType });
+      formData.append('files', blob, file.filename);
+    }
+  } else {
+    // For single file uploads, use 'file' parameter
+    const file = files[0];
     const blob = new Blob([file.data], { type: file.contentType });
-    formData.append('files', blob, file.filename);
+    formData.append('file', blob, file.filename);
   }
 
   // 5. Perform callSearchApi with FormData
@@ -301,12 +308,88 @@ async function processFiles(
     // Note: Don't set Content-Type header, let $fetch handle the boundary
   });
 
-  // 6. Validate response with AddContentResponseSchema
-  const validatedResponse = AddContentResponseSchema.parse(response);
+  // 6. Handle different response structures for single vs batch uploads
+  if (isBatch) {
+    // Batch response structure
+    const batchResponse = response as {
+      message: string;
+      successful_uploads: Array<{
+        filename?: string;
+        image_id?: string;
+        video_id?: string;
+        image_url?: string;
+        video_url?: string;
+        status?: string;
+      }>;
+      failed_uploads: Array<{
+        filename?: string;
+        error?: string;
+      }>;
+      total_processed: number;
+    };
 
-  return {
-    files: validatedResponse.data.files,
-    successfulFiles: validatedResponse.data.successfulFiles,
-    failedFiles: validatedResponse.data.failedFiles,
-  };
+    const results: FileStatus[] = [];
+    let successfulFiles = 0;
+    let failedFiles = 0;
+
+    // Process successful uploads
+    for (const upload of batchResponse.successful_uploads) {
+      results.push({
+        filename: upload.filename || 'unknown',
+        success: true,
+        contentId: upload.image_id || upload.video_id || '',
+        error: undefined,
+        size: 0, // Size not provided in response
+        contentType: type === 'image' ? 'image/*' : 'video/*',
+      });
+      successfulFiles++;
+    }
+
+    // Process failed uploads
+    for (const upload of batchResponse.failed_uploads) {
+      results.push({
+        filename: upload.filename || 'unknown',
+        success: false,
+        error: upload.error || 'Upload failed',
+        size: 0,
+        contentType: type === 'image' ? 'image/*' : 'video/*',
+      });
+      failedFiles++;
+    }
+
+    return {
+      files: results,
+      successfulFiles,
+      failedFiles,
+    };
+  } else {
+    // Single file response structure
+    const singleResponse = response as {
+      message: string;
+      image_id?: string;
+      video_id?: string;
+      image_url?: string;
+      video_url?: string;
+      status: string;
+    };
+
+    const file = files[0];
+    const success = singleResponse.status === 'success' || singleResponse.status === 'completed';
+
+    const contentId = singleResponse.image_id || singleResponse.video_id || '';
+    const result: FileStatus = {
+      filename: file.filename,
+      success,
+      contentId,
+      error: success ? undefined : singleResponse.message,
+      size: file.size,
+      contentType: file.contentType,
+    };
+
+    return {
+      files: [result],
+      successfulFiles: success ? 1 : 0,
+      failedFiles: success ? 0 : 1,
+    };
+  }
 }

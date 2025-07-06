@@ -54,10 +54,12 @@
     "done": "Terminé"
   },
   "home": {
-    "title": "Rechercher des vidéos",
+    "title": "Trouver des vidéos",
     "inputBox": {
-      "placeholder": "Recherchez n'importe quelle vidéo avec un texte",
-      "searching": "Recherche de vidéos pour '{searchQuery}'..."
+      "placeholder": "Rechercher toute vidéo avec une invite de texte",
+      "searching": "Recherche de vidéos '{searchQuery}'...",
+      "upload": "Télécharger",
+      "uploading": "Téléchargement..."
     }
   },
   "chat": {

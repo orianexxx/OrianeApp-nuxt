@@ -18,7 +18,28 @@
         @keyup.enter="handleSearch"
       >
     </div>
-    <div class="w-full px-4 flex justify-end">
+    <div class="w-full px-4 flex justify-between items-center">
+      <!-- File upload button -->
+      <div class="flex items-center space-x-2">
+        <input
+          ref="fileInput"
+          type="file"
+          multiple
+          accept="image/*,video/*"
+          class="hidden"
+          @change="handleFileUpload"
+        >
+        <CommonBtnGray
+          icon="i-hugeicons-upload-04"
+          :disabled="isUploading"
+          :class="{ 'animate-pulse': isUploading }"
+          @click="triggerFileUpload"
+        >
+          {{ isUploading ? $t('home.inputBox.uploading') : $t('home.inputBox.upload') }}
+        </CommonBtnGray>
+      </div>
+      
+      <!-- Search button -->
       <CommonBtnGray
         :icon="isSearching ? 'i-hugeicons-loading-03' : 'i-hugeicons-arrow-up-02'"
         :disabled="!searchQuery.trim() || isSearching"
@@ -51,7 +72,9 @@ const { auth } = useStore();
 
 const searchQuery = ref('');
 const isSearching = ref(false);
+const isUploading = ref(false);
 const searchInput = ref<HTMLInputElement>();
+const fileInput = ref<HTMLInputElement>();
 
 const handleSearch = async () => {
   const query = searchQuery.value.trim();
@@ -84,6 +107,53 @@ const handleSearch = async () => {
     emit('searchError', errorMessage);
   } finally {
     isSearching.value = false;
+  }
+};
+
+const triggerFileUpload = () => {
+  fileInput.value?.click();
+};
+
+const handleFileUpload = async (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const files = target.files;
+  
+  if (!files || files.length === 0) return;
+  
+  isUploading.value = true;
+  
+  try {
+    const formData = new FormData();
+    
+    // Add all selected files to FormData
+    Array.from(files).forEach(file => {
+      formData.append('files', file);
+    });
+    
+    const response = await $fetch('/api/core/content/add', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        Authorization: `Bearer ${auth.token.accessToken}`,
+      },
+    });
+    
+    console.log('Upload successful:', response);
+    
+    // Reset file input
+    if (fileInput.value) {
+      fileInput.value.value = '';
+    }
+    
+    // Show success message (you can customize this)
+    // emit('uploadCompleted', response);
+    
+  } catch (error: unknown) {
+    console.error('Upload failed:', error);
+    const errorMessage = (error as Error).message || 'Upload failed. Please try again.';
+    // emit('uploadError', errorMessage);
+  } finally {
+    isUploading.value = false;
   }
 };
 

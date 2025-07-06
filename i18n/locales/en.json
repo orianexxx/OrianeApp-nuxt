@@ -57,7 +57,9 @@
     "title": "Find videos",
     "inputBox": {
       "placeholder": "Search for any video with a text prompt",
-      "searching": "Searching for '{searchQuery}' videos..."
+      "searching": "Searching for '{searchQuery}' videos...",
+      "upload": "Upload",
+      "uploading": "Uploading..."
     }
   },
   "chat": {
