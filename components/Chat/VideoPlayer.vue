@@ -1,6 +1,6 @@
 <template>
   <div
-    class="video-wrapper relative bg-black30 dark:bg-white30"
+    class="video-wrapper relative bg-black10 dark:bg-white10"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
   >
@@ -26,11 +26,11 @@
 
       <!-- Play button skeleton -->
       <div
-        class="w-16 h-16 bg-neutral-600 rounded-full opacity-60 animate-pulse
-        flex items-center justify-center"
+        class="w-16 h-16 bg-black10 dark:bg-white10 rounded-full opacity-60
+          animate-pulse flex items-center justify-center"
       >
         <div
-          class="w-0 h-0 border-l-[8px] border-l-white10 dark:border-l-black10
+          class="w-0 h-0 border-l-[8px] border-white20 dark:border-black20
           border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent ml-1"
         />
       </div>
@@ -138,9 +138,9 @@ const getVideoThumbnail = (video: VideoResult): string => {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.1) 20%,
-    rgba(255, 255, 255, 0.3) 50%,
-    rgba(255, 255, 255, 0.1) 80%,
+    rgba(255, 255, 255, 0.2) 20%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.2) 80%,
     rgba(255, 255, 255, 0) 100%
   );
   animation: shimmer 2s infinite;

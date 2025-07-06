@@ -1,5 +1,5 @@
 <template>
-  <div class="absolute inset-0 h-screen w-screen overflow-hidden bg-black">
+  <div class="absolute inset-0 h-screen min-w-screen w-full overflow-hidden bg-black">
     <div
       ref="columnsWrapper"
       class="grid h-full w-full overflow-hidden"
@@ -21,7 +21,7 @@
             >
               <div
                 class="video-item relative w-full shrink-0 overflow-hidden
-                bg-white/5 dark:bg-white/5 animate-pulse"
+                bg-black10 dark:bg-white10 animate-pulse"
                 :style="getVideoWrapperStyle"
               />
             </template>

@@ -1,7 +1,7 @@
 <template>
   <div
     class="phone-container border border-black10 dark:border-white10 rounded-2xl
-      overflow-hidden shadow-lg shadow-black10 dark:shadow-white10/50"
+      overflow-hidden shadow-lg shadow-black10 dark:shadow-white10"
     :style="phoneStyles"
   >
     <ChatVideoPlayer

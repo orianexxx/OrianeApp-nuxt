@@ -64,6 +64,10 @@
     "header": {
       "title": "Búsqueda de texto para \"{searchQuery}\"",
       "textSearchFor": "Búsqueda de texto para \"{searchQuery}\""
+    },
+    "emptyState": {
+      "title": "No se encontraron videos",
+      "description": "Intenta ajustar tus términos de búsqueda o explora diferentes palabras clave para encontrar contenido de video relevante."
     }
   },
   "account": {

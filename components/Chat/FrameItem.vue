@@ -7,14 +7,16 @@
     <!-- Frame loading skeleton -->
     <div
       v-if="isLoading"
-      class="absolute inset-0 bg-neutral-600 flex items-center justify-center
-        overflow-hidden"
+      class="absolute inset-0 bg-black10 dark:bg-white10 flex items-center
+        justify-center overflow-hidden"
     >
       <!-- Shimmer effect -->
       <div class="absolute inset-0 shimmer-frame" />
 
       <!-- Play indicator skeleton -->
-      <div class="w-3 h-3 bg-neutral-500 rounded-full opacity-60 animate-pulse" />
+      <div
+        class="w-3 h-3 bg-black10 dark:bg-white10 rounded-full opacity-60 animate-pulse"
+      />
     </div>
 
     <img

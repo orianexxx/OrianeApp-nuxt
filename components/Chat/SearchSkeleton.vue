@@ -17,13 +17,13 @@
       >
         <!-- Video player skeleton -->
         <div
-          class="relative bg-nobel dark:bg-onyx"
+          class="relative bg-black10 dark:bg-white10"
           :style="videoSectionStyles"
         >
           <!-- Play button skeleton -->
           <div class="absolute inset-0 flex items-center justify-center">
             <div
-              class="bg-nobel dark:bg-onyx rounded-full opacity-80"
+              class="bg-black10 dark:bg-white10 rounded-full opacity-80"
               :style="playButtonStyles"
             />
           </div>
@@ -44,7 +44,7 @@
             <div
               v-for="j in frameCount"
               :key="j"
-              class="bg-nobel dark:bg-onyx rounded-lg relative overflow-hidden"
+              class="bg-black10 dark:bg-white10 rounded-lg relative overflow-hidden"
               :style="frameStyles"
             >
               <div class="absolute inset-0 shimmer" />

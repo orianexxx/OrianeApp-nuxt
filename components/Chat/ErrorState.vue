@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center justify-center h-64">
-    <p class="text-red-400">
+    <p class="text-red">
       {{ error }}
     </p>
   </div>

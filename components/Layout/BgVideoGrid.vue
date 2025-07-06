@@ -1,10 +1,10 @@
 <template>
   <div
     v-if="ui.videoGrid.show"
-    class="absolute inset-0 h-screen w-screen overflow-hidden bg-black"
+    class="absolute inset-0 h-screen min-w-screen w-full overflow-hidden bg-black"
   >
     <!-- Enhanced skeleton grid -->
-    <LayoutBgSkeletonGrid
+    <!-- <LayoutBgSkeletonGrid
       v-if="showSkeleton"
       :num-columns="ui.videoGrid.numColumns"
       :item-padding="ui.videoGrid.itemPadding"
@@ -18,7 +18,7 @@
       :column-positions="columnPositions"
       :column-durations="columnDurations"
       class="transition-opacity duration-500 ease-out"
-    />
+    /> -->
 
     <!-- Video grid with smooth transition -->
     <Transition
@@ -136,7 +136,7 @@ const thumbLoadedStates = ref<Record<string, boolean>>({});
 const videoLoadedStates = ref<Record<string, boolean>>({});
 const isLoading = ref(true);
 const showSkeleton = ref(true);
-const skeletonOpacity = ref(1);
+// const skeletonOpacity = ref(1);
 
 let uidCounter = 0;
 
