@@ -1,5 +1,5 @@
 <template>
-  <div 
+  <div
     class="video-wrapper relative bg-black30 dark:bg-white30"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
@@ -9,9 +9,8 @@
       target="_blank"
       rel="noopener noreferrer"
     >
-      <UButton
-        class="absolute top-2 right-2 z-40 rounded-full cursor-pointer"
-        variant="ghost"
+      <CommonBtnIcon
+        class="absolute top-2 right-2 z-40 text-white"
         icon="i-hugeicons-link-square-02"
       />
     </NuxtLink>
@@ -75,7 +74,7 @@
       :video="video"
       :class="{
         'opacity-0 pointer-events-none': isHovered && isPlaying,
-        'opacity-100': !isHovered || !isPlaying
+        'opacity-100': !isHovered || !isPlaying,
       }"
       class="transition-opacity duration-300 ease-in-out"
     />

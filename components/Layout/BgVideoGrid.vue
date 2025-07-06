@@ -3,6 +3,7 @@
     v-if="ui.videoGrid.show"
     class="absolute inset-0 h-screen w-screen overflow-hidden bg-black"
   >
+    <!-- Enhanced skeleton grid -->
     <LayoutBgSkeletonGrid
       v-if="showSkeleton"
       :num-columns="ui.videoGrid.numColumns"
@@ -11,74 +12,82 @@
       :border-width="ui.videoGrid.borderWidth"
       :phone-width="ui.videoGrid.phoneWidth"
       :phone-height="ui.videoGrid.phoneHeight"
-      :opacity="ui.videoGrid.opacity"
+      :opacity="skeletonOpacity"
       :animate="ui.videoGrid.animate"
       :screens-per-column="ui.videoGrid.screensPerColumn"
       :column-positions="columnPositions"
       :column-durations="columnDurations"
+      class="transition-opacity duration-500 ease-out"
     />
-    <div
-      v-else
-      ref="columnsWrapper"
-      class="grid h-full w-full overflow-hidden"
-      :style="gridWrapperStyles"
+    
+    <!-- Video grid with smooth transition -->
+    <Transition
+      name="video-grid"
+      appear
     >
-      <template
-        v-for="(column, colIndex) in columnsData"
-        :key="colIndex"
+      <div
+        v-if="!showSkeleton"
+        ref="columnsWrapper"
+        class="grid h-full w-full overflow-hidden"
+        :style="gridWrapperStyles"
       >
-        <div class="video-column relative h-full min-w-0 overflow-hidden">
-          <div
-            class="scrolling-content flex flex-col"
-            :class="ui.videoGrid.animate ? column.animationClass : ''"
-            :style="getColumnStyle(colIndex, column)"
-          >
-            <template
-              v-for="videoItem in column.videos"
-              :key="videoItem.uniqueId"
+        <template
+          v-for="(column, colIndex) in columnsData"
+          :key="colIndex"
+        >
+          <div class="video-column relative h-full min-w-0 overflow-hidden">
+            <div
+              class="scrolling-content flex flex-col"
+              :class="ui.videoGrid.animate ? column.animationClass : ''"
+              :style="getColumnStyle(colIndex, column)"
             >
-              <div
-                class="video-item relative w-full shrink-0 overflow-hidden"
-                :class="ui.videoGrid.borderWidth
-                  && 'border-white10 dark:border-white10'"
-                :style="getVideoWrapperStyle"
-                @mouseenter="onVideoMouseEnter"
-                @mouseleave="onVideoMouseLeave"
+              <template
+                v-for="videoItem in column.videos"
+                :key="videoItem.uniqueId"
               >
-                <div class="relative h-full w-full">
-                  <USkeleton
-                    v-if="isLoading || !thumbLoadedStates[videoItem.uniqueId]"
-                    class="absolute inset-0"
-                    :style="{ borderRadius: `${ui.videoGrid.borderRadius}px` }"
-                  />
-                  <NuxtImg
-                    :src="videoItem.thumbnail"
-                    loading="lazy"
-                    class="absolute inset-0 h-full w-full object-cover
-                        transition-opacity duration-500"
-                    :style="getThumbStyle(videoItem.uniqueId)"
-                    @load="markThumbLoaded(videoItem.uniqueId)"
-                  />
-                  <video
-                    muted
-                    loop
-                    playsinline
-                    preload="none"
-                    :data-src="videoItem.src"
-                    :poster="videoItem.thumbnail"
-                    class="absolute inset-0 h-full w-full object-cover
-                        transition-opacity duration-500"
-                    :style="getVideoStyle(videoItem.uniqueId)"
-                    @loadeddata="markVideoLoaded(videoItem.uniqueId)"
-                    @error="onVideoError(videoItem.src, $event)"
-                  />
+                <div
+                  class="video-item relative w-full shrink-0 overflow-hidden"
+                  :class="ui.videoGrid.borderWidth
+                    && 'border-white10 dark:border-white10'"
+                  :style="getVideoWrapperStyle"
+                  @mouseenter="onVideoMouseEnter"
+                  @mouseleave="onVideoMouseLeave"
+                >
+                  <div class="relative h-full w-full">
+                    <USkeleton
+                      v-if="isLoading || !thumbLoadedStates[videoItem.uniqueId]"
+                      class="absolute inset-0"
+                      :style="{ borderRadius: `${ui.videoGrid.borderRadius}px` }"
+                    />
+                    <NuxtImg
+                      :src="videoItem.thumbnail"
+                      loading="lazy"
+                      class="absolute inset-0 h-full w-full object-cover
+                          transition-opacity duration-500"
+                      :style="getThumbStyle(videoItem.uniqueId)"
+                      @load="markThumbLoaded(videoItem.uniqueId)"
+                    />
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      :data-src="videoItem.src"
+                      :poster="videoItem.thumbnail"
+                      class="absolute inset-0 h-full w-full object-cover
+                          transition-opacity duration-500"
+                      :style="getVideoStyle(videoItem.uniqueId)"
+                      @loadeddata="markVideoLoaded(videoItem.uniqueId)"
+                      @error="onVideoError(videoItem.src, $event)"
+                    />
+                  </div>
                 </div>
-              </div>
-            </template>
+              </template>
+            </div>
           </div>
-        </div>
-      </template>
-    </div>
+        </template>
+      </div>
+    </Transition>
     <div
       v-if="!ui.videoGrid.animate"
       class="absolute inset-0 z-[-1] flex items-center justify-center bg-black/10"
@@ -127,6 +136,7 @@ const thumbLoadedStates = ref<Record<string, boolean>>({});
 const videoLoadedStates = ref<Record<string, boolean>>({});
 const isLoading = ref(true);
 const showSkeleton = ref(true);
+const skeletonOpacity = ref(1);
 
 let uidCounter = 0;
 
@@ -304,6 +314,7 @@ const onVideoError = (src: string, e: Event) => {
   console.error('Video error:', src, e);
 };
 
+
 /* Lifecycle */
 onMounted(() => {
   nextTick(layout);
@@ -385,14 +396,22 @@ watch(
   pointer-events: auto;
 }
 
-/* Transition styles */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
+/* Elegant skeleton-to-video grid transition */
+.video-grid-enter-active {
+  transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.fade-enter-from,
-.fade-leave-to {
+.video-grid-leave-active {
+  transition: all 0.4s ease-in;
+}
+
+.video-grid-enter-from {
   opacity: 0;
+  transform: translateY(20px) scale(0.95);
+}
+
+.video-grid-leave-to {
+  opacity: 0;
+  transform: translateY(-20px) scale(0.95);
 }
 </style>

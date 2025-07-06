@@ -1,7 +1,7 @@
 <template>
   <div
     class="shadow-big-up backdrop-blur-[20px] flex flex-col
-      bg-white dark:bg-onyx75 rounded-4xl z-50 pb-[16px]"
+      bg-white/60 dark:bg-onyx75 rounded-4xl z-50 pb-[16px]"
   >
     <div class="w-full p-4">
       <input
@@ -10,8 +10,8 @@
         type="text"
         :placeholder="$t('home.inputBox.placeholder')"
         :disabled="isSearching"
-        class="flex-1 bg-transparent text-nobel dark:text-nobel placeholder-nobel
-        dark:placeholder-nobel outline-none text-md font-normal p-[4px] w-full
+        class="flex-1 bg-transparent text-black10 dark:text-white10 placeholder-black10
+        dark:placeholder-white10 outline-none text-md font-normal p-[4px] w-full
           focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-none
           disabled:opacity-50"
         @keyup.enter="handleSearch"
