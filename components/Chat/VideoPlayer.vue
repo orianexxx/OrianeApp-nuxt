@@ -8,9 +8,10 @@
       :to="getUrlFromVideoId(video.video_id) || ''"
       target="_blank"
       rel="noopener noreferrer"
+      class="absolute top-2 right-2 z-40 rounded-full"
     >
       <CommonBtnIcon
-        class="absolute top-2 right-2 z-40 text-white"
+        class=" text-white rounded-full px-1.5"
         icon="i-hugeicons-link-square-02"
       />
     </NuxtLink>
