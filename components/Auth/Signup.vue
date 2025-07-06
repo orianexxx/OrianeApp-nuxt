@@ -108,14 +108,13 @@ const isPasswordValid = ref(false);
 
 const onSignup = async (e: SubmitEvent) => {
   e.preventDefault();
-  const res = await $fetch('/api/app/auth/login', {
+  await $fetch('/api/app/auth/login', {
     method: 'POST',
     body: {
       email: state.email,
       password: state.password,
     },
   });
-  console.log(res);
 };
 
 const validForm = computed(() => {

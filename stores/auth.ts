@@ -40,7 +40,7 @@ export const useAuthStore = defineStore('oriane.auth', {
         }
         throw new Error(res.message);
       } catch (error: unknown) {
-        console.log({ error });
+        console.error({ error });
         const err = error as { data?: {
           data?: { code?: string; session?: string; email?: string };
         }; };

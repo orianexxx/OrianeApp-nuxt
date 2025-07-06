@@ -51,9 +51,7 @@ const stopLoadingMessages = () => {
 
 // Auto-search when component mounts with search query
 onMounted(async () => {
-  console.log('Chat component mounted with searchQuery:', props.searchQuery);
   if (props.searchQuery) {
-    console.log('Starting auto-search...');
     isSearching.value = true;
     startLoadingMessages();
 
@@ -64,11 +62,9 @@ onMounted(async () => {
       // Wait for the SearchResults component to be properly mounted
       await nextTick();
 
-      console.log('Calling search on SearchResults component...');
       // The SearchResults component will handle the actual search
       if (searchResults.value?.search) {
         await searchResults.value.search(props.searchQuery);
-        console.log('Search completed');
       } else {
         console.error('SearchResults component not ready or search method not found');
         // Try to call search directly if the component is not ready
@@ -80,6 +76,10 @@ onMounted(async () => {
       }
     } catch (error) {
       console.error('Search failed:', error);
+      if (error instanceof Error && error.message.includes('429')) {
+        console.error('Error 429');
+        stopLoadingMessages();
+      }
     } finally {
       isSearching.value = false;
       stopLoadingMessages();

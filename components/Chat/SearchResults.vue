@@ -6,49 +6,91 @@
       :error="error"
     />
 
-    <!-- Loading skeleton -->
-    <ChatSearchSkeleton
-      v-else-if="isLoading"
-      :phone-width="phoneWidth"
-      :phone-height="phoneHeight"
-      :num-columns="numColumns"
-    />
-
-    <!-- Results grid - simplified condition -->
+    <!-- Combined skeleton and results grid container -->
     <div
-      v-else-if="!isLoading && videos.length > 0"
+      v-if="isLoading || (!isLoading && videos.length > 0)"
       class="grid gap-4 justify-items-center results-grid"
       :style="gridStyles"
     >
-      <TransitionGroup
-        name="card-reveal"
-        tag="div"
-        class="contents"
-        appear
+      <!-- Skeleton cards with individual transition timing -->
+      <div
+        v-for="(_, index) in totalSlots"
+        :key="`slot-${index}`"
+        class="card-slot"
+        :style="cardStyles"
       >
-        <ChatVideoCard
-          v-for="(video, index) in visibleVideos"
-          :key="video.video_id"
-          :video="video"
-          :video-playing="videoPlaying[video.video_id] || false"
-          :thumbnail-loading="thumbnailLoading[video.video_id] || false"
-          :frame-loading="frameLoading"
-          :phone-width="phoneWidth"
-          :phone-height="phoneHeight"
-          :data-index="index"
-          class="card-item"
-          @play="playVideo"
-          @video-load-start="onVideoLoadStart"
-          @video-error="onVideoError"
-          @video-play="onVideoPlay"
-          @video-pause="onVideoPause"
-          @thumbnail-error="onThumbnailError"
-          @thumbnail-load="onThumbnailLoad"
-          @seek-to-frame="seekToFrame"
-          @frame-error="onFrameImageError"
-          @frame-load="onFrameImageLoad"
-        />
-      </TransitionGroup>
+        <!-- Skeleton card -->
+        <Transition
+          name="skeleton-exit"
+          appear
+        >
+          <div
+            v-if="shouldShowSkeleton(index)"
+            class="skeleton-card border border-black10 dark:border-white10 rounded-2xl
+              overflow-hidden shadow-lg"
+            :style="{ ...cardStyles, transitionDelay: `${index * 50}ms` }"
+          >
+            <!-- Video player skeleton -->
+            <div
+              class="relative bg-nobel dark:bg-onyx"
+              :style="videoSectionStyles"
+            >
+              <!-- Play button skeleton -->
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div
+                  class="bg-nobel dark:bg-onyx rounded-full opacity-80"
+                  :style="playButtonStyles"
+                />
+              </div>
+              <!-- Video loading shimmer -->
+              <div class="absolute inset-0 shimmer" />
+            </div>
+            <!-- Frame grid skeleton -->
+            <div class="p-2">
+              <div
+                class="grid gap-1"
+                :style="frameGridStyles"
+              >
+                <div
+                  v-for="j in frameCount"
+                  :key="j"
+                  class="bg-nobel dark:bg-onyx rounded-lg relative overflow-hidden"
+                  :style="frameStyles"
+                >
+                  <div class="absolute inset-0 shimmer" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </Transition>
+
+        <!-- Video card -->
+        <Transition
+          name="video-enter"
+          appear
+        >
+          <ChatVideoCard
+            v-if="shouldShowVideo(index)"
+            :video="videos[index]"
+            :video-playing="videoPlaying[videos[index]?.video_id] || false"
+            :thumbnail-loading="thumbnailLoading[videos[index]?.video_id] || false"
+            :frame-loading="frameLoading"
+            :phone-width="phoneWidth"
+            :phone-height="phoneHeight"
+            class="card-item"
+            :style="{ transitionDelay: `${index * 50}ms` }"
+            @play="playVideo"
+            @video-error="onVideoError"
+            @video-play="onVideoPlay"
+            @video-pause="onVideoPause"
+            @thumbnail-error="onThumbnailError"
+            @thumbnail-load="onThumbnailLoad"
+            @seek-to-frame="seekToFrame"
+            @frame-error="onFrameImageError"
+            @frame-load="onFrameImageLoad"
+          />
+        </Transition>
+      </div>
     </div>
 
     <!-- No results -->
@@ -80,94 +122,133 @@ defineProps<{
   query?: string;
 }>();
 
+const { auth } = useStore();
+
 const videos = ref<VideoResult[]>([]);
 const visibleVideoCount = ref(0);
 const isLoading = ref(false);
 const error = ref<string | null>(null);
 const searchCompleted = ref(false);
-
-// Add watchers for debugging
-watch(videos, (newVideos) => {
-  console.log('🎬 Videos state changed:', newVideos.length, 'videos');
-  console.log('🎬 First video:', newVideos[0]);
-}, { deep: true });
-
-watch(isLoading, (newLoading) => {
-  console.log('⏳ Loading state changed:', newLoading);
-});
-
-watch(searchCompleted, (newCompleted) => {
-  console.log('✅ Search completed state changed:', newCompleted);
-});
-
-watch(error, (newError) => {
-  console.log('❌ Error state changed:', newError);
-});
 const videoPlaying = ref<Record<string, boolean>>({});
 const frameLoading = ref<Record<string, boolean>>({});
 const thumbnailLoading = ref<Record<string, boolean>>({});
-const { auth } = useStore();
 
 // Grid layout configuration
 const numColumns = ref(3);
 const phoneWidth = 250;
 const phoneHeight = 445; // 16:9-ish aspect ratio for phone
 
+// Skeleton transition state
+const skeletonCount = ref(6); // Default number of skeleton cards
+
 const gridStyles = computed(() => ({
   gridTemplateColumns: `repeat(${numColumns.value}, ${phoneWidth}px)`,
   gap: '16px',
 }));
 
-// Debug computed to track current state
-const debugState = computed(() => ({
-  isLoading: isLoading.value,
-  hasVideos: videos.value.length > 0,
-  videoCount: videos.value.length,
-  searchCompleted: searchCompleted.value,
-  hasError: !!error.value,
-  shouldShowSkeleton: isLoading.value,
-  shouldShowResults: !isLoading.value && videos.value.length > 0,
-  shouldShowEmpty: !isLoading.value
-    && searchCompleted.value && videos.value.length === 0,
+// Skeleton card styles
+const cardStyles = computed(() => ({
+  width: `${phoneWidth}px`,
+  height: `${phoneHeight}px`,
 }));
 
-watch(debugState, (newState) => {
-  console.log('🐛 Debug state:', newState);
-}, { deep: true });
+const videoSectionStyles = computed(() => ({
+  height: '350px',
+}));
 
-// Computed property for staggered video reveal
-const visibleVideos = computed(() => {
-  return videos.value.slice(0, visibleVideoCount.value);
+const playButtonStyles = computed(() => ({
+  width: '48px',
+  height: '48px',
+}));
+
+const frameGridStyles = computed(() => ({
+  gridTemplateColumns: 'repeat(3, 1fr)',
+}));
+
+const frameStyles = computed(() => ({
+  aspectRatio: '16/9',
+}));
+
+const frameCount = 9;
+
+// Sequential transition control
+const transitionState = ref<'loading' | 'transitioning' | 'complete'>('loading');
+const currentTransitionIndex = ref(0);
+
+// Computed for total slots (max of skeletons or videos)
+const totalSlots = computed(() => {
+  if (isLoading.value) {
+    return skeletonCount.value;
+  }
+  return Math.max(skeletonCount.value, videos.value.length);
 });
 
-// Start staggered reveal when videos are loaded
+// Functions to determine visibility of skeleton and video cards
+const shouldShowSkeleton = (index: number) => {
+  if (isLoading.value) {
+    return index < skeletonCount.value;
+  }
+  // During transition, hide skeletons that have been replaced
+  return index >= currentTransitionIndex.value && index < skeletonCount.value;
+};
+
+const shouldShowVideo = (index: number) => {
+  if (isLoading.value) {
+    return false;
+  }
+  // During transition, show videos that have been revealed
+  return index < currentTransitionIndex.value && index < videos.value.length;
+};
+
+// Update skeleton count based on grid layout
+watch(numColumns, (newColumns) => {
+  skeletonCount.value = newColumns * 2; // 2 rows of skeleton cards
+});
+
+// Start synchronized skeleton-to-video transition when videos are loaded
 watch(videos, async (newVideos) => {
   if (newVideos.length > 0 && !isLoading.value) {
-    await startStaggeredReveal();
+    await startSynchronizedTransition();
   }
 });
 
-const startStaggeredReveal = async () => {
-  visibleVideoCount.value = 0;
+// Watch for loading state changes to manage skeleton visibility
+watch(isLoading, (newLoading) => {
+  if (newLoading) {
+    // Reset states when new search starts
+    visibleVideoCount.value = 0;
+    skeletonCount.value = numColumns.value * 2;
+    currentTransitionIndex.value = 0;
+    transitionState.value = 'loading';
+  }
+});
+
+// Synchronized skeleton-to-video transition
+const startSynchronizedTransition = async () => {
   const totalVideos = videos.value.length;
+  const totalSkeletons = skeletonCount.value;
+  const maxCards = Math.max(totalVideos, totalSkeletons);
 
-  // Dynamic timing based on number of videos
-  const baseDelay = 80; // Base delay in ms
-  const maxDelay = 120; // Maximum delay for many videos
-  const minDelay = 60; // Minimum delay for few videos
+  // Set transition state
+  transitionState.value = 'transitioning';
+  currentTransitionIndex.value = 0;
 
-  // Calculate adaptive delay
-  let revealDelay = baseDelay;
-  if (totalVideos > 10) {
-    revealDelay = Math.max(minDelay, baseDelay - (totalVideos - 10) * 2);
-  } else if (totalVideos < 5) {
-    revealDelay = Math.min(maxDelay, baseDelay + 20);
+  // Dynamic timing based on number of cards
+  const baseDelay = 150; // Slightly slower for better visual effect
+  const adaptiveDelay = Math.max(100, Math.min(200, baseDelay - (maxCards - 6) * 5));
+
+  for (let i = 0; i < maxCards; i++) {
+    // Update current transition index to trigger skeleton hide and video show
+    currentTransitionIndex.value = i + 1;
+
+    // Wait for next transition
+    if (i < maxCards - 1) {
+      await new Promise(resolve => setTimeout(resolve, adaptiveDelay));
+    }
   }
 
-  for (let i = 0; i < totalVideos; i++) {
-    await new Promise(resolve => setTimeout(resolve, revealDelay));
-    visibleVideoCount.value = i + 1;
-  }
+  // Mark transition as complete
+  transitionState.value = 'complete';
 };
 
 const fetchVideos = async (searchQuery: string) => {
@@ -252,10 +333,6 @@ const seekToFrame = (video: VideoResult, frame: Frame) => {
   }, 100);
 };
 
-const onVideoLoadStart = () => {
-  console.log('Video loading started');
-};
-
 const onVideoError = (event: Event) => {
   console.error('Video loading error:', event);
 };
@@ -280,7 +357,6 @@ const onThumbnailLoad = (video: VideoResult) => {
 
 const onFrameImageError = (frame: Frame, event: Event) => {
   console.error('Frame image loading error:', frame.id, event);
-  console.log('Failed to load frame image:', frame.frame_path);
   frameLoading.value[frame.id] = false;
 };
 
@@ -412,5 +488,96 @@ defineExpose({
 
 .results-grid.fade-enter-from {
   opacity: 0;
+}
+
+/* Synchronized skeleton exit transition */
+.skeleton-exit-enter-active,
+.skeleton-exit-leave-active {
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.skeleton-exit-enter-from {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+}
+
+.skeleton-exit-leave-to {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.95);
+}
+
+/* Synchronized video enter transition */
+.video-enter-enter-active {
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.video-enter-leave-active {
+  transition: all 0.3s ease-in;
+}
+
+.video-enter-enter-from {
+  opacity: 0;
+  transform: translateY(20px) scale(0.9);
+  filter: blur(2px);
+}
+
+.video-enter-leave-to {
+  opacity: 0;
+  transform: translateY(-15px) scale(0.95);
+}
+
+/* Skeleton card specific styles */
+.skeleton-card {
+  transition: all 0.3s ease;
+}
+
+/* Shimmer animation for skeleton cards */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.2) 20%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.2) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Dark mode shimmer */
+.dark .shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.2) 50%,
+    rgba(255, 255, 255, 0.1) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Card slot positioning for synchronized transition */
+.card-slot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-slot > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 </style>

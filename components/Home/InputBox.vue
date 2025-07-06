@@ -35,6 +35,15 @@ interface SearchResult {
   payload: Record<string, unknown>;
 }
 
+defineShortcuts({
+  'ctrl+k': () => {
+    searchInput.value?.focus();
+  },
+  'enter': () => {
+    handleSearch();
+  },
+});
+
 const emit = defineEmits(['searchStarted', 'searchCompleted', 'searchError']);
 const { auth } = useStore();
 

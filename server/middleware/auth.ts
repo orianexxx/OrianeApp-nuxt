@@ -34,7 +34,7 @@ export default defineEventHandler(async (event: H3Event) => {
       : authHeader;
 
     if (!accessToken) {
-      console.log('No access token found for protected API route:', path);
+      console.error('No access token found for protected API route:', path);
       return sendError(event, createError({
         statusCode: 401,
         statusMessage: 'Unauthorized: No access token',

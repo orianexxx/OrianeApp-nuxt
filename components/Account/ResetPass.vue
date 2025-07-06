@@ -78,7 +78,7 @@ const onConfirm = async () => {
     }
   } catch (error) {
     if (error instanceof Error && error.message.includes('429')) {
-      console.log('429');
+      console.error('Error 429');
       step.value = 2;
     }
   }

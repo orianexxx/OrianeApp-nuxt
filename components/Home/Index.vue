@@ -6,29 +6,11 @@
         {{ $t('home.title') }}
       </h1>
       <div class="relative w-full max-w-[770px] h-fit">
-        <HomeInputBox 
+        <HomeInputBox
           @search-started="onSearchStarted"
           @search-completed="onSearchCompleted"
           @search-error="onSearchError"
         />
-      </div>
-      
-      <!-- Search status messages -->
-      <div v-if="searchStatus" class="mt-4 max-w-[770px] w-full">
-        <div 
-          v-if="searchStatus.type === 'loading'" 
-          class="text-center text-white/70"
-        >
-          <Icon name="i-hugeicons-loading-03" class="animate-spin mr-2" />
-          Searching for "{{ searchStatus.query }}"...
-        </div>
-        <div 
-          v-else-if="searchStatus.type === 'error'"
-          class="bg-red-500/20 border border-red-500/50 rounded-lg p-3 text-red-200"
-        >
-          <Icon name="i-hugeicons-alert-triangle" class="mr-2" />
-          {{ searchStatus.message }}
-        </div>
       </div>
     </div>
   </UContainer>
@@ -38,7 +20,7 @@
 interface SearchResult {
   id: string;
   score: number;
-  payload: Record<string, any>;
+  payload: Record<string, unknown>;
 }
 
 interface SearchStatus {
@@ -53,16 +35,16 @@ const searchStatus = ref<SearchStatus>({ type: null });
 const onSearchStarted = (query: string) => {
   searchStatus.value = {
     type: 'loading',
-    query
+    query,
   };
 };
 
 const onSearchCompleted = (results: SearchResult[]) => {
   searchStatus.value = {
     type: 'success',
-    results
+    results,
   };
-  
+
   // Clear status after a brief moment since we're navigating away
   setTimeout(() => {
     searchStatus.value = { type: null };
@@ -72,9 +54,9 @@ const onSearchCompleted = (results: SearchResult[]) => {
 const onSearchError = (error: string) => {
   searchStatus.value = {
     type: 'error',
-    message: error
+    message: error,
   };
-  
+
   // Clear error after 5 seconds
   setTimeout(() => {
     searchStatus.value = { type: null };

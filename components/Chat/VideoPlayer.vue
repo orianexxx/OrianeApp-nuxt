@@ -65,10 +65,10 @@
       @pause="$emit('videoPause')"
     />
 
-    <!-- On hover it must dissapear the video overlay info -->
+    <!-- Video overlay info - shows when not hovered -->
     <div
-      v-if="!isPlaying"
       class="absolute inset-0"
+      :class="{ 'pointer-events-none': isPlaying && isHovered }"
       @mouseenter="isHovered = true"
       @mouseleave="isHovered = false"
     >
