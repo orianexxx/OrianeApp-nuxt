@@ -87,7 +87,17 @@ export function calculateTimeDifference(date1: Date | string, date2: Date | stri
 }
 
 export function cleanUrl(url: string) {
-  return url.replace(/\/\//g, '/');
+  // Split the URL into protocol and path parts
+  const urlParts = url.match(/^(https?:\/\/)(.*)$/);
+  if (!urlParts) {
+    // If no protocol, just clean the path
+    return url.replace(/\/\/+/g, '/');
+  }
+
+  const [, protocol, path] = urlParts;
+  // Clean multiple consecutive slashes in the path part only
+  const cleanPath = path.replace(/\/\/+/g, '/');
+  return protocol + cleanPath;
 }
 
 export function getUrlFromVideoId(videoId: string): string | null {

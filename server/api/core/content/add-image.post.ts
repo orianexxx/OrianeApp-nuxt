@@ -232,10 +232,32 @@ export default defineEventHandler(async (event: H3Event) => {
     } catch (error) {
       console.error('Error processing image:', error);
 
+      // Extract more detailed error information
+      let errorMessage = 'Failed to process image';
+      if (error && typeof error === 'object') {
+        if ('message' in error && typeof error.message === 'string') {
+          errorMessage = error.message;
+        } else if (
+          'statusMessage' in error
+          && typeof error.statusMessage === 'string'
+        ) {
+          errorMessage = error.statusMessage;
+        } else if (
+          'data' in error
+          && error.data
+          && typeof error.data === 'object'
+        ) {
+          const errorData = error.data as Record<string, unknown>;
+          if (errorData.message && typeof errorData.message === 'string') {
+            errorMessage = errorData.message;
+          }
+        }
+      }
+
       const result: FileStatus = {
         filename: image.filename,
         success: false,
-        error: 'Failed to process image',
+        error: errorMessage,
         size: image.size,
         contentType: image.contentType,
       };
@@ -244,7 +266,7 @@ export default defineEventHandler(async (event: H3Event) => {
 
       const response: AddContentResponse = {
         success: false,
-        message: 'Failed to process image',
+        message: errorMessage,
         data: {
           totalFiles: 1,
           successfulFiles: 0,

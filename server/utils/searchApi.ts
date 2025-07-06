@@ -13,10 +13,10 @@ export async function callSearchApi(
   path: string,
   options: {
     method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-    body?: any;
+    body?: unknown;
     headers?: Record<string, string>;
-  } = {}
-): Promise<any> {
+  } = {},
+): Promise<unknown> {
   const runtimeConfig = useRuntimeConfig(event);
   const searchApiUrl = runtimeConfig.searchApiUrl;
   const searchApiKey = runtimeConfig.searchApiKey;
@@ -49,13 +49,27 @@ export async function callSearchApi(
     });
 
     return response;
-  } catch (error: any) {
-    console.error('Search API error:', error);
-    
+  } catch (error: unknown) {
+    const fetchError = error as {
+      status?: number;
+      statusText?: string;
+      message?: string;
+      data?: unknown;
+    };
+
+    console.error('Search API error:', {
+      url,
+      method: options.method || 'GET',
+      status: fetchError.status,
+      statusText: fetchError.statusText,
+      message: fetchError.message,
+      data: fetchError.data,
+    });
+
     // Use the reusable error handler
     handleApiError({
-      status: error.status || 500,
-      data: error.data
+      status: fetchError.status || 500,
+      data: fetchError.data,
     }, 'Search API');
   }
 }

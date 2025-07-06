@@ -310,8 +310,6 @@ const handleFileUpload = async (event: Event) => {
       },
     });
 
-    console.log('Upload response:', response);
-
     // Check if upload was successful
     const uploadResponse = response as {
       success: boolean;
