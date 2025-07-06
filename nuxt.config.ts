@@ -8,6 +8,9 @@ export default defineNuxtConfig({
     '@pinia-plugin-persistedstate/nuxt',
   ],
   ssr: false,
+  imports: {
+    dirs: ['~/utils'],
+  },
   devtools: { enabled: false },
   app: {
     head: {

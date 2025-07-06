@@ -85,3 +85,20 @@ export function calculateTimeDifference(date1: Date | string, date2: Date | stri
   const seconds = Math.floor((diff % (1000 * 60)) / 1000);
   return { days, hours, minutes, seconds };
 }
+
+export function cleanUrl(url: string) {
+  return url.replace(/\/\//g, '/');
+}
+
+export function getUrlFromVideoId(videoId: string): string | null {
+  if (videoId.includes('instagram')) {
+    return `https://www.instagram.com/reel/${videoId.split('/')[1]}`;
+  } else if (videoId.includes('youtube')) {
+    return `https://www.youtube.com/watch?v=${videoId.split('/')[1]}`;
+  }
+  return null;
+}
+
+export function firstLetterToUpperCase(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}

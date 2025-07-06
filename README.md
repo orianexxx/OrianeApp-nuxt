@@ -25,7 +25,8 @@ Welcome to the **Oriane App** repository. This project is a Nuxt 3 application b
 | [docs/AUDIT_REPORT.md](docs/AUDIT_REPORT.md) | Full technical audit report with C4 diagrams, module analysis, route inventory, database schema review and recommendations. |
 | [docs/CI_CD_SETUP.md](docs/CI_CD_SETUP.md) | CI/CD pipeline overview, GitHub Actions workflows, secrets configuration, deployment strategy, and semantic release guidelines. |
 | [docs/PERFORMANCE_OPTIMIZATIONS.md](docs/PERFORMANCE_OPTIMIZATIONS.md) | Comprehensive guide to build-time and runtime performance improvements, bundle analysis, and monitoring instructions. |
-| [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | Detailed observability, logging, tracing, and error-monitoring setup using Pino, OpenTelemetry, and Sentry. |
+|| [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | Detailed observability, logging, tracing, and error-monitoring setup using Pino, OpenTelemetry, and Sentry. |
+|| [docs/DEVOPS_DEPLOYMENT.md](docs/DEVOPS_DEPLOYMENT.md) | Complete DevOps and deployment pipeline documentation covering Dockerfile, GitHub Actions workflows, and production deployment. |
 
 ## ⚡ Quick start
 

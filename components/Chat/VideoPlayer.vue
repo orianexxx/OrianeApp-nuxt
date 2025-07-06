@@ -1,0 +1,155 @@
+<template>
+  <div class="video-wrapper relative bg-black30 dark:bg-white30">
+    <NuxtLink
+      :to="getUrlFromVideoId(video.video_id) || ''"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <UButton
+        class="absolute top-2 right-2 z-40 rounded-full cursor-pointer"
+        variant="ghost"
+        icon="i-hugeicons-link-square-02"
+      />
+    </NuxtLink>
+    <!-- Loading skeleton for thumbnail -->
+    <div
+      v-if="thumbnailLoading"
+      class="absolute inset-0 bg-neutral-700 flex items-center justify-center
+        overflow-hidden"
+    >
+      <!-- Shimmer effect -->
+      <div class="absolute inset-0 shimmer" />
+
+      <!-- Play button skeleton -->
+      <div
+        class="w-16 h-16 bg-neutral-600 rounded-full opacity-60 animate-pulse
+        flex items-center justify-center"
+      >
+        <div
+          class="w-0 h-0 border-l-[8px] border-l-white10 dark:border-l-black10
+          border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent ml-1"
+        />
+      </div>
+    </div>
+
+    <!-- Thumbnail (highest scored frame) -->
+    <img
+      v-show="!isPlaying && !thumbnailLoading"
+      :src="getVideoThumbnail(video)"
+      :alt="`${video.video_id} thumbnail`"
+      class="absolute inset-0 w-full h-full object-cover cursor-pointer"
+      @click="$emit('play')"
+      @error="$emit('thumbnailError')"
+      @load="$emit('thumbnailLoad')"
+    >
+
+    <!-- Play button overlay -->
+    <ChatPlayButton
+      v-if="!isPlaying && !thumbnailLoading"
+      @click="$emit('play')"
+    />
+
+    <video
+      v-show="isPlaying"
+      :key="video.video_id"
+      :src="video.video_path"
+      :poster="getVideoThumbnail(video)"
+      controls
+      preload="metadata"
+      muted
+      playsinline
+      class="w-full h-full object-cover"
+      @loadstart="$emit('videoLoadStart')"
+      @error="$emit('videoError')"
+      @play="$emit('videoPlay')"
+      @pause="$emit('videoPause')"
+    />
+
+    <!-- On hover it must dissapear the video overlay info -->
+    <div
+      v-if="!isPlaying"
+      class="absolute inset-0"
+      @mouseenter="isHovered = true"
+      @mouseleave="isHovered = false"
+    >
+      <ChatVideoOverlay
+        v-if="!isHovered"
+        :video="video"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+interface VideoResult {
+  video_id: string;
+  avg_score: number;
+  max_score: number;
+  video_path: string;
+  frames: Frame[];
+  responsed_in: number;
+}
+
+interface Frame {
+  id: string;
+  score: number;
+  frame_path: string;
+  payload: {
+    frame_second: number;
+    [key: string]: unknown;
+  };
+}
+
+defineProps<{
+  video: VideoResult;
+  isPlaying: boolean;
+  thumbnailLoading: boolean;
+}>();
+
+defineEmits([
+  'play',
+  'videoLoadStart',
+  'videoError',
+  'videoPlay',
+  'videoPause',
+  'thumbnailError',
+  'thumbnailLoad',
+]);
+
+const isHovered = ref(false);
+
+const getVideoThumbnail = (video: VideoResult): string => {
+  // Use the highest scored frame (first frame since they're sorted by score)
+  return video.frames[0]?.frame_path || '';
+};
+</script>
+
+<style scoped>
+.video-wrapper {
+  height: 350px; /* Most of the phone height for video */
+  position: relative;
+  overflow: hidden;
+}
+
+/* Shimmer effect for video loading */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0.1) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+</style>

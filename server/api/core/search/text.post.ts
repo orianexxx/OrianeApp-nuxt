@@ -3,6 +3,7 @@ import type { H3Event } from 'h3';
 import { z } from 'zod';
 import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { cleanUrl } from '~/utils';
 
 const TextSearchRequestSchema = z.object({
   prompt: z.string().min(1, 'Prompt is required'),
@@ -57,16 +58,6 @@ export default defineEventHandler(
       },
     });
 
-    const s3CredentialsForFrames = {
-      accessKeyId: s3.framesAccessKeyId || s3.accessKeyId,
-      secretAccessKey: s3.framesSecretAccessKey || s3.secretAccessKey,
-    };
-
-    const s3ClientFrames = new S3Client({
-      region: s3.region,
-      credentials: s3CredentialsForFrames,
-    });
-
     if (!searchApiUrl) {
       throw createError({
         statusCode: 500,
@@ -97,7 +88,7 @@ export default defineEventHandler(
     try {
       // Call external search API
       const response = await $fetch<SearchResult[]>(
-        `${searchApiUrl}/search-by/text/`,
+        cleanUrl(`${searchApiUrl}/search-by/text/`),
         {
           method: 'POST',
           headers: {
@@ -121,7 +112,11 @@ export default defineEventHandler(
       // Group by platform/video_code
       const groupedResults = new Map<string, SearchResult[]>();
       for (const result of validatedResponse) {
-        const payload = result.payload as { platform: string; video_code: string; [key: string]: unknown };
+        const payload = result.payload as {
+          platform: string;
+          video_code: string;
+          [key: string]: unknown;
+        };
         const videoId = `${payload.platform}/${payload.video_code}`;
         if (!groupedResults.has(videoId)) {
           groupedResults.set(videoId, []);
@@ -135,7 +130,11 @@ export default defineEventHandler(
       ).map(async ([videoId, frames]) => {
         // Filter out frames missing required fields
         const validFrames = frames.filter((frame) => {
-          const p = frame.payload as Partial<{ frame_number: unknown; frame_second: unknown; path: unknown }>;
+          const p = frame.payload as Partial<{
+            frame_number: unknown;
+            frame_second: unknown;
+            path: unknown;
+          }>;
           return (
             typeof p.frame_number === 'number'
             && typeof p.frame_second === 'number'
@@ -178,7 +177,7 @@ export default defineEventHandler(
               ResponseContentType: 'image/png',
             });
             const framePath = await getSignedUrl(
-              s3ClientFrames,
+              s3Client,
               frameCmd,
               { expiresIn: 3600 },
             );

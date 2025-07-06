@@ -59,6 +59,11 @@
       "placeholder": "Search for any video with a text prompt"
     }
   },
+  "chat": {
+    "header": {
+      "title": "Text Search for \"{searchQuery}\""
+    }
+  },
   "account": {
     "title": "My account",
     "firstName": "First name",

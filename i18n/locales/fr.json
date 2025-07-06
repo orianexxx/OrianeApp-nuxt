@@ -59,6 +59,11 @@
       "placeholder": "Recherchez n'importe quelle vidéo avec un texte"
     }
   },
+  "chat": {
+    "header": {
+      "title": "Recherche de texte pour \"{searchQuery}\""
+    }
+  },
   "account": {
     "title": "Mon compte",
     "firstName": "Prénom",

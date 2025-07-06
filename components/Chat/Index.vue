@@ -2,67 +2,13 @@
   <UContainer class="min-h-screen">
     <NuxtLayout name="header">
       <div class="flex items-center justify-between p-4">
-        <h1 class="text-white font-semibold">
+        <h1 class="font-semibold">
           Text Search for "{{ searchQuery }}"
         </h1>
       </div>
     </NuxtLayout>
 
-    <!-- Cool Loading Animation -->
-    <div
-      v-if="isSearching"
-      class="flex flex-col items-center justify-center min-h-[60vh]"
-    >
-      <div class="relative">
-        <!-- Main loader circle -->
-        <div
-          class="w-24 h-24 border-4 border-white/20 border-t-white rounded-full
-            animate-spin"
-        />
-
-        <!-- Inner pulsing circle -->
-        <div class="absolute inset-0 w-24 h-24 flex items-center justify-center">
-          <div class="w-12 h-12 bg-white/10 rounded-full animate-pulse" />
-        </div>
-
-        <!-- Orbiting dots -->
-        <div
-          class="absolute inset-0 w-24 h-24 animate-spin"
-          style="animation-duration: 3s;"
-        >
-          <div
-            class="absolute w-2 h-2 bg-white rounded-full top-0 left-1/2 transform
-            -translate-x-1/2"
-          />
-          <div
-            class="absolute w-2 h-2 bg-white/60 rounded-full bottom-0 left-1/2 transform
-              -translate-x-1/2"
-          />
-          <div
-            class="absolute w-2 h-2 bg-white/40 rounded-full left-0 top-1/2 transform
-            -translate-y-1/2"
-          />
-          <div
-            class="absolute w-2 h-2 bg-white/80 rounded-full right-0 top-1/2 transform
-            -translate-y-1/2"
-          />
-        </div>
-      </div>
-
-      <!-- Loading text -->
-      <div class="mt-8 text-center">
-        <h2 class="text-white text-2xl mb-2">
-          Searching videos...
-        </h2>
-        <p class="text-white/60 animate-pulse">
-          {{ loadingMessage }}
-        </p>
-      </div>
-    </div>
-
-    <!-- Search Results -->
     <ChatSearchResults
-      v-else
       ref="searchResults"
       :query="searchQuery"
     />

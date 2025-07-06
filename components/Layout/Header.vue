@@ -53,7 +53,7 @@
         class="absolute top-3 left-10 z-50 p-2 shadow shadow-black10
           dark:shadow-white10 rounded-2xl transition-all duration-300 ease-in-out
           bg-white dark:bg-black"
-        :class="ui.isSidebarOpen ? 'ml-36' : 'ml-0'"
+        :class="ui.isSidebarOpen ? 'ml-32' : 'ml-0'"
       >
         <div class="flex items-center justify-between w-full space-x-3 px-1">
           <LayoutLogo class="p-2" />

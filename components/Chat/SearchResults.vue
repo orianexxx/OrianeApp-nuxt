@@ -1,152 +1,58 @@
 <template>
-  <div class="search-results-container bg-black min-h-screen p-4">
+  <div class="w-full min-h-screen p-4">
     <!-- Error state -->
-    <div
+    <ChatErrorState
       v-if="error"
-      class="flex items-center justify-center h-64"
-    >
-      <p class="text-red-400">
-        {{ error }}
-      </p>
-    </div>
+      :error="error"
+    />
 
-    <!-- Results grid -->
+    <!-- Loading skeleton -->
+    <ChatSearchSkeleton
+      v-else-if="isLoading"
+      :phone-width="phoneWidth"
+      :phone-height="phoneHeight"
+      :num-columns="numColumns"
+    />
+
+    <!-- Results grid - simplified condition -->
     <div
-      v-else-if="videos.length > 0"
-      class="grid gap-4 justify-items-center"
+      v-else-if="!isLoading && videos.length > 0"
+      class="grid gap-4 justify-items-center results-grid"
       :style="gridStyles"
     >
-      <div
-        v-for="video in videos"
-        :key="video.video_id"
-        class="phone-container bg-black border border-white/20 rounded-2xl
-          overflow-hidden shadow-lg"
-        :style="phoneStyles"
+      <TransitionGroup
+        name="card-reveal"
+        tag="div"
+        class="contents"
+        appear
       >
-        <!-- Video display -->
-        <div class="video-wrapper relative bg-neutral-800">
-          <!-- Loading skeleton for thumbnail -->
-          <div
-            v-if="thumbnailLoading[video.video_id]"
-            class="absolute inset-0 bg-neutral-700 animate-pulse flex items-center justify-center"
-          >
-            <div class="text-white/50 text-sm">
-              Loading...
-            </div>
-          </div>
-
-          <!-- Thumbnail (highest scored frame) -->
-          <img
-            v-show="!videoPlaying[video.video_id] && !thumbnailLoading[video.video_id]"
-            :src="getVideoThumbnail(video)"
-            :alt="`${video.video_id} thumbnail`"
-            class="absolute inset-0 w-full h-full object-cover cursor-pointer"
-            @click="playVideo(video)"
-            @error="onThumbnailError(video)"
-            @load="onThumbnailLoad(video)"
-          >
-
-          <!-- Play button overlay -->
-          <div
-            v-if="!videoPlaying[video.video_id] && !thumbnailLoading[video.video_id]"
-            class="absolute inset-0 flex items-center justify-center cursor-pointer z-10"
-            @click="playVideo(video)"
-          >
-            <div class="bg-black/50 rounded-full p-4 hover:bg-black/70 transition-colors">
-              <svg
-                class="w-8 h-8 text-white"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </div>
-          </div>
-
-          <video
-            v-show="videoPlaying[video.video_id]"
-            :key="video.video_id"
-            :src="video.video_path"
-            :poster="getVideoThumbnail(video)"
-            controls
-            preload="metadata"
-            muted
-            playsinline
-            class="w-full h-full object-cover"
-            @loadstart="onVideoLoadStart"
-            @error="onVideoError"
-            @play="onVideoPlay(video)"
-            @pause="onVideoPause(video)"
-          />
-
-          <!-- Video overlay info -->
-          <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3">
-            <div class="text-white text-xs space-y-1">
-              <div class="flex justify-between">
-                <span class="font-medium">{{ video.video_id.split('/')[0] }}</span>
-                <span class="text-white/70">{{ video.max_score.toFixed(2) }}</span>
-              </div>
-              <div class="text-white/60">
-                {{ video.frames.length }} frame{{ video.frames.length !== 1 ? 's' : '' }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Frame thumbnails -->
-        <div class="frames-grid p-2 bg-neutral-900/50">
-          <div class="grid grid-cols-3 gap-1">
-            <div
-              v-for="(frame, index) in video.frames.slice(0, 6)"
-              :key="frame.id"
-              class="relative group cursor-pointer h-12 bg-neutral-700 rounded overflow-hidden"
-              @click="seekToFrame(video, frame)"
-            >
-              <!-- Frame loading skeleton -->
-              <div
-                v-if="frameLoading[frame.id]"
-                class="absolute inset-0 bg-neutral-600 animate-pulse flex items-center justify-center"
-              >
-                <div class="w-3 h-3 bg-neutral-500 rounded-full animate-bounce" />
-              </div>
-
-              <img
-                v-show="!frameLoading[frame.id]"
-                :src="frame.frame_path"
-                :alt="`Frame ${index + 1}`"
-                class="w-full h-full object-cover group-hover:opacity-80 transition-opacity"
-                @error="onFrameImageError(frame, $event)"
-                @load="onFrameImageLoad(frame)"
-              >
-
-              <!-- Hover overlay -->
-              <div class="absolute inset-0 bg-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity" />
-
-              <!-- Score overlay -->
-              <div class="absolute top-1 right-1 bg-black/80 text-white text-xs px-1 py-0.5 rounded text-[10px]">
-                {{ frame.score.toFixed(2) }}
-              </div>
-            </div>
-          </div>
-          <div
-            v-if="video.frames.length > 6"
-            class="text-center mt-1"
-          >
-            <span class="text-white/50 text-xs">+{{ video.frames.length - 6 }} more frames</span>
-          </div>
-        </div>
-      </div>
+        <ChatVideoCard
+          v-for="(video, index) in visibleVideos"
+          :key="video.video_id"
+          :video="video"
+          :video-playing="videoPlaying[video.video_id] || false"
+          :thumbnail-loading="thumbnailLoading[video.video_id] || false"
+          :frame-loading="frameLoading"
+          :phone-width="phoneWidth"
+          :phone-height="phoneHeight"
+          :data-index="index"
+          class="card-item"
+          @play="playVideo"
+          @video-load-start="onVideoLoadStart"
+          @video-error="onVideoError"
+          @video-play="onVideoPlay"
+          @video-pause="onVideoPause"
+          @thumbnail-error="onThumbnailError"
+          @thumbnail-load="onThumbnailLoad"
+          @seek-to-frame="seekToFrame"
+          @frame-error="onFrameImageError"
+          @frame-load="onFrameImageLoad"
+        />
+      </TransitionGroup>
     </div>
 
     <!-- No results -->
-    <div
-      v-else
-      class="flex items-center justify-center h-64"
-    >
-      <p class="text-white/70">
-        No videos found for your search.
-      </p>
-    </div>
+    <ChatEmptyState v-else-if="!isLoading && searchCompleted && videos.length === 0" />
   </div>
 </template>
 
@@ -157,7 +63,7 @@ interface Frame {
   frame_path: string;
   payload: {
     frame_second: number;
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 
@@ -170,13 +76,33 @@ interface VideoResult {
   responsed_in: number;
 }
 
-const props = defineProps<{
+defineProps<{
   query?: string;
 }>();
 
 const videos = ref<VideoResult[]>([]);
+const visibleVideoCount = ref(0);
 const isLoading = ref(false);
 const error = ref<string | null>(null);
+const searchCompleted = ref(false);
+
+// Add watchers for debugging
+watch(videos, (newVideos) => {
+  console.log('🎬 Videos state changed:', newVideos.length, 'videos');
+  console.log('🎬 First video:', newVideos[0]);
+}, { deep: true });
+
+watch(isLoading, (newLoading) => {
+  console.log('⏳ Loading state changed:', newLoading);
+});
+
+watch(searchCompleted, (newCompleted) => {
+  console.log('✅ Search completed state changed:', newCompleted);
+});
+
+watch(error, (newError) => {
+  console.log('❌ Error state changed:', newError);
+});
 const videoPlaying = ref<Record<string, boolean>>({});
 const frameLoading = ref<Record<string, boolean>>({});
 const thumbnailLoading = ref<Record<string, boolean>>({});
@@ -192,17 +118,64 @@ const gridStyles = computed(() => ({
   gap: '16px',
 }));
 
-const phoneStyles = computed(() => ({
-  width: `${phoneWidth}px`,
-  height: `${phoneHeight}px`,
+// Debug computed to track current state
+const debugState = computed(() => ({
+  isLoading: isLoading.value,
+  hasVideos: videos.value.length > 0,
+  videoCount: videos.value.length,
+  searchCompleted: searchCompleted.value,
+  hasError: !!error.value,
+  shouldShowSkeleton: isLoading.value,
+  shouldShowResults: !isLoading.value && videos.value.length > 0,
+  shouldShowEmpty: !isLoading.value
+    && searchCompleted.value && videos.value.length === 0,
 }));
+
+watch(debugState, (newState) => {
+  console.log('🐛 Debug state:', newState);
+}, { deep: true });
+
+// Computed property for staggered video reveal
+const visibleVideos = computed(() => {
+  return videos.value.slice(0, visibleVideoCount.value);
+});
+
+// Start staggered reveal when videos are loaded
+watch(videos, async (newVideos) => {
+  if (newVideos.length > 0 && !isLoading.value) {
+    await startStaggeredReveal();
+  }
+});
+
+const startStaggeredReveal = async () => {
+  visibleVideoCount.value = 0;
+  const totalVideos = videos.value.length;
+
+  // Dynamic timing based on number of videos
+  const baseDelay = 80; // Base delay in ms
+  const maxDelay = 120; // Maximum delay for many videos
+  const minDelay = 60; // Minimum delay for few videos
+
+  // Calculate adaptive delay
+  let revealDelay = baseDelay;
+  if (totalVideos > 10) {
+    revealDelay = Math.max(minDelay, baseDelay - (totalVideos - 10) * 2);
+  } else if (totalVideos < 5) {
+    revealDelay = Math.min(maxDelay, baseDelay + 20);
+  }
+
+  for (let i = 0; i < totalVideos; i++) {
+    await new Promise(resolve => setTimeout(resolve, revealDelay));
+    visibleVideoCount.value = i + 1;
+  }
+};
 
 const fetchVideos = async (searchQuery: string) => {
   if (!searchQuery?.trim()) return;
 
-  console.log('Starting search for:', searchQuery);
   isLoading.value = true;
   error.value = null;
+  searchCompleted.value = false;
   videos.value = []; // Clear previous results
 
   try {
@@ -217,9 +190,6 @@ const fetchVideos = async (searchQuery: string) => {
         limit: 50,
       },
     });
-
-    console.log('Search response received:', response);
-    console.log('Number of videos:', response?.length || 0);
 
     // Initialize video playing states
     const playingStates: Record<string, boolean> = {};
@@ -238,23 +208,21 @@ const fetchVideos = async (searchQuery: string) => {
     frameLoading.value = frameLoadingStates;
     thumbnailLoading.value = thumbLoadingStates;
     videos.value = response || [];
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Failed to fetch videos:', err);
-    error.value = err.message || 'Failed to search videos';
+    error.value = err instanceof Error ? err.message : 'Failed to search videos';
   } finally {
     isLoading.value = false;
+    searchCompleted.value = true;
   }
-};
-
-const getVideoThumbnail = (video: VideoResult): string => {
-  // Use the highest scored frame (first frame since they're sorted by score)
-  return video.frames[0]?.frame_path || '';
 };
 
 const playVideo = (video: VideoResult) => {
   videoPlaying.value[video.video_id] = true;
   nextTick(() => {
-    const videoElement = document.querySelector(`video[src="${video.video_path}"]`) as HTMLVideoElement;
+    const videoElement = document.querySelector(
+      `video[src="${video.video_path}"]`,
+    ) as HTMLVideoElement;
     if (videoElement) {
       videoElement.play().catch((err) => {
         console.error('Error playing video:', err);
@@ -270,7 +238,9 @@ const seekToFrame = (video: VideoResult, frame: Frame) => {
   }
 
   setTimeout(() => {
-    const videoElement = document.querySelector(`video[src="${video.video_path}"]`) as HTMLVideoElement;
+    const videoElement = document.querySelector(
+      `video[src="${video.video_path}"]`,
+    ) as HTMLVideoElement;
     if (videoElement && frame.payload.frame_second) {
       videoElement.currentTime = frame.payload.frame_second;
       if (videoElement.paused) {
@@ -294,7 +264,7 @@ const onVideoPlay = (video: VideoResult) => {
   videoPlaying.value[video.video_id] = true;
 };
 
-const onVideoPause = (video: VideoResult) => {
+const onVideoPause = () => {
   // Keep video playing state true even when paused
   // so the controls remain visible
 };
@@ -348,46 +318,99 @@ defineExpose({
 </script>
 
 <style scoped>
-.phone-container {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* Fade transition for main states */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
 }
 
-.phone-container:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 
-.video-wrapper {
-  height: 350px; /* Most of the phone height for video */
-  position: relative;
-  overflow: hidden;
+/* Card animations */
+.card-enter-active {
+  animation: cardEnter 0.6s ease-out forwards;
 }
 
-.frames-grid {
-  height: 95px; /* Remaining height for frame thumbnails */
-  overflow-y: auto;
+.card-leave-active {
+  animation: cardLeave 0.4s ease-in forwards;
 }
 
-.frames-grid::-webkit-scrollbar {
-  width: 4px;
+.card-enter-from {
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
 }
 
-.frames-grid::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
+.card-leave-to {
+  opacity: 0;
+  transform: translateY(-20px) scale(0.95);
 }
 
-.frames-grid::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 2px;
-}
-
-.frames-grid::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.5);
-}
-
-@media (max-width: 768px) {
-  .search-results-container {
-    padding: 8px;
+@keyframes cardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
   }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cardLeave {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+}
+
+/* Card reveal animations for staggered effect */
+.card-reveal-enter-active {
+  transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card-reveal-leave-active {
+  transition: all 0.3s ease-in;
+}
+
+.card-reveal-enter-from {
+  opacity: 0;
+  transform: translateY(30px) scale(0.9);
+  filter: blur(4px);
+}
+
+.card-reveal-leave-to {
+  opacity: 0;
+  transform: translateY(-20px) scale(0.95);
+}
+
+/* Ensure card items have proper transitions */
+.card-item {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Results grid */
+.results-grid {
+  position: relative;
+}
+
+/* Smooth appear animation for the grid container */
+.results-grid.fade-enter-active {
+  transition: opacity 0.4s ease;
+}
+
+.results-grid.fade-enter-from {
+  opacity: 0;
 }
 </style>
