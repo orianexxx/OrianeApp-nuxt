@@ -7,19 +7,18 @@
     >
       <UIcon
         name="i-hugeicons-search-02"
-        class="w-8 h-8 text-gray-400"
+        class="w-8 h-8"
       />
     </div>
 
     <!-- Main message -->
     <h3 class="text-lg font-medium mb-2">
-      No videos found
+      {{ $t('chat.emptyState.title') }}
     </h3>
 
     <!-- Helpful text -->
     <p class="opacity-70 max-w-md">
-      Try adjusting your search terms or explore different keywords
-      to find relevant video content.
+      {{ $t('chat.emptyState.description') }}
     </p>
 
     <!-- Search suggestions -->

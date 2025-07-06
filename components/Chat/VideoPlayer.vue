@@ -18,8 +18,8 @@
     <!-- Loading skeleton for thumbnail -->
     <div
       v-if="thumbnailLoading"
-      class="absolute inset-0 bg-neutral-700 flex items-center justify-center
-        overflow-hidden"
+      class="absolute inset-0 bg-black10 dark:bg-white10
+        flex items-center justify-center overflow-hidden"
     >
       <!-- Shimmer effect -->
       <div class="absolute inset-0 shimmer" />
@@ -30,7 +30,7 @@
           animate-pulse flex items-center justify-center"
       >
         <div
-          class="w-0 h-0 border-l-[8px] border-white20 dark:border-black20
+          class="w-0 h-0 border-l-[8px] border-l-black10 dark:border-l-white10
           border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent ml-1"
         />
       </div>
