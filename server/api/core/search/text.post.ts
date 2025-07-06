@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { cleanUrl } from '~/utils';
+import { handleApiError } from '~/server/utils/handleApiError';
 
 const TextSearchRequestSchema = z.object({
   prompt: z.string().min(1, 'Prompt is required'),
@@ -36,6 +37,14 @@ type GroupedSearchResult = {
 
 export default defineEventHandler(
   async (event: H3Event): Promise<GroupedSearchResult[]> => {
+    // Authentication guard - check if user is authenticated
+    if (!event.context.auth) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'Unauthorized: Authentication required',
+      });
+    }
+
     const runtimeConfig = useRuntimeConfig(event);
     const searchApiUrl = runtimeConfig.searchApiUrl;
     const searchApiKey = runtimeConfig.searchApiKey;
@@ -204,18 +213,11 @@ export default defineEventHandler(
       return results;
     } catch (error: unknown) {
       console.error('Search API error:', error);
-      if ((error as { status?: number }).status === 422) {
-        throw createError({
-          statusCode: 422,
-          statusMessage: 'Validation error from search API',
-          data: (error as { data?: unknown }).data,
-        });
-      }
-      throw createError({
-        statusCode: (error as { status?: number }).status || 500,
-        statusMessage:
-          (error as { statusText?: string }).statusText || 'Failed to search content',
-      });
+
+      handleApiError({
+        status: (error as { status?: number }).status || 500,
+        data: (error as { data?: unknown }).data,
+      }, 'Text Search API');
     }
   },
 );

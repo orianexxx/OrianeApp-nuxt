@@ -1,5 +1,5 @@
 import type { Pool, QueryResultRow } from 'pg';
-import { query, transaction } from './connection';
+import { query, transaction } from '~/server/database/connection';
 
 /**
  * DBClient provides basic CRUD operations and raw SQL querying.

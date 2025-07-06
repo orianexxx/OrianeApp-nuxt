@@ -69,6 +69,32 @@ This application uses a dual-bucket setup for AWS S3 storage:
 
 The frames bucket uses dedicated credentials to ensure proper access to the `oriane-frames` S3 bucket. If the frames-specific credentials are not provided, the application will fall back to using the main bucket credentials.
 
+## 📂 API Usage Examples
+
+### Retrieve Content by ID
+
+Use the following `curl` command to retrieve content by its ID:
+
+```bash
+curl -X GET "http://localhost:3000/api/core/content/{id}" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+Replace `{id}` with the content ID and `YOUR_ACCESS_TOKEN` with your actual access token.
+
+### Upload Content Files
+
+Use the following `curl` command to upload content files:
+
+```bash
+curl -X POST "http://localhost:3000/api/core/content/add" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -F "files=@/path/to/your/file1.jpg" \
+  -F "files=@/path/to/your/file2.mp4"
+```
+
+Replace `/path/to/your/file1.jpg` and `/path/to/your/file2.mp4` with the paths to your files and `YOUR_ACCESS_TOKEN` with your actual access token.
+
 ---
 
 Happy shipping! 🚀

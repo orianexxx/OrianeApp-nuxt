@@ -1,7 +1,7 @@
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import { getHeader, sendError } from 'h3';
 import type { H3Event } from 'h3';
-import { dbClient } from '../database/client';
+import { dbClient } from '~/server/database/client';
 
 const config = useRuntimeConfig();
 
