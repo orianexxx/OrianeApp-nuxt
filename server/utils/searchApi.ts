@@ -45,7 +45,7 @@ export async function callSearchApi(
     const response = await $fetch(url, {
       method: options.method || 'GET',
       headers,
-      body: options.body,
+      body: options.body as BodyInit | Record<string, unknown> | null | undefined,
     });
 
     return response;
