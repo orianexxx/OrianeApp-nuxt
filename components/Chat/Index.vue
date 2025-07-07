@@ -6,7 +6,7 @@
           v-if="searchType === 'text'"
           class="font-semibold"
         >
-          {{ $t('chat.header.textSearchFor', { searchQuery: searchQuery }) }}
+          {{ $t('chat.header.textSearchFor', { searchQuery }) }}
         </h1>
         <h1
           v-if="searchType === 'image'"
@@ -16,13 +16,13 @@
             :src="imageId"
             class="w-10 h-10 rounded-full"
           /> -->
-          {{ $t('chat.header.imageSearchFor', { searchQuery: searchQuery }) }}
+          {{ $t('chat.header.imageSearch') }}
         </h1>
         <h1
           v-if="searchType === 'video'"
           class="font-semibold"
         >
-          {{ $t('chat.header.videoSearchFor', { searchQuery: searchQuery }) }}
+          {{ $t('chat.header.videoSearch') }}
         </h1>
       </div>
     </NuxtLayout>

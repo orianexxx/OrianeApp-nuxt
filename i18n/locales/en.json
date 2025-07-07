@@ -71,8 +71,8 @@
     "header": {
       "title": "Visual Search",
       "textSearchFor": "Text semantic search for \"{searchQuery}\"",
-      "imageSearchFor": "Image visual search",
-      "videoSearchFor": "Video visual search"
+      "imageSearch": "Image visual search",
+      "videoSearch": "Video visual search"
     },
     "emptyState": {
       "title": "No videos found",

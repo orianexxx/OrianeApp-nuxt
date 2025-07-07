@@ -1,6 +1,6 @@
 import { defineEventHandler, createError, getRouterParam } from 'h3';
 import type { H3Event } from 'h3';
-import { ContentItemSchema } from '~/server/api/schemas/content';
+import { ContentItemSchema } from '~/server/schemas/content';
 import { cleanUrl } from '~/utils';
 
 /**
@@ -184,7 +184,7 @@ export default defineEventHandler(async (event: H3Event) => {
           'Content-Type': 'application/json',
           'X-API-Key': searchApiKey,
         },
-      }
+      },
     );
 
     // Validate response with ContentItemSchema
@@ -201,7 +201,7 @@ export default defineEventHandler(async (event: H3Event) => {
     // Handle specific error types
     if (error instanceof Error) {
       const apiError = error as { statusCode?: number; status?: number; data?: unknown };
-      
+
       // Handle 404 errors
       if (apiError.statusCode === 404 || apiError.status === 404) {
         throw createError({
@@ -209,7 +209,7 @@ export default defineEventHandler(async (event: H3Event) => {
           statusMessage: 'Content not found',
         });
       }
-      
+
       // Handle 401 errors
       if (apiError.statusCode === 401 || apiError.status === 401) {
         throw createError({
@@ -217,7 +217,7 @@ export default defineEventHandler(async (event: H3Event) => {
           statusMessage: 'Unauthorized access to content',
         });
       }
-      
+
       // Handle other known status codes
       if (apiError.statusCode || apiError.status) {
         throw createError({

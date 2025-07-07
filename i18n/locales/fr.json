@@ -71,8 +71,8 @@
     "header": {
       "title": "Recherche visuelle",
       "textSearchFor": "Recherche sémantique de texte pour \"{searchQuery}\"",
-      "imageSearchFor": "Recherche visuelle d'image",
-      "videoSearchFor": "Recherche visuelle de vidéo"
+      "imageSearch": "Recherche visuelle d'image",
+      "videoSearch": "Recherche visuelle de vidéo"
     },
     "emptyState": {
       "title": "Aucune vidéo trouvée",

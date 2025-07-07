@@ -54,7 +54,8 @@
       <!-- Search button -->
       <CommonBtnGray
         :icon="isSearching ? 'i-hugeicons-loading-03' : 'i-hugeicons-arrow-up-02'"
-        :disabled="(!searchQuery.trim() && uploadedFiles.length === 0) || isSearching"
+        :disabled="(!searchQuery.trim() && uploadedFiles.length === 0)
+          || isSearching || isUploading"
         :class="{ 'animate-spin': isSearching }"
         @click="handleSearch"
       />

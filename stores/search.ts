@@ -1,4 +1,4 @@
-import type { SearchResultItem } from '~/server/api/schemas/search';
+import type { SearchResultItem } from '~/server/schemas/search';
 
 export const useSearchStore = defineStore('oriane.search', {
   persist: true,

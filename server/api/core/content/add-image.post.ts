@@ -2,7 +2,7 @@ import { defineEventHandler, createError, getHeader } from 'h3';
 import type { H3Event } from 'h3';
 import { parseMultipart } from '~/server/utils/multipart';
 import { callSearchApi } from '~/server/utils/searchApi';
-import type { AddContentResponse, FileStatus } from '~/server/api/schemas/content';
+import type { AddContentResponse, FileStatus } from '~/server/schemas/content';
 
 /**
  * @openapi
