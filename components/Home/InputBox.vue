@@ -346,7 +346,10 @@ const handleFileUpload = async (event: Event) => {
 
   // Additional check: if file is still too large after compression, show error
   if (fileToUpload.size > 8 * 1024 * 1024) { // 8MB limit after compression
-    console.error('File still too large after compression:', fileToUpload.size, 'bytes');
+    console.error('File still too large after compression:',
+      fileToUpload.size,
+      'bytes',
+    );
     // You could show a toast notification here
     return;
   }
@@ -428,7 +431,8 @@ const handleFileUpload = async (event: Event) => {
     if (error && typeof error === 'object' && 'status' in error) {
       const status = (error as { status: number }).status;
       if (status === 413) {
-        errorMessage = 'File too large for upload. Please try a smaller image or compress it further. Maximum size is 8MB.';
+        errorMessage = `File too large for upload.
+          Please try a smaller image or compress it further. Maximum size is 8MB.`;
       } else if (status >= 500) {
         errorMessage = 'Server error. Please try again later.';
       } else if (status === 401) {

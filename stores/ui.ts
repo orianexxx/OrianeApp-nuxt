@@ -22,9 +22,16 @@ export const useUIStore = defineStore('oriane.ui', {
   actions: {
     rerender() {
       this.key++;
+      return this.key;
     },
     toggleSidebar() {
       this.isSidebarOpen = !this.isSidebarOpen;
+      return this.isSidebarOpen;
+    },
+    toggleTheme() {
+      this.isDark = !this.isDark;
+      useColorMode().preference = this.isDark ? 'dark' : 'light';
+      return useColorMode().preference;
     },
   },
 });

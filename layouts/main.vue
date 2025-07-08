@@ -24,7 +24,7 @@
 const route = useRoute();
 const { ui } = useStore();
 
-const handleKeydown = (event: KeyboardEvent) => {
+const triggerSidebar = (event: KeyboardEvent) => {
   if (event.ctrlKey && event.code === 'Space') {
     event.preventDefault();
     event.stopPropagation();
@@ -32,12 +32,22 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 };
 
+const triggerTheme = (event: KeyboardEvent) => {
+  if (event.ctrlKey && event.code === 'KeyL') {
+    event.preventDefault();
+    event.stopPropagation();
+    ui.toggleTheme();
+  }
+};
+
 onMounted(() => {
-  document.addEventListener('keydown', handleKeydown);
+  document.addEventListener('keydown', triggerSidebar);
+  document.addEventListener('keydown', triggerTheme);
 });
 
 onBeforeUnmount(() => {
-  document.removeEventListener('keydown', handleKeydown);
+  document.removeEventListener('keydown', triggerSidebar);
+  document.removeEventListener('keydown', triggerTheme);
 });
 </script>
 
