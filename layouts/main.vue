@@ -40,14 +40,24 @@ const triggerTheme = (event: KeyboardEvent) => {
   }
 };
 
+const triggerNewSearch = (event: KeyboardEvent) => {
+  if (event.ctrlKey && event.code === 'KeyN') {
+    event.preventDefault();
+    event.stopPropagation();
+    navigateTo('/');
+  }
+};
+
 onMounted(() => {
   document.addEventListener('keydown', triggerSidebar);
   document.addEventListener('keydown', triggerTheme);
+  document.addEventListener('keydown', triggerNewSearch);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', triggerSidebar);
   document.removeEventListener('keydown', triggerTheme);
+  document.removeEventListener('keydown', triggerNewSearch);
 });
 </script>
 
