@@ -23,6 +23,22 @@
 <script setup lang="ts">
 const route = useRoute();
 const { ui } = useStore();
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.ctrlKey && event.code === 'Space') {
+    event.preventDefault();
+    event.stopPropagation();
+    ui.toggleSidebar();
+  }
+};
+
+onMounted(() => {
+  document.addEventListener('keydown', handleKeydown);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handleKeydown);
+});
 </script>
 
 <style scoped>
