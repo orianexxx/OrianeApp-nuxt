@@ -292,8 +292,9 @@ async function processSingleVideo(
 ): Promise<FileStatus> {
   // Build FormData for single video upload
   const formData = new FormData();
-  const blob = new Blob([video.data], { type: video.contentType });
-  formData.append('file', blob, video.filename);
+  // Use File instead of Blob for Bun compatibility
+  const file = new File([video.data], video.filename, { type: video.contentType });
+  formData.append('file', file);
 
   // Call the search API for single video upload
   const response = await callSearchApi(event, `/add-content/video/${userId}`, {

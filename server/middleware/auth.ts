@@ -21,6 +21,9 @@ const PUBLIC_API_ROUTES = [
   '/api/app/auth/confirm-email',
   '/api/app/auth/forgot-password',
   '/api/app/auth/refresh-token',
+  '/api/test/search-api-debug',
+  '/api/test/env-check',
+  '/api/test/upload-test',
 ];
 
 export default defineEventHandler(async (event: H3Event) => {

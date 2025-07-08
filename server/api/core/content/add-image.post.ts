@@ -369,8 +369,9 @@ async function processSingleImage(
 
   // Build FormData for single image upload
   const formData = new FormData();
-  const blob = new Blob([image.data], { type: image.contentType });
-  formData.append('file', blob, image.filename);
+  // Use File instead of Blob for Bun compatibility
+  const file = new File([image.data], image.filename, { type: image.contentType });
+  formData.append('file', file);
 
   // Debug logging
   console.log('Image upload details:', {
@@ -378,8 +379,8 @@ async function processSingleImage(
     contentType: image.contentType,
     size: image.size,
     userId,
-    blobSize: blob.size,
-    blobType: blob.type,
+    blobSize: file.size,
+    blobType: file.type,
   });
 
   // Debug FormData contents
@@ -394,8 +395,8 @@ async function processSingleImage(
 
   console.log('Calling search API...');
   console.log('FormData details for search API:');
-  console.log('  - Image blob size:', blob.size);
-  console.log('  - Image blob type:', blob.type);
+  console.log('  - Image blob size:', file.size);
+  console.log('  - Image blob type:', file.type);
   console.log('  - Image filename:', image.filename);
 
   // Call the search API for single image upload

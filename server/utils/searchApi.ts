@@ -44,7 +44,7 @@ export async function callSearchApi(
   }
 
   const url = cleanUrl(`${searchApiUrl}${path}`);
-  const headers = {
+  const headers: Record<string, string> = {
     'X-API-Key': searchApiKey,
     ...options.headers,
   };
@@ -59,13 +59,31 @@ export async function callSearchApi(
       bodyType: options.body ? typeof options.body : 'none',
     });
 
-    const response = await $fetch(url, {
-      method: options.method || 'GET',
-      headers,
-      body: options.body as BodyInit | Record<string, unknown> | null | undefined,
-    });
-
-    return response;
+    // Use Bun's native fetch for FormData (multipart) requests
+    if (typeof FormData !== 'undefined' && options.body instanceof FormData) {
+      // Remove Content-Type if present (let fetch set it)
+      if ('Content-Type' in headers) {
+        delete headers['Content-Type'];
+      }
+      const response = await fetch(url, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body,
+      });
+      // Try to parse as JSON, fallback to text
+      try {
+        return await response.json();
+      } catch {
+        return await response.text();
+      }
+    } else {
+      const response = await $fetch(url, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body as BodyInit | Record<string, unknown> | null | undefined,
+      });
+      return response;
+    }
   } catch (error: unknown) {
     const fetchError = error as {
       status?: number;

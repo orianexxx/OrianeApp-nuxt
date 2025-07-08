@@ -1,17 +1,11 @@
-import { defineEventHandler, createError } from 'h3';
+import { defineEventHandler } from 'h3';
 import type { H3Event } from 'h3';
 import { callSearchApi } from '~/server/utils/searchApi';
 
 export default defineEventHandler(async (event: H3Event) => {
   try {
-    // Get user ID from context
-    const userId = event.context.auth?.user?.id;
-    if (!userId) {
-      throw createError({
-        statusCode: 401,
-        statusMessage: 'Authentication required',
-      });
-    }
+    // For testing purposes, use a test user ID
+    const userId = 'test-user-123';
 
     console.log('=== Search API Debug Test ===');
     console.log('User ID:', userId);
