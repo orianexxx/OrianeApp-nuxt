@@ -89,10 +89,33 @@ export async function callSearchApi(
       JSON.stringify(fetchError, null, 2),
     );
 
-    // Use the reusable error handler
+    // Extract detailed error message from the response data
+    let detailedMessage = fetchError.message || 'Search API error';
+
+    if (fetchError.data) {
+      try {
+        if (typeof fetchError.data === 'string') {
+          detailedMessage = fetchError.data;
+        } else if (typeof fetchError.data === 'object' && fetchError.data !== null) {
+          const errorData = fetchError.data as Record<string, unknown>;
+          if (errorData.detail && typeof errorData.detail === 'string') {
+            detailedMessage = errorData.detail;
+          } else if (errorData.message && typeof errorData.message === 'string') {
+            detailedMessage = errorData.message;
+          } else if (errorData.error && typeof errorData.error === 'string') {
+            detailedMessage = errorData.error;
+          }
+        }
+      } catch (parseError) {
+        console.error('Error parsing error data:', parseError);
+      }
+    }
+
+    // Use the reusable error handler with detailed message
     handleApiError({
       status: fetchError.status || 500,
       data: fetchError.data,
+      message: detailedMessage,
     }, 'Search API');
   }
 }

@@ -24,6 +24,7 @@ export function handleApiError(error: ApiError, context: string): never {
     504: 'Gateway Timeout',
   };
 
+  // Prioritize the detailed message from the API response
   const statusMessage = error.message
     || statusMessages[error.status]
     || `${context} error`;

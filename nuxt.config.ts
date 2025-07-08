@@ -54,10 +54,6 @@ export default defineNuxtConfig({
       region: process.env.NUXT_S3_REGION,
       accessKeyId: process.env.NUXT_S3_ACCESS_KEY,
       secretAccessKey: process.env.NUXT_S3_SECRET_ACCESS_KEY,
-
-      // NEW – optional overrides for frames
-      framesAccessKeyId: process.env.NUXT_S3_FRAMES_ACCESS_KEY,
-      framesSecretAccessKey: process.env.NUXT_S3_FRAMES_SECRET_ACCESS_KEY,
     },
     db: {
       host: process.env.NUXT_DB_HOST,
@@ -113,6 +109,9 @@ export default defineNuxtConfig({
     bundle: {
       optimizeTranslationDirective: false,
     },
+  },
+  icon: {
+    serverBundle: 'remote',
   },
   openApiDocs: {
     folder: '/api/docs/',

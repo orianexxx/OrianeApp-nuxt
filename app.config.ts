@@ -85,6 +85,7 @@ export default defineAppConfig({
       },
     },
     icon: {
+      serverBundle: 'remote',
       size: 20,
       loading: 'i-hugeicons-loading',
     },

@@ -393,6 +393,11 @@ async function processSingleImage(
   }
 
   console.log('Calling search API...');
+  console.log('FormData details for search API:');
+  console.log('  - Image blob size:', blob.size);
+  console.log('  - Image blob type:', blob.type);
+  console.log('  - Image filename:', image.filename);
+
   // Call the search API for single image upload
   const response = await callSearchApi(event, `/add-content/image/${userId}`, {
     method: 'POST',
