@@ -21,6 +21,14 @@ export async function callSearchApi(
   const searchApiUrl = runtimeConfig.searchApiUrl;
   const searchApiKey = runtimeConfig.searchApiKey;
 
+  // Debug logging for configuration
+  console.log('Search API configuration:', {
+    hasSearchApiUrl: !!searchApiUrl,
+    hasSearchApiKey: !!searchApiKey,
+    searchApiUrl: searchApiUrl ? `${searchApiUrl.substring(0, 20)}...` : 'undefined',
+    searchApiKey: searchApiKey ? `${searchApiKey.substring(0, 10)}...` : 'undefined',
+  });
+
   if (!searchApiUrl) {
     throw createError({
       statusCode: 500,
@@ -42,6 +50,15 @@ export async function callSearchApi(
   };
 
   try {
+    // Log the request details for debugging
+    console.log('Search API request:', {
+      url,
+      method: options.method || 'GET',
+      headers: Object.keys(headers),
+      hasBody: !!options.body,
+      bodyType: options.body ? typeof options.body : 'none',
+    });
+
     const response = await $fetch(url, {
       method: options.method || 'GET',
       headers,
@@ -65,6 +82,12 @@ export async function callSearchApi(
       message: fetchError.message,
       data: fetchError.data,
     });
+
+    // Log the full error structure for debugging
+    console.error(
+      'Full Search API error structure:',
+      JSON.stringify(fetchError, null, 2),
+    );
 
     // Use the reusable error handler
     handleApiError({

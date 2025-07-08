@@ -209,6 +209,17 @@ export default defineEventHandler(async (event: H3Event) => {
 
     // 3. Process the single image
     const image = images[0];
+
+    // Check file size to prevent 413 errors (8MB limit)
+    const maxFileSize = 100 * 1024 * 1024; // 100MB
+    if (image.size > maxFileSize) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: `File too large. Maximum size is 100MB. Your file is 
+          ${(image.size / (1024 * 1024)).toFixed(1)}MB.`,
+      });
+    }
+
     const startTime = Date.now();
 
     try {
@@ -235,23 +246,31 @@ export default defineEventHandler(async (event: H3Event) => {
       // Extract more detailed error information
       let errorMessage = 'Failed to process image';
       if (error && typeof error === 'object') {
-        if ('message' in error && typeof error.message === 'string') {
-          errorMessage = error.message;
-        } else if (
-          'statusMessage' in error
-          && typeof error.statusMessage === 'string'
-        ) {
+        // Handle H3 errors (from handleApiError)
+        if ('statusMessage' in error && typeof error.statusMessage === 'string') {
           errorMessage = error.statusMessage;
-        } else if (
-          'data' in error
-          && error.data
-          && typeof error.data === 'object'
-        ) {
-          const errorData = error.data as Record<string, unknown>;
-          if (errorData.message && typeof errorData.message === 'string') {
-            errorMessage = errorData.message;
+        } else if ('message' in error && typeof error.message === 'string') {
+          errorMessage = error.message;
+        }
+
+        // Try to extract detailed error from data field
+        if ('data' in error && error.data) {
+          if (typeof error.data === 'string') {
+            errorMessage = error.data;
+          } else if (typeof error.data === 'object') {
+            const errorData = error.data as Record<string, unknown>;
+            if (errorData.message && typeof errorData.message === 'string') {
+              errorMessage = errorData.message;
+            } else if (errorData.detail && typeof errorData.detail === 'string') {
+              errorMessage = errorData.detail;
+            } else if (errorData.error && typeof errorData.error === 'string') {
+              errorMessage = errorData.error;
+            }
           }
         }
+
+        // Log the full error structure for debugging
+        console.error('Full error structure:', JSON.stringify(error, null, 2));
       }
 
       const result: FileStatus = {
@@ -286,6 +305,9 @@ export default defineEventHandler(async (event: H3Event) => {
       throw error;
     }
 
+    // Log the full error for debugging
+    console.error('Full error structure:', JSON.stringify(error, null, 2));
+
     // Handle unknown errors
     throw createError({
       statusCode: 500,
@@ -304,6 +326,26 @@ async function processSingleImage(
   const formData = new FormData();
   const blob = new Blob([image.data], { type: image.contentType });
   formData.append('file', blob, image.filename);
+
+  // Debug logging
+  console.log('Image upload details:', {
+    filename: image.filename,
+    contentType: image.contentType,
+    size: image.size,
+    userId,
+    blobSize: blob.size,
+    blobType: blob.type,
+  });
+
+  // Debug FormData contents
+  console.log('FormData contents:');
+  for (const [key, value] of formData.entries()) {
+    console.log(`  ${key}:`, {
+      type: typeof value,
+      size: value instanceof Blob ? value.size : 'N/A',
+      name: value instanceof File ? value.name : 'N/A',
+    });
+  }
 
   // Call the search API for single image upload
   const response = await callSearchApi(event, `/add-content/image/${userId}`, {

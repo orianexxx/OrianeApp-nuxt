@@ -210,6 +210,16 @@ export default defineEventHandler(async (event: H3Event) => {
 
     // 3. Process the single video
     const video = videos[0];
+
+    // Check file size to prevent 413 errors (50MB limit for videos)
+    const maxFileSize = 50 * 1024 * 1024; // 50MB
+    if (video.size > maxFileSize) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: `File too large. Maximum size is 50MB. Your file is ${(video.size / (1024 * 1024)).toFixed(1)}MB.`,
+      });
+    }
+
     const startTime = Date.now();
 
     try {

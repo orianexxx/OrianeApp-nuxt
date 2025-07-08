@@ -231,6 +231,49 @@ const triggerFileUpload = () => {
   fileInput.value?.click();
 };
 
+// Add image compression utility function
+const compressImage = (file: File, maxWidth = 1920, quality = 0.8): Promise<File> => {
+  return new Promise((resolve, reject) => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+
+    img.onload = () => {
+      // Calculate new dimensions
+      let { width, height } = img;
+      if (width > maxWidth) {
+        height = (height * maxWidth) / width;
+        width = maxWidth;
+      }
+
+      // Set canvas dimensions
+      canvas.width = width;
+      canvas.height = height;
+
+      // Draw and compress
+      ctx?.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            const compressedFile = new File([blob], file.name, {
+              type: file.type,
+              lastModified: Date.now(),
+            });
+            resolve(compressedFile);
+          } else {
+            reject(new Error('Failed to compress image'));
+          }
+        },
+        file.type,
+        quality,
+      );
+    };
+
+    img.onerror = () => reject(new Error('Failed to load image'));
+    img.src = URL.createObjectURL(file);
+  });
+};
+
 const handleFileUpload = async (event: Event) => {
   const target = event.target as HTMLInputElement;
   const files = target.files;
@@ -240,8 +283,8 @@ const handleFileUpload = async (event: Event) => {
   // Only allow one file
   const file = files[0];
 
-  // Check file size (limit to 50MB for now)
-  const maxFileSize = 50 * 1024 * 1024; // 50MB in bytes
+  // Check file size (limit to 10MB for now to avoid nginx issues)
+  const maxFileSize = 10 * 1024 * 1024; // 10MB in bytes
   if (file.size > maxFileSize) {
     console.error('File too large:', file.size, 'bytes');
     // You could show a toast notification here
@@ -280,15 +323,43 @@ const handleFileUpload = async (event: Event) => {
     }
   }, uploadDelay);
 
+  // Compress image if it's an image file and larger than 5MB
+  let fileToUpload = file;
+  if (file.type.startsWith('image/') && file.size > 5 * 1024 * 1024) {
+    try {
+      console.log('Compressing image...');
+      fileToUpload = await compressImage(file);
+      const reduction = ((file.size - fileToUpload.size) / file.size * 100).toFixed(1);
+      console.log('Image compressed:', {
+        originalSize: file.size,
+        compressedSize: fileToUpload.size,
+        reduction: reduction + '%',
+      });
+
+      // Show compression info to user (you can replace this with a toast notification)
+      console.log(`Image compressed by ${reduction}% to reduce upload size`);
+    } catch (error) {
+      console.error('Failed to compress image:', error);
+      // Continue with original file if compression fails
+    }
+  }
+
+  // Additional check: if file is still too large after compression, show error
+  if (fileToUpload.size > 8 * 1024 * 1024) { // 8MB limit after compression
+    console.error('File still too large after compression:', fileToUpload.size, 'bytes');
+    // You could show a toast notification here
+    return;
+  }
+
   // Create upload file object with preview
   const fileObj: UploadFile = {
     id: genGuid(),
     name: file.name,
     type: file.type,
-    size: file.size,
-    preview: URL.createObjectURL(file),
+    size: fileToUpload.size,
+    preview: URL.createObjectURL(file), // Use original file for preview
     status: 'uploading',
-    file,
+    file: fileToUpload, // Use compressed file for upload
   };
 
   // Add to uploaded files immediately to show preview
@@ -296,7 +367,7 @@ const handleFileUpload = async (event: Event) => {
 
   try {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', fileToUpload);
 
     // Determine endpoint based on file type
     const endpoint = file.type.startsWith('image/')
@@ -357,7 +428,7 @@ const handleFileUpload = async (event: Event) => {
     if (error && typeof error === 'object' && 'status' in error) {
       const status = (error as { status: number }).status;
       if (status === 413) {
-        errorMessage = 'File too large. Please try a smaller video file.';
+        errorMessage = 'File too large for upload. Please try a smaller image or compress it further. Maximum size is 8MB.';
       } else if (status >= 500) {
         errorMessage = 'Server error. Please try again later.';
       } else if (status === 401) {
