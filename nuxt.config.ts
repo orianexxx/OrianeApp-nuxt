@@ -77,6 +77,17 @@ export default defineNuxtConfig({
     experimental: {
       openAPI: true,
     },
+    // Configuration for handling large file uploads
+    routeRules: {
+      '/api/core/content/**': {
+        cors: true,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-API-Key',
+        },
+      },
+    },
   },
   eslint: {
     config: {

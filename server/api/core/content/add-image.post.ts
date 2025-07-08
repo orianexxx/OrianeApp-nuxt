@@ -3,6 +3,7 @@ import type { H3Event } from 'h3';
 import { parseMultipart } from '~/server/utils/multipart';
 import { callSearchApi } from '~/server/utils/searchApi';
 import type { AddContentResponse, FileStatus } from '~/server/schemas/content';
+import type { ParsedFile } from '~/server/utils/multipart';
 
 /**
  * @openapi
@@ -148,6 +149,11 @@ import type { AddContentResponse, FileStatus } from '~/server/schemas/content';
 
 export default defineEventHandler(async (event: H3Event) => {
   try {
+    console.log('=== Image Upload Debug Start ===');
+    console.log('Request method:', event.method);
+    console.log('Request URL:', event.node.req.url);
+    console.log('Request headers:', getHeaders(event));
+
     // 1. Ensure method is POST and content-type contains multipart/form-data
     if (event.method !== 'POST') {
       throw createError({
@@ -157,6 +163,8 @@ export default defineEventHandler(async (event: H3Event) => {
     }
 
     const contentType = getHeader(event, 'content-type') || '';
+    console.log('Content-Type header:', contentType);
+
     if (!contentType.includes('multipart/form-data')) {
       throw createError({
         statusCode: 400,
@@ -166,6 +174,8 @@ export default defineEventHandler(async (event: H3Event) => {
 
     // Retrieve userId from event.context.auth.user.id (throw 401 if missing)
     const userId = event.context.auth?.user?.id;
+    console.log('User ID:', userId);
+
     if (!userId) {
       throw createError({
         statusCode: 401,
@@ -174,7 +184,29 @@ export default defineEventHandler(async (event: H3Event) => {
     }
 
     // 2. Use parseMultipart utility to separate images/videos
-    const { images, videos, otherFiles } = await parseMultipart(event);
+    console.log('Parsing multipart data...');
+    let images: ParsedFile[] = [];
+    let videos: ParsedFile[] = [];
+    let otherFiles: ParsedFile[] = [];
+
+    try {
+      const parsedData = await parseMultipart(event);
+      images = parsedData.images;
+      videos = parsedData.videos;
+      otherFiles = parsedData.otherFiles;
+    } catch (parseError) {
+      console.error('Error parsing multipart data:', parseError);
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Failed to parse uploaded file. Please try again.',
+      });
+    }
+
+    console.log('Parsed files:', {
+      imagesCount: images.length,
+      videosCount: videos.length,
+      otherFilesCount: otherFiles.length,
+    });
 
     // Check if we have exactly one image file
     if (images.length === 0) {
@@ -209,14 +241,25 @@ export default defineEventHandler(async (event: H3Event) => {
 
     // 3. Process the single image
     const image = images[0];
+    console.log('Image details:', {
+      filename: image.filename,
+      contentType: image.contentType,
+      size: image.size,
+      dataLength: image.data.length,
+    });
 
-    // Check file size to prevent 413 errors (8MB limit)
+    // Check file size to prevent 413 errors (100MB limit)
     const maxFileSize = 100 * 1024 * 1024; // 100MB
     if (image.size > maxFileSize) {
       throw createError({
         statusCode: 400,
         statusMessage: `File too large. Maximum size is 100MB. Your file is 
           ${(image.size / (1024 * 1024)).toFixed(1)}MB.`,
+        data: {
+          filename: image.filename,
+          size: image.size,
+          maxSize: maxFileSize,
+        },
       });
     }
 
@@ -319,9 +362,11 @@ export default defineEventHandler(async (event: H3Event) => {
 // Helper function to process a single image
 async function processSingleImage(
   event: H3Event,
-  image: { filename: string; data: Buffer; contentType: string; size: number },
+  image: ParsedFile,
   userId: string,
 ): Promise<FileStatus> {
+  console.log('=== processSingleImage Debug Start ===');
+
   // Build FormData for single image upload
   const formData = new FormData();
   const blob = new Blob([image.data], { type: image.contentType });
@@ -347,11 +392,14 @@ async function processSingleImage(
     });
   }
 
+  console.log('Calling search API...');
   // Call the search API for single image upload
   const response = await callSearchApi(event, `/add-content/image/${userId}`, {
     method: 'POST',
     body: formData,
   });
+
+  console.log('Search API response:', response);
 
   // Handle single image response structure
   const singleResponse = response as {
@@ -364,6 +412,13 @@ async function processSingleImage(
   const success = singleResponse.status === 'success'
     || singleResponse.status === 'completed';
   const contentId = singleResponse.image_id || '';
+
+  console.log('Processed response:', {
+    success,
+    contentId,
+    message: singleResponse.message,
+    status: singleResponse.status,
+  });
 
   return {
     filename: image.filename,
