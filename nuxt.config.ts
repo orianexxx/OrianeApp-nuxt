@@ -116,6 +116,20 @@ export default defineNuxtConfig({
   piniaPersistedstate: {
     storage: 'localStorage',
   },
+  scalar: {
+    spec: {
+      url: '/api/docs/openapi.json',
+    },
+    pathRouting: {
+      basePath: '/api/docs',
+    },
+    theme: 'default',
+    layout: 'modern',
+    showSidebar: true,
+    authentication: {
+      preferredSecurityScheme: 'BearerAuth',
+    },
+  },
   uiPro: {
     license: process.env.NUXT_UI_PRO_LICENSE,
   },
