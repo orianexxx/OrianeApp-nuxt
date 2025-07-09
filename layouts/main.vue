@@ -41,10 +41,12 @@ const triggerTheme = (event: KeyboardEvent) => {
 };
 
 const triggerNewSearch = (event: KeyboardEvent) => {
-  if (event.ctrlKey && event.code === 'KeyN') {
+  if (event.ctrlKey && event.shiftKey && event.code === 'KeyS') {
     event.preventDefault();
     event.stopPropagation();
-    navigateTo('/');
+    if (route.path !== '/') {
+      navigateTo('/');
+    }
   }
 };
 

@@ -1,4 +1,5 @@
-# Oriane App – Comprehensive Explanation
+
+# Oriane App – Overview Guide
 
 Welcome to the comprehensive documentation for the Oriane App, a cutting-edge video search and AI-powered analysis platform built with Nuxt 3 and powered by Bun.
 

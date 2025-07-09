@@ -6,7 +6,7 @@ export default defineNuxtConfig({
     '@nuxt/image',
     '@pinia/nuxt',
     '@pinia-plugin-persistedstate/nuxt',
-    'nuxt-openapi-docs-module',
+    '@scalar/nuxt',
   ],
   ssr: false,
   imports: {
@@ -112,9 +112,6 @@ export default defineNuxtConfig({
   },
   icon: {
     serverBundle: 'remote',
-  },
-  openApiDocs: {
-    folder: '/api/docs/',
   },
   piniaPersistedstate: {
     storage: 'localStorage',

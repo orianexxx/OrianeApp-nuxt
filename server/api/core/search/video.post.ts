@@ -131,86 +131,134 @@ export default defineEventHandler(
 
       // Transform video search response to match text/image search format
       const transformedResults: Promise<
-        GroupedSearchResult | null>[] = validatedResponse.map(
+        GroupedSearchResult[] | null>[] = validatedResponse.map(
         async (videoResult) => {
           if (videoResult.frame_results.length === 0) {
             return null;
           }
 
-          // Convert frame results to search results format
-          const frames: SearchResult[] = videoResult.frame_results.map(frame => ({
-            frame_id: frame.frame_id,
-            frame_number: frame.frame_number,
-            frame_second: frame.frame_second,
-            score: frame.score,
-            payload: {
-              ...frame.payload,
-              frame_number: frame.frame_number,
-              frame_second: frame.frame_second,
-              // Add platform and video_code from the video_id
-              platform: 'user', // Since this is user video
-              video_code: videoResult.video_id,
-              path: `user/${videoResult.video_id}/frames/${frame.frame_number}.png`,
-            },
-          }));
+          // Group frames by video_code from payload
+          const framesByVideo = new Map<string, typeof videoResult.frame_results>();
 
-          // Sort by score desc
-          const sortedFrames = frames.sort((a, b) => b.score - a.score);
+          for (const frame of videoResult.frame_results) {
+            const payload = frame.payload as {
+              video_code?: string;
+              [key: string]: unknown;
+            };
+            const videoCode = payload.video_code;
+            if (!videoCode) continue;
 
-          // Compute stats
-          const scores = frames.map(f => f.score);
-          const avgScore = scores.reduce((sum, s) => sum + s, 0) / scores.length;
-          const maxScore = Math.max(...scores);
+            if (!framesByVideo.has(videoCode)) {
+              framesByVideo.set(videoCode, []);
+            }
+            framesByVideo.get(videoCode)!.push(frame);
+          }
 
-          // Signed URL for video
-          const videoCmd = new GetObjectCommand({
-            Bucket: s3.videos,
-            Key: `user/${videoResult.video_id}/video.mp4`,
-            ResponseContentType: 'video/mp4',
-          });
-          const videoPath = await getSignedUrl(s3Client, videoCmd, { expiresIn: 3600 });
+          // Transform each video group
+          const videoGroups: GroupedSearchResult[] = [];
 
-          // Signed URLs for frames
-          const framesWithPaths: FrameWithPaths[] = await Promise.all(
-            sortedFrames.map(async (frame) => {
-              const payload = frame.payload as {
-                platform: string;
-                video_code: string;
-                frame_number: number;
-                frame_second: number;
-                path: string;
+          for (const [videoCode, frames] of framesByVideo) {
+            // Use the first frame to get platform and video info
+            const firstFrame = frames[0];
+            const firstFramePayload = firstFrame.payload as {
+              platform?: string;
+              [key: string]: unknown;
+            };
+            const platform = firstFramePayload.platform;
+
+            // Convert frame results to search results format
+            const searchResults: SearchResult[] = frames.map((frame) => {
+              const framePayload = frame.payload as {
+                frame_number?: number;
+                frame_second?: number;
                 [key: string]: unknown;
               };
-              const frameCmd = new GetObjectCommand({
-                Bucket: s3.frames,
-                Key: payload.path,
-                ResponseContentType: 'image/png',
-              });
-              const framePath = await getSignedUrl(
-                s3Client,
-                frameCmd,
-                { expiresIn: 3600 },
-              );
-              return { ...frame, frame_path: framePath };
-            }),
-          );
+              return {
+                frame_id: frame.frame_id,
+                frame_number: frame.frame_number,
+                frame_second: frame.frame_second,
+                score: frame.score,
+                payload: {
+                  ...frame.payload,
+                  // Use actual payload data, don't override
+                  frame_number: framePayload.frame_number || frame.frame_number,
+                  frame_second: framePayload.frame_second || frame.frame_second,
+                },
+              };
+            });
 
-          return {
-            video_id: videoResult.video_id,
-            avg_score: avgScore,
-            max_score: maxScore,
-            video_path: videoPath,
-            frames: framesWithPaths,
-            responsed_in: responseTime,
-          };
+            // Sort by score desc
+            const sortedFrames = searchResults.sort((a, b) => b.score - a.score);
+
+            // Compute stats
+            const scores = searchResults.map(f => f.score);
+            const avgScore = scores.reduce((sum, s) => sum + s, 0)
+              / scores.length;
+            const maxScore = Math.max(...scores);
+
+            // Generate video path based on platform and video_code
+            let videoKey: string;
+            if (platform === 'user') {
+              videoKey = `user/${videoCode}/video.mp4`;
+            } else {
+              videoKey = `${platform}/${videoCode}/video.mp4`;
+            }
+
+            const videoCmd = new GetObjectCommand({
+              Bucket: s3.videos,
+              Key: videoKey,
+              ResponseContentType: 'video/mp4',
+            });
+            const videoPath = await getSignedUrl(
+              s3Client,
+              videoCmd,
+              { expiresIn: 3600 },
+            );
+
+            // Signed URLs for frames
+            const framesWithPaths: FrameWithPaths[] = await Promise.all(
+              sortedFrames.map(async (frame) => {
+                const payload = frame.payload as {
+                  platform: string;
+                  video_code: string;
+                  frame_number: number;
+                  frame_second: number;
+                  path: string;
+                  [key: string]: unknown;
+                };
+                const frameCmd = new GetObjectCommand({
+                  Bucket: s3.frames,
+                  Key: payload.path,
+                  ResponseContentType: 'image/png',
+                });
+                const framePath = await getSignedUrl(
+                  s3Client,
+                  frameCmd,
+                  { expiresIn: 3600 },
+                );
+                return { ...frame, frame_path: framePath };
+              }),
+            );
+
+            videoGroups.push({
+              video_id: videoCode,
+              avg_score: avgScore,
+              max_score: maxScore,
+              video_path: videoPath,
+              frames: framesWithPaths,
+              responsed_in: responseTime,
+            });
+          }
+
+          return videoGroups;
         },
       );
 
-      // Resolve, drop nulls, sort by max_score desc
-      const results = (await Promise.all(transformedResults)).filter(
-        (r): r is GroupedSearchResult => r !== null,
-      );
-      results.sort((a, b) => b.max_score - a.max_score);
+      // Resolve, flatten, drop nulls, sort by max_score desc
+      const results = (await Promise.all(transformedResults))
+        .filter((r): r is GroupedSearchResult[] => r !== null)
+        .flat()
+        .sort((a, b) => b.max_score - a.max_score);
 
       return results;
     } catch (error: unknown) {
