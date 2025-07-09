@@ -57,6 +57,7 @@ export default defineEventHandler(async (event: H3Event) => {
         dbUser = await dbClient.insert<{ id: string }>('users', {
           cognito_sub: payload.sub,
           email: payload.email ?? null,
+          last_login: new Date(),
           created_at: new Date(),
         });
       }

@@ -5,6 +5,8 @@ interface DbUser {
   first_name: string | null;
   last_name: string | null;
   email: string;
+  last_login: Date | null;
+  updated_at: Date;
   created_at: Date;
 }
 

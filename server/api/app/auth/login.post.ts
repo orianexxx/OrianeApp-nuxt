@@ -18,6 +18,48 @@ import type { H3Event } from 'h3';
 import { calculateSecretHash, parseIdTokenPayload } from '~/server/utils/auth';
 import { dbClient } from '~/server/database/client';
 
+// In-memory cache for user lookups to avoid repeated database calls
+interface UserCacheEntry {
+  user: DbUser;
+  lastAccessed: Date;
+}
+
+const userCache = new Map<string, UserCacheEntry>();
+const CACHE_EXPIRY_MS = 5 * 60 * 1000; // 5 minutes
+
+// Helper function to get user from cache or database
+async function getUserFromCacheOrDb(cognitoSub: string): Promise<DbUser | null> {
+  // Check cache first
+  const cacheEntry = userCache.get(cognitoSub);
+  if (cacheEntry
+    && (Date.now() - cacheEntry.lastAccessed.getTime()) < CACHE_EXPIRY_MS) {
+    return cacheEntry.user;
+  }
+
+  // If not in cache or expired, fetch from database
+  const dbUser = await dbClient.findOne<DbUser>('users', {
+    cognito_sub: cognitoSub,
+  });
+
+  // Update cache if user exists
+  if (dbUser) {
+    userCache.set(cognitoSub, {
+      user: dbUser,
+      lastAccessed: new Date(),
+    });
+  }
+
+  return dbUser;
+}
+
+// Helper function to update user in cache
+function updateUserInCache(cognitoSub: string, user: DbUser): void {
+  userCache.set(cognitoSub, {
+    user,
+    lastAccessed: new Date(),
+  });
+}
+
 export default defineEventHandler(
   async (event: H3Event): Promise<AuthLoginRes> => {
     const runtimeConfig = useRuntimeConfig(event);
@@ -131,11 +173,11 @@ export default defineEventHandler(
         // Sync user with local database (create if not exist)
         let dbUser: DbUser | null = null;
         try {
-          dbUser = await dbClient.findOne<DbUser>('users', {
-            cognito_sub: userId,
-          });
+          // Check cache first, then database
+          dbUser = await getUserFromCacheOrDb(userId);
 
           if (!dbUser) {
+            // Create new user if not exists
             dbUser = await dbClient.insert<DbUser>('users', {
               // Assume DB auto-generates id (UUID) if not provided
               organization_id: null,
@@ -143,8 +185,20 @@ export default defineEventHandler(
               first_name: firstName || null,
               last_name: lastName || null,
               email,
+              last_login: new Date(),
               created_at: createdAt ? new Date(createdAt) : new Date(),
             });
+
+            // Update cache with new user
+            updateUserInCache(userId, dbUser);
+          } else {
+            // Update last_login for existing user
+            dbUser = await dbClient.patch<DbUser>('users', 'id', dbUser.id, {
+              last_login: new Date(),
+            });
+
+            // Update cache with updated user
+            updateUserInCache(userId, dbUser);
           }
         } catch (dbError) {
           // Log but do not block authentication flow
