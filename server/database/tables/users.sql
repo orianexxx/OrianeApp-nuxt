@@ -5,5 +5,7 @@ CREATE TABLE users (
   first_name text,
   last_name text,
   email text NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+  last_login timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
 );

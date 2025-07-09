@@ -10,7 +10,9 @@ export default defineEventHandler(async (event: H3Event) => {
     openapi: '3.0.0',
     info: {
       title: 'Oriane API',
-      description: 'Complete API documentation for the Oriane video search and analysis platform. This API provides video upload, AI-powered search, user management, and credit tracking capabilities.',
+      description: `Complete API documentation for the Oriane video search
+        and analysis platform. This API provides video upload, AI-powered search,
+        user management, and credit tracking capabilities.`,
       version: '1.0.0',
       contact: {
         name: 'Oriane API Support',
@@ -32,13 +34,15 @@ export default defineEventHandler(async (event: H3Event) => {
           type: 'http',
           scheme: 'bearer',
           bearerFormat: 'JWT',
-          description: 'JWT token from AWS Cognito authentication. Include in Authorization header as \'Bearer {token}\'',
+          description: `JWT token from AWS Cognito authentication.
+            Include in Authorization header as 'Bearer {token}'`,
         },
         ApiKeyAuth: {
           type: 'apiKey',
           in: 'header',
           name: 'X-API-Key',
-          description: 'API key for programmatic access. Create via the API Keys management interface.',
+          description: `API key for programmatic access.
+            Create via the API Keys management interface.`,
         },
       },
       schemas: {
@@ -312,7 +316,8 @@ export default defineEventHandler(async (event: H3Event) => {
       '/api/core/search/text': {
         post: {
           summary: 'Text-based Video Search',
-          description: 'Search for videos using natural language text queries. Uses AI to find relevant video content and frames.',
+          description: `Search for videos using natural language text queries.
+            Uses AI to find relevant video content and frames.`,
           tags: ['Search'],
           security: [{ BearerAuth: [] }, { ApiKeyAuth: [] }],
           requestBody: {
@@ -371,7 +376,8 @@ export default defineEventHandler(async (event: H3Event) => {
       '/api/core/content/add': {
         post: {
           summary: 'Upload Content',
-          description: 'Upload video or image files for processing and embedding generation',
+          description: `Upload video or image files for processing and
+            embedding generation`,
           tags: ['Content'],
           security: [{ BearerAuth: [] }, { ApiKeyAuth: [] }],
           requestBody: {
@@ -436,7 +442,8 @@ export default defineEventHandler(async (event: H3Event) => {
       '/api/core/content/{id}': {
         get: {
           summary: 'Get Content by ID',
-          description: 'Retrieve a specific content item by its unique identifier',
+          description: `Retrieve a specific content item by its unique 
+            identifier`,
           tags: ['Content'],
           security: [{ BearerAuth: [] }, { ApiKeyAuth: [] }],
           parameters: [

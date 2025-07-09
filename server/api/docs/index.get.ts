@@ -2,7 +2,6 @@ import { defineEventHandler } from 'h3';
 import type { H3Event } from 'h3';
 
 export default defineEventHandler(async (event: H3Event) => {
-  // Get the OpenAPI spec - either from Nitro's auto-generation or fallback to static file
   let openApiSpec;
 
   try {
@@ -16,7 +15,8 @@ export default defineEventHandler(async (event: H3Event) => {
       openapi: '3.0.0',
       info: {
         title: 'Oriane API',
-        description: 'Complete API documentation for the Oriane video search and analysis platform',
+        description: `Complete API documentation for the Oriane video search
+          and analysis platform`,
         version: '1.0.0',
         contact: {
           name: 'Oriane API Support',
@@ -277,6 +277,7 @@ export default defineEventHandler(async (event: H3Event) => {
       paths: {},
     };
   }
+  console.log(openApiSpec);
 
   // Return Scalar HTML with the OpenAPI spec embedded
   const scalarHtml = `<!DOCTYPE html>
