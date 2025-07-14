@@ -68,10 +68,10 @@
       <CommonBtnBlack
         :icon="isSearching ? 'i-hugeicons-loading-03' : 'i-hugeicons-arrow-up-02'"
         :disabled="disableSearch"
-        :icon-class="disableSearch ? 'dark:!text-white' : ''"
+        :icon-class="disableSearch ? '!text-black dark:!text-white' : ''"
         :class="{
           'animate-spin': isSearching,
-          'dark:!bg-white20 !opacity-100': disableSearch,
+          '!bg-black20 dark:!bg-white20 !opacity-100': disableSearch,
         }"
         @click="handleSearch"
       />
