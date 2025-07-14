@@ -56,11 +56,12 @@
   "home": {
     "title": "Trouver des vidéos",
     "inputBox": {
-      "placeholder": "Rechercher une vidéo avec une demande textuelle",
+      "placeholder": "Ajouter une image/vidéo ou rechercher avec du texte",
       "searching": "Recherche de vidéos '{searchQuery}'...",
       "upload": "Télécharger",
       "uploading": "Téléchargement...",
-      "extracting": "Extraction..."
+      "extracting": "Extraction...",
+      "completed": "Terminé"
     },
     "uploadPreview": {
       "uploading": "Téléchargement...",

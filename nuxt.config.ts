@@ -117,9 +117,9 @@ export default defineNuxtConfig({
     storage: 'localStorage',
   },
   scalar: {
-    spec: {
-      url: '/api/docs/openapi.json',
-    },
+    // spec: {
+    //   url: '/api/docs/openapi.json',
+    // },
     pathRouting: {
       basePath: '/api/docs',
     },

@@ -4,7 +4,7 @@
     class="w-full px-4 pb-4"
   >
     <div
-      class="grid gap-3"
+      class="flex flex-wrap w-full justify-center items-center gap-3"
       :class="gridClass"
     >
       <div
@@ -15,7 +15,7 @@
         <!-- Image preview -->
         <div
           v-if="file.type.startsWith('image/')"
-          class="aspect-[9/16] relative w-24 mx-auto"
+          class="aspect-[9/16] relative w-32 mx-auto"
         >
           <img
             :src="file.preview"
@@ -27,7 +27,7 @@
         <!-- Video preview -->
         <div
           v-else-if="file.type.startsWith('video/')"
-          class="aspect-[9/16] relative w-24 mx-auto"
+          class="aspect-[9/16] relative w-32 mx-auto"
         >
           <video
             :src="file.preview"
@@ -56,7 +56,7 @@
 
         <!-- Upload success overlay -->
         <div
-          v-if="file.status === 'uploaded'"
+          v-if="showUploadCheck && file.status === 'uploaded'"
           class="absolute top-1 right-1 bg-green-500 text-white rounded-full
             p-1 w-6 h-6 flex items-center justify-center"
         >
@@ -107,6 +107,13 @@
         </div>
       </div>
     </div>
+    <CommonBtnProgress
+      v-if="progress < 100 && progress > 0"
+      :label="label"
+      class="mt-2"
+      :progress="progress"
+      :loading="loading"
+    />
   </div>
 </template>
 
@@ -125,6 +132,10 @@ export interface UploadFile {
 
 interface Props {
   files: UploadFile[];
+  showUploadCheck?: boolean;
+  label: string;
+  progress: number;
+  loading?: boolean;
 }
 
 const props = defineProps<Props>();

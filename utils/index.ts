@@ -112,3 +112,15 @@ export function getUrlFromVideoId(videoId: string): string | null {
 export function firstLetterToUpperCase(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
+
+export function returnARandomProgessArray(
+  minInterval: number = 0.01,
+  maxInterval: number = 0.05,
+): number[] {
+  const interval = Math.random() * (maxInterval - minInterval) + minInterval;
+  const array = [];
+  for (let i = 0; i < 100; i += interval) {
+    array.push(i);
+  }
+  return array;
+}

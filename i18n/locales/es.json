@@ -56,11 +56,12 @@
   "home": {
     "title": "Buscar videos",
     "inputBox": {
-      "placeholder": "Busca cualquier video con un texto",
+      "placeholder": "Añade una imagen/video o busca con texto",
       "searching": "Buscando videos para '{searchQuery}'...",
       "upload": "Subir",
       "uploading": "Subiendo...",
-      "extracting": "Extrayendo..."
+      "extracting": "Extrayendo...",
+      "completed": "Completado"
     },
     "uploadPreview": {
       "uploading": "Subiendo...",

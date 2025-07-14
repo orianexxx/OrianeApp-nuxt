@@ -2,7 +2,7 @@
   <div class="flex items-center justify-center">
     <a
       :href="logoUrl"
-      target="_blank"
+      :target="newTab ? '_blank' : '_self'"
       class="cursor-alias"
     >
       <NuxtImg
@@ -29,6 +29,7 @@
 <script setup lang="ts">
 defineProps<{
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  newTab?: boolean;
 }>();
 const { public: { logoUrl } } = useRuntimeConfig();
 const { ui } = useStore();

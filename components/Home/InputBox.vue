@@ -6,11 +6,13 @@
     <!-- Upload preview -->
     <HomeUploadPreview
       :files="uploadedFiles"
-      class="mt-4"
+      class="mt-4 w-full"
+      :label="uploadButtonText"
+      :progress="progress"
+      :loading="isUploading"
       @remove-file="removeFile"
     />
 
-    <!-- Text input (hidden when video is uploaded) -->
     <div
       v-if="!hasFiles"
       class="w-full p-4"
@@ -23,7 +25,7 @@
         :disabled="isSearching"
         class="flex-1 bg-transparent text-black/90 dark:text-white/90
         placeholder-black/50 dark:placeholder-white/50 outline-none
-          text-md font-normal p-[4px] w-full focus:outline-none focus:ring-0
+          text-md font-normal p-[4px] pl-12 w-full focus:outline-none focus:ring-0
           focus:ring-offset-0 focus:border-none focus:bg-transparent
           disabled:opacity-50"
         @keyup.enter="handleSearch"
@@ -37,17 +39,28 @@
           ref="fileInput"
           type="file"
           accept="image/*,video/*"
-          class="hidden"
+          class="hidden !pl-10"
           @change="handleFileUpload"
         >
         <CommonBtnGray
-          v-if="!isSearching"
-          icon="i-hugeicons-upload-04"
+          v-if="!isSearching && !hasFiles"
+          icon="i-hugeicons-plus-sign"
           :disabled="isUploading"
+          class="absolute top-4 left-4 !w-9 !h-9"
           :class="{ 'animate-pulse': isUploading }"
           @click="triggerFileUpload"
         >
-          {{ getUploadButtonText() }}
+          <!-- Progress bar background -->
+          <div
+            v-if="isUploading && progress > 0"
+            class="absolute inset-0 bg-gradient-to-r from-blue-500/30 to-blue-600/30
+              transition-all duration-200 ease-out"
+            :style="{
+              width: `${progress}%`,
+              transformOrigin: 'left center',
+            }"
+          />
+          <span class="relative z-10">{{ uploadButtonText }}</span>
         </CommonBtnGray>
       </div>
 
@@ -89,6 +102,8 @@ const searchQuery = ref('');
 const isSearching = ref(false);
 const isUploading = ref(false);
 const uploadPhase = ref<'uploading' | 'extracting' | null>(null);
+const progress = ref(0);
+const progressInterval = ref<NodeJS.Timeout | null>(null);
 const uploadedFiles = ref<UploadFile[]>([]);
 const searchInput = ref<HTMLInputElement>();
 const fileInput = ref<HTMLInputElement>();
@@ -311,17 +326,18 @@ const handleFileUpload = async (event: Event) => {
   // Clear any existing files
   uploadedFiles.value = [];
 
+  // Reset progress and start upload
+  clearProgressInterval();
+  progress.value = 0;
   isUploading.value = true;
   uploadPhase.value = 'uploading';
 
-  // Random delay between 2-5 seconds for "uploading" phase
-  const uploadDelay = Math.random() * 3000 + 2000; // 2000-5000ms
+  // Start smooth progress animation based on file type
+  const isImage = file.type.startsWith('image/');
+  const expectedDuration = isImage ? 30000 : 60000; // 30s for images, 60s for videos
 
-  setTimeout(() => {
-    if (isUploading.value) {
-      uploadPhase.value = 'extracting';
-    }
-  }, uploadDelay);
+  // Start progressive animation that will reach ~90% by expected completion
+  startProgressiveAnimation(isImage, expectedDuration);
 
   // Compress image if it's an image file and larger than 5MB
   let fileToUpload = file;
@@ -403,10 +419,12 @@ const handleFileUpload = async (event: Event) => {
         // Upload was successful (has contentId)
         uploadedFiles.value[fileIndex].status = 'uploaded';
         uploadedFiles.value[fileIndex].contentId = fileData.contentId;
+        completeProgressFast(file.type.startsWith('image/') ? 'image' : 'video');
       } else if (uploadResponse.success && fileData?.success) {
         // Alternative success check
         uploadedFiles.value[fileIndex].status = 'uploaded';
         uploadedFiles.value[fileIndex].contentId = fileData?.contentId;
+        completeProgressFast(file.type.startsWith('image/') ? 'image' : 'video');
       } else {
         // Upload failed
         uploadedFiles.value[fileIndex].status = 'error';
@@ -414,6 +432,8 @@ const handleFileUpload = async (event: Event) => {
           || uploadResponse.message
           || 'Upload failed';
         uploadedFiles.value[fileIndex].error = errorMsg;
+        clearProgressInterval();
+        progress.value = 0;
       }
     }
 
@@ -447,29 +467,130 @@ const handleFileUpload = async (event: Event) => {
     // Update status to error
     fileObj.status = 'error';
     fileObj.error = errorMessage;
+    clearProgressInterval();
+    progress.value = 0;
 
     // emit('uploadError', errorMessage);
   } finally {
-    isUploading.value = false;
-    uploadPhase.value = null;
+    // Only reset upload states on error (success handled in completeProgressFast)
+    const uploadedFile = uploadedFiles.value.find(f => f.id === fileObj.id);
+    if (uploadedFile?.status === 'error') {
+      isUploading.value = false;
+      uploadPhase.value = null;
+      clearProgressInterval();
+    }
+    // Don't reset progress immediately, let the success/error handling do it
   }
 };
 
-const getUploadButtonText = () => {
+const clearProgressInterval = () => {
+  if (progressInterval.value) {
+    clearInterval(progressInterval.value);
+    progressInterval.value = null;
+  }
+};
+
+const startProgressiveAnimation = (isImage: boolean, expectedDuration: number) => {
+  clearProgressInterval();
+
+  const startTime = Date.now();
+  const maxProgress = 90; // Progress to ~90% by expected completion
+
+  // Different phase timings based on file type
+  const uploadPhaseEnd = isImage ? 0.3 : 0.2; // 30% images, 20% videos
+  const extractPhaseEnd = isImage ? 0.92 : 0.9; // 92% images, 90% videos
+
+  const updateProgress = () => {
+    const elapsed = Date.now() - startTime;
+    const progressRatio = Math.min(elapsed / expectedDuration, 1);
+
+    // Determine current phase and label
+    if (progressRatio < uploadPhaseEnd) {
+      uploadPhase.value = 'uploading';
+      // Smooth progress from 0 to 40% during upload phase
+      const phaseProgress = progressRatio / uploadPhaseEnd;
+      progress.value = Math.floor(phaseProgress * 40);
+    } else if (progressRatio < extractPhaseEnd) {
+      uploadPhase.value = 'extracting';
+      // Smooth progress from 40% to 80% during extract phase
+      const phaseProgress = (progressRatio - uploadPhaseEnd)
+        / (extractPhaseEnd - uploadPhaseEnd);
+      progress.value = Math.floor(40 + phaseProgress * 40);
+    } else {
+      uploadPhase.value = 'extracting';
+      // Slow progress from 80% to 90% in final phase
+      const phaseProgress = (progressRatio - extractPhaseEnd) / (1 - extractPhaseEnd);
+      const easeOut = 1 - Math.pow(1 - phaseProgress, 2); // Ease out for slower
+      progress.value = Math.floor(80 + easeOut * 10);
+    }
+
+    // Continue animation if we haven't reached max progress and still uploading
+    if (progress.value < maxProgress && isUploading.value) {
+      progressInterval.value = setTimeout(updateProgress, 100); // Update every 100ms
+    } else {
+      clearProgressInterval();
+    }
+  };
+
+  updateProgress();
+};
+
+const completeProgressFast = (_type: 'image' | 'video') => {
+  clearProgressInterval();
+
+  // Get current progress as the starting point
+  const currentProgress = progress.value;
+
+  // Quick animation to 100% over 500ms
+  const duration = 1000;
+  const startTime = Date.now();
+
+  const animate = () => {
+    const elapsed = Date.now() - startTime;
+    const progressRatio = Math.min(elapsed / duration, 1);
+
+    // Ease out animation for smooth completion
+    const easeOut = 1 - Math.pow(1 - progressRatio, 2);
+    const newProgress = currentProgress + (100 - currentProgress) * easeOut;
+
+    progress.value = Math.floor(newProgress);
+
+    if (progressRatio < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      progress.value = 100;
+      // Reset upload states after reaching 100%
+      setTimeout(() => {
+        isUploading.value = false;
+        uploadPhase.value = null;
+        // Reset progress after showing completed for 1.5 seconds
+        setTimeout(() => {
+          progress.value = 0;
+        }, 1500);
+      }, 100);
+    }
+  };
+
+  requestAnimationFrame(animate);
+};
+
+const uploadButtonText = computed(() => {
+  // Show completed status when progress reaches 100%
+  if (progress.value >= 100) {
+    return t('home.inputBox.completed');
+  }
+
   if (!isUploading.value) {
-    return t('home.inputBox.upload');
+    return '';
   }
 
-  if (uploadPhase.value === 'uploading') {
-    return t('home.inputBox.uploading');
-  }
-
+  // Show labels based on current phase
   if (uploadPhase.value === 'extracting') {
     return t('home.inputBox.extracting');
+  } else {
+    return t('home.inputBox.uploading');
   }
-
-  return t('home.inputBox.uploading');
-};
+});
 
 const removeFile = (index: number) => {
   const file = uploadedFiles.value[index];
@@ -482,5 +603,10 @@ const removeFile = (index: number) => {
 // Focus input on mount
 onMounted(() => {
   searchInput.value?.focus();
+});
+
+// Clean up intervals on unmount
+onUnmounted(() => {
+  clearProgressInterval();
 });
 </script>
