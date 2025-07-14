@@ -65,11 +65,14 @@
       </div>
 
       <!-- Search button -->
-      <CommonBtnGray
+      <CommonBtnBlack
         :icon="isSearching ? 'i-hugeicons-loading-03' : 'i-hugeicons-arrow-up-02'"
-        :disabled="(!searchQuery.trim() && uploadedFiles.length === 0)
-          || isSearching || isUploading"
-        :class="{ 'animate-spin': isSearching }"
+        :disabled="disableSearch"
+        :icon-class="disableSearch ? 'dark:!text-white' : ''"
+        :class="{
+          'animate-spin': isSearching,
+          'dark:!bg-white20 !opacity-100': disableSearch,
+        }"
         @click="handleSearch"
       />
     </div>
@@ -109,6 +112,11 @@ const searchInput = ref<HTMLInputElement>();
 const fileInput = ref<HTMLInputElement>();
 
 const hasFiles = computed(() => uploadedFiles.value.length > 0);
+
+const disableSearch = computed(() => {
+  return (!searchQuery.value.trim() && uploadedFiles.value.length === 0)
+    || isSearching.value || isUploading.value;
+});
 
 const handleSearch = async () => {
   const query = searchQuery.value.trim();
