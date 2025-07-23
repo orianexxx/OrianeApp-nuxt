@@ -1,7 +1,7 @@
 <template>
   <div class="flex items-center justify-center">
     <CommonBtnGray
-      class="!bg-black30 !text-white30"
+      class="!bg-black30 dark:!text-white30"
       :label="`${label} ${Math.round(progress) === 100
         ? '100%'
         : `${progress.toFixed(decimals)}%`}`"

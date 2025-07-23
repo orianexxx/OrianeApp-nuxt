@@ -505,8 +505,8 @@ const startProgressiveAnimation = (isImage: boolean, expectedDuration: number) =
   const maxProgress = 90; // Progress to ~90% by expected completion
 
   // Different phase timings based on file type
-  const uploadPhaseEnd = isImage ? 0.3 : 0.2; // 30% images, 20% videos
-  const extractPhaseEnd = isImage ? 0.92 : 0.9; // 92% images, 90% videos
+  const uploadPhaseEnd = isImage ? 0.2 : 0.2; // 20% images, 20% videos
+  const extractPhaseEnd = isImage ? 0.99 : 0.99; // 99% images, 99% videos
 
   const updateProgress = () => {
     const elapsed = Date.now() - startTime;

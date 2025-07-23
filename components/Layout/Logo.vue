@@ -3,7 +3,6 @@
     <a
       :href="logoUrl"
       :target="newTab ? '_blank' : '_self'"
-      class="cursor-alias"
     >
       <NuxtImg
         :src="ui.isDark ? '/oriane-white.svg' : '/oriane-black.svg'"

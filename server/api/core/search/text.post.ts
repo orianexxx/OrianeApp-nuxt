@@ -180,9 +180,15 @@ export default defineEventHandler(
               frame_number: number;
               frame_second: number; path: string; [key: string]: unknown;
             };
+
+            // Extract the key from the S3 URI (remove s3://bucket-name/ prefix)
+            const s3Uri = payload.path;
+            const keyMatch = s3Uri.match(/^s3:\/\/[^/]+\/(.+)$/);
+            const s3Key = keyMatch ? keyMatch[1] : payload.path;
+
             const frameCmd = new GetObjectCommand({
               Bucket: s3.frames,
-              Key: payload.path,
+              Key: s3Key,
               ResponseContentType: 'image/png',
             });
             const framePath = await getSignedUrl(
