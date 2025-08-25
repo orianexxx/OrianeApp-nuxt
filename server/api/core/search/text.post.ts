@@ -97,7 +97,7 @@ export default defineEventHandler(
     try {
       // Call external search API
       const response = await $fetch<SearchResult[]>(
-        cleanUrl(`${searchApiUrl}/search-by/text/`),
+        cleanUrl(`${searchApiUrl}/api/v1/search/text`),
         {
           method: 'POST',
           headers: {
@@ -105,7 +105,7 @@ export default defineEventHandler(
             'X-API-Key': searchApiKey,
           },
           body: {
-            prompt: validatedBody.prompt,
+            query: validatedBody.prompt,
             limit: validatedBody.limit,
           },
         },

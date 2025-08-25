@@ -107,7 +107,7 @@ export default defineEventHandler(
     try {
       // Call external search API for video search
       const response = await $fetch<VideoSearchResponse[]>(
-        cleanUrl(`${searchApiUrl}/search-by-user-content/user-video`),
+        cleanUrl(`${searchApiUrl}/api/v1/search/search-by-user-content/user-video`),
         {
           method: 'POST',
           headers: {

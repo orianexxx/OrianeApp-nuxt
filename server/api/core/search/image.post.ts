@@ -98,7 +98,7 @@ export default defineEventHandler(
     try {
       // Call external search API for image search
       const response = await $fetch<SearchResult[]>(
-        cleanUrl(`${searchApiUrl}/search-by-user-content/user-image`),
+        cleanUrl(`${searchApiUrl}/api/v1/search/search-by-user-content/user-image`),
         {
           method: 'POST',
           headers: {
