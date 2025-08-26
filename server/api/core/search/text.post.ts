@@ -6,9 +6,13 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { cleanUrl } from '~/utils';
 import { handleApiError } from '~/server/utils/handleApiError';
 
+const SEARCH_LIMIT = 250;
+const SEARCH_MAX_LIMIT = 1_000;
+
 const TextSearchRequestSchema = z.object({
   prompt: z.string().min(1, 'Prompt is required'),
-  limit: z.number().int().positive().max(100).optional().default(50),
+  limit: z.number().int().positive().max(SEARCH_MAX_LIMIT)
+    .optional().default(SEARCH_LIMIT),
 });
 
 const SearchResultSchema = z.object({
