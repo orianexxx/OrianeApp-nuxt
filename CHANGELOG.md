@@ -5,7 +5,7 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [v0.4.0] - 2025-01-14
+## [v0.3.8] - 2025-01-14
 
 ### ♻️ Major Refactoring
 - **Chat Index Component**: Complete architecture overhaul with 64% template size reduction
@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Search Header**: Reusable component with accessibility support
 - **Shimmer Effects**: Text-only shimmer animations for loading states
 - **Request Management**: AbortController support for clean request lifecycle
+- **Platform Support**: Added TikTok and LinkedIn video platform detection
+- **Enhanced Search Limits**: Increased default results from 50 to 250, max from 100 to 1,000
 
 ### 🔧 Technical Improvements
 - **TypeScript**: Comprehensive type definitions for search components
@@ -25,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Error Categories**: Smart error categorization (network, rate limit, component)
 - **Retry Logic**: Exponential backoff with 3-attempt retry mechanism
 - **Accessibility**: Full ARIA support and semantic HTML structure
+- **Component Cleanup**: Removed unused VideoOverlay component
+- **Simplified UI**: Streamlined SearchSkeleton with better loading states
 
 ### 🌍 Internationalization
 - **Search Errors**: Complete error message translations (EN/ES/FR)
@@ -34,14 +38,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🎨 UI/UX Enhancements
 - **Component Architecture**: Extracted reusable SearchHeader component
 - **Template Structure**: Clean, semantic HTML with proper sections
-- **Loading States**: Dynamic search progress indicators
+- **Loading States**: Dynamic search progress indicators with centered design
 - **Error Feedback**: Actionable error messages with retry guidance
+- **Video Components**: Enhanced VideoPlayer, VideoCard, and BtnPlatform components
+- **Input Refinements**: Improved Home InputBox component experience
 
 ### 🚀 Performance Optimizations
 - **Search Deduplication**: Prevent duplicate API calls with parameter comparison
 - **Request Debouncing**: 150ms debounce for rapid prop changes
 - **Memory Management**: Comprehensive cleanup on component unmount
 - **Watcher Optimization**: Smart watchers preventing unnecessary re-renders
+- **API Performance**: Higher search result limits for comprehensive results
 
 ## [v0.3.7] - 2025-08-26
 
