@@ -82,6 +82,36 @@ export const useToasts = () => {
         description: name,
         color: 'error',
       }),
+      searchFailed: () => toast.add({
+        title: t('toast.chat.search.failed'),
+        description: t('toast.chat.search.failedDescription'),
+        icon: 'i-heroicons-magnifying-glass-16-solid',
+        color: 'error',
+      }),
+      searchRateLimited: () => toast.add({
+        title: t('toast.chat.search.rateLimited'),
+        description: t('toast.chat.search.rateLimitedDescription'),
+        icon: 'i-heroicons-clock-16-solid',
+        color: 'warning',
+      }),
+      searchComponentError: () => toast.add({
+        title: t('toast.chat.search.componentError'),
+        description: t('toast.chat.search.componentErrorDescription'),
+        icon: 'i-heroicons-exclamation-triangle-16-solid',
+        color: 'error',
+      }),
+      searchNetworkError: () => toast.add({
+        title: t('toast.chat.search.networkError'),
+        description: t('toast.chat.search.networkErrorDescription'),
+        icon: 'i-heroicons-signal-slash-16-solid',
+        color: 'error',
+      }),
+      searchRetrying: () => toast.add({
+        title: t('toast.chat.search.retrying'),
+        description: t('toast.chat.search.retryingDescription'),
+        icon: 'i-heroicons-arrow-path-16-solid',
+        color: 'info',
+      }),
     },
     api: {
       getKeysError: () => toast.add({
