@@ -1,9 +1,6 @@
 <template>
-  <CommonBtnIcon
-    icon="i-heroicons-cloud-arrow-down-16-solid"
-    class="!text-white dark:!text-white bg-black/60 hover:!bg-black/70
-      w-8 h-8 transition-all duration-300 ease-in-out"
-    color="white"
+  <CommonBtnGlass
+    icon="i-hugeicons-arrow-down-03"
     :loading="loading"
     @click="downloadVideo(videoId)"
   />
@@ -21,6 +18,7 @@ const { downloadVideoSuccess, downloadVideoError } = chatToasts;
 const loading = ref(false);
 
 const downloadVideo = async (videoId: string) => {
+  let fileName = '';
   try {
     loading.value = true;
     // Extract platform and code from video_id (format: "platform/code")
@@ -28,6 +26,7 @@ const downloadVideo = async (videoId: string) => {
 
     if (!platform || !code) {
       console.error('Invalid video ID format:', videoId);
+      downloadVideoError('Invalid video format');
       return;
     }
 
@@ -57,8 +56,8 @@ const downloadVideo = async (videoId: string) => {
     // Create and trigger download
     const a = document.createElement('a');
     a.href = blobUrl;
-    const name = `${platform}_${code}.mp4`;
-    a.download = name;
+    fileName = `${platform}_${code}.mp4`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -66,10 +65,10 @@ const downloadVideo = async (videoId: string) => {
     // Clean up the blob URL
     URL.revokeObjectURL(blobUrl);
 
-    downloadVideoSuccess(name);
+    downloadVideoSuccess(fileName);
   } catch (error) {
     console.error('Error downloading video:', error);
-    downloadVideoError(name);
+    downloadVideoError(fileName);
   } finally {
     loading.value = false;
   }

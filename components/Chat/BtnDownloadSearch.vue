@@ -13,7 +13,7 @@
       arrow
     >
       <CommonBtnIcon
-        icon="i-hugeicons-square-arrow-down-03"
+        icon="i-hugeicons-download-01"
         class="bg-black10 hover:!bg-black20 dark:bg-white10 dark:hover:!bg-white20
         w-9 h-9 transition-all duration-300 ease-in-out"
       />
@@ -24,29 +24,10 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui';
 
-interface Frame {
-  id: string;
-  score: number;
-  frame_path: string;
-  payload: {
-    frame_second: number;
-    [key: string]: unknown;
-  };
-}
-
-interface VideoResult {
-  video_id: string;
-  avg_score: number;
-  max_score: number;
-  video_path: string;
-  frames: Frame[];
-  responsed_in: number;
-}
-
 const props = defineProps<{
-  searchType?: 'text' | 'image' | 'video';
+  searchType?: SearchType;
   searchQuery?: string;
-  videoResults: Ref<{ videos: VideoResult[] }>;
+  videoResults?: SearchResults;
 }>();
 
 const { t } = useI18n();
@@ -57,18 +38,9 @@ const { downloadSearchSuccess, downloadSearchError } = chatToasts;
 const isHovering = ref(false);
 
 const items = computed<DropdownMenuItem[]>(() => {
-  let hasResults = props.videoResults?.videos?.length > 0;
-
-  // Fallback: try accessing as a ref if direct access doesn't work
-  if (!hasResults && props.videoResults?.videos?.value?.length > 0) {
-    hasResults = true;
-  }
-
-  console.log('Checking for results:', {
-    videoResults: props.videoResults,
-    videos: props.videoResults?.videos,
-    hasResults,
-  });
+  console.log('videoResults', props.videoResults);
+  const hasResults = props.videoResults?.videos
+    && props.videoResults.videos.length > 0;
 
   return [
     {
@@ -93,24 +65,22 @@ const downloadCsv = () => {
 
     if (!searchResultsComponent) {
       console.error('SearchResults component not available');
+      downloadSearchError('Search component not ready');
       return;
     }
 
     if (!searchResultsComponent.videos) {
       console.error('No videos data exposed from SearchResults component');
+      downloadSearchError('No search data available');
       return;
     }
 
     // Access the videos data from the exposed ref
-    let videos = searchResultsComponent.videos as VideoResult[];
-
-    // Fallback: try accessing as a ref if direct access doesn't work
-    if (!videos && searchResultsComponent.videos?.value) {
-      videos = searchResultsComponent.videos.value as VideoResult[];
-    }
+    const videos = searchResultsComponent.videos;
 
     if (!videos || videos.length === 0) {
       console.error('No search results available to download');
+      downloadSearchError('No search results to download');
       return;
     }
 
@@ -133,7 +103,8 @@ const downloadCsv = () => {
       // Try to get datetime from the first frame's created_at, or use current time
       let datetime = new Date().toISOString();
       if (video.frames.length > 0 && video.frames[0].payload?.created_at) {
-        datetime = new Date(video.frames[0].payload.created_at * 1000).toISOString();
+        const createdAt = Number(video.frames[0].payload.created_at);
+        datetime = new Date(createdAt * 1000).toISOString();
       }
 
       const maxScore = (video.max_score * 100).toFixed(2);
@@ -178,7 +149,7 @@ const downloadCsv = () => {
     downloadSearchSuccess(link.download);
   } catch (error) {
     console.error('Error downloading CSV:', error);
-    downloadSearchError(link.download);
+    downloadSearchError('Download failed');
   }
 };
 
@@ -190,33 +161,25 @@ const downloadJson = () => {
 
     if (!searchResultsComponent) {
       console.error('SearchResults component not available');
+      downloadSearchError('Search component not ready');
       return;
     }
 
-    // Try to access any property that might contain video data
-    for (const key of Object.keys(searchResultsComponent)) {
-      const value = searchResultsComponent[key];
-      console.log(`Property ${key}:`, value);
-      if (Array.isArray(value) && value.length > 0 && value[0]?.video_id) {
-        console.log(`Found videos in property ${key}:`, value);
-      }
-    }
+    // Debug logging for component structure (keep for debugging)
+    console.log('Available properties:', Object.keys(searchResultsComponent));
 
     if (!searchResultsComponent.videos) {
       console.error('No videos data exposed from SearchResults component');
+      downloadSearchError('No search data available');
       return;
     }
 
     // Access the videos data from the exposed ref
-    let videos = searchResultsComponent.videos as VideoResult[];
-
-    // Fallback: try accessing as a ref if direct access doesn't work
-    if (!videos && searchResultsComponent.videos?.value) {
-      videos = searchResultsComponent.videos.value as VideoResult[];
-    }
+    const videos = searchResultsComponent.videos;
 
     if (!videos || videos.length === 0) {
       console.error('No search results available to download');
+      downloadSearchError('No search results to download');
       return;
     }
 
@@ -255,7 +218,7 @@ const downloadJson = () => {
     downloadSearchSuccess(link.download);
   } catch (error) {
     console.error('Error downloading JSON:', error);
-    downloadSearchError(link.download);
+    downloadSearchError('Download failed');
   }
 };
 </script>
