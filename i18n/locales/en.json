@@ -82,7 +82,15 @@
     "btnDownloadSearch": {
       "downloadCsv": "Download CSV",
       "downloadJson": "Download JSON"
-    }
+    },
+    "loading": {
+      "searching": "Searching for videos...",
+      "processing": "Processing prompt...",
+      "finding": "Finding videos...",
+      "almostThere": "Almost there..."
+    },
+    "resultsFound": "results found",
+    "results": "results"
   },
   "account": {
     "title": "My account",
@@ -220,6 +228,18 @@
       "downloadSearch": {
         "success": "Search results downloaded successfully",
         "error": "Error downloading search results"
+      },
+      "search": {
+        "failed": "Search failed",
+        "failedDescription": "Unable to complete your search request. Please try again.",
+        "rateLimited": "Too many requests",
+        "rateLimitedDescription": "You've made too many search requests. Please wait a moment and try again.",
+        "componentError": "Search component unavailable",
+        "componentErrorDescription": "The search system is temporarily unavailable. Please refresh the page.",
+        "networkError": "Connection error",
+        "networkErrorDescription": "Unable to connect to search services. Please check your connection.",
+        "retrying": "Search retrying",
+        "retryingDescription": "Search failed, automatically retrying..."
       }
     },
     "api": {
