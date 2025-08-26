@@ -28,7 +28,9 @@
         </div>
         <div>
           <ChatBtnDownloadSearch
-            :video-id="searchQuery"
+            :search-type="searchType"
+            :search-query="searchQuery"
+            :video-results="searchResults"
           />
         </div>
       </div>
@@ -108,7 +110,7 @@ onMounted(async () => {
           await searchResults.value.search(props.searchQuery || '');
         }
       } else {
-        console.error('SearchResults component not ready or search method not found');
+        console.warn('SearchResults component not ready, retrying...');
         // Try to call search directly if the component is not ready
         setTimeout(async () => {
           if (searchResults.value?.search) {
@@ -119,8 +121,10 @@ onMounted(async () => {
             } else {
               await searchResults.value.search(props.searchQuery || '');
             }
+          } else {
+            console.error('SearchResults component still not ready after retry');
           }
-        }, 100);
+        }, 500); // Increased timeout to 500ms
       }
     } catch (error) {
       console.error('Search failed:', error);

@@ -50,6 +50,13 @@ export default defineAppConfig({
         item: 'h-10 data-highlighted:not-data-disabled:before:bg-black10 dark:data-highlighted:not-data-disabled:before:bg-white10',
       },
     },
+    dropdownMenu: {
+      slots: {
+        base: '!bg-white dark:!bg-black !border-white dark:!border-black h-10',
+        content: '!bg-white dark:!bg-black !border-white dark:!border-black',
+        item: 'data-highlighted:not-data-disabled:before:bg-black10 dark:data-highlighted:not-data-disabled:before:bg-white10',
+      },
+    },
     modal: {
       base: '!border-none',
       slots: {

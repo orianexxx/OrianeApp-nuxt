@@ -430,9 +430,10 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updateColumns);
 });
 
-// Expose search function for parent components
+// Expose search function and data for parent components
 defineExpose({
   search: fetchVideos,
+  videos,
 });
 </script>
 

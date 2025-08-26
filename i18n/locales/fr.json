@@ -116,12 +116,6 @@
       "description": "Êtes-vous sûr de vouloir réinitialiser votre mot de passe ? Vous recevrez un email avec un code à 6 chiffres."
     }
   },
-  "utils": {
-    "downloadVideo": {
-      "success": "Vidéo téléchargée avec succès",
-      "error": "Erreur lors du téléchargement de la vidéo"
-    }
-  },
   "api": {
     "title": "API",
     "createKey": "Créer une nouvelle clé",
@@ -210,6 +204,16 @@
         "pleaseLoginAgain": "Veuillez vous reconnecter",
         "sessionRefreshed": "Votre session a été actualisée",
         "remeberMeActivated": "L’option « se souvenir de moi » est activée, assurez-vous de faire confiance à cet appareil."
+      }
+    },
+    "chat": {
+      "downloadVideo": {
+        "success": "Vidéo téléchargée avec succès",
+        "error": "Erreur lors du téléchargement de la vidéo"
+      },
+      "downloadSearch": {
+        "success": "Résultats de recherche téléchargés avec succès",
+        "error": "Erreur lors du téléchargement des résultats de recherche"
       }
     },
     "api": {

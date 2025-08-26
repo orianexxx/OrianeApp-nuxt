@@ -4,11 +4,11 @@
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
   >
-    <CommonBtnPlatform
+    <ChatBtnPlatform
       :video-id="video.video_id"
       class="absolute top-2 left-2 z-40"
     />
-    <CommonBtnDownloadVideo
+    <ChatBtnDownloadVideo
       :video-id="video.video_id"
       class="absolute top-2 right-2 z-40"
     />

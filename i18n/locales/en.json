@@ -206,10 +206,14 @@
         "remeberMeActivated": "Remember me is activated, make sure you trust this computer. "
       }
     },
-    "utils": {
+    "chat": {
       "downloadVideo": {
         "success": "Video downloaded successfully",
         "error": "Error downloading video"
+      },
+      "downloadSearch": {
+        "success": "Search results downloaded successfully",
+        "error": "Error downloading search results"
       }
     },
     "api": {

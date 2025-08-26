@@ -57,15 +57,27 @@ export const useToasts = () => {
         }),
       },
     },
-    utils: {
+    chat: {
       downloadVideoSuccess: (name: string) => toast.add({
-        title: t('toast.utils.downloadVideo.success'),
+        title: t('toast.chat.downloadVideo.success'),
         description: name,
         icon: 'i-heroicons-cloud-arrow-down-16-solid',
         color: 'success',
       }),
       downloadVideoError: (name: string) => toast.add({
-        title: t('toast.utils.downloadVideo.error'),
+        title: t('toast.chat.downloadVideo.error'),
+        icon: 'i-heroicons-cloud-arrow-down-16-solid',
+        description: name,
+        color: 'error',
+      }),
+      downloadSearchSuccess: (name: string) => toast.add({
+        title: t('toast.chat.downloadSearch.success'),
+        description: name,
+        icon: 'i-heroicons-cloud-arrow-down-16-solid',
+        color: 'success',
+      }),
+      downloadSearchError: (name: string) => toast.add({
+        title: t('toast.chat.downloadSearch.error'),
         icon: 'i-heroicons-cloud-arrow-down-16-solid',
         description: name,
         color: 'error',

@@ -116,12 +116,6 @@
       "description": "¿Estás seguro de que quieres restablecer tu contraseña? Recibirás un correo con un código de 6 dígitos."
     }
   },
-  "utils": {
-    "downloadVideo": {
-      "success": "Video descargado correctamente",
-      "error": "Error al descargar el video"
-    }
-  },
   "api": {
     "title": "API",
     "createKey": "Crear nueva clave",
@@ -210,6 +204,16 @@
         "pleaseLoginAgain": "Por favor inicia sesión de nuevo",
         "sessionRefreshed": "Tu sesión ha sido renovada",
         "remeberMeActivated": "Recordarme está activado, asegúrate de confiar en este dispositivo."
+      }
+    },
+    "chat": {
+      "downloadVideo": {
+        "success": "Video descargado correctamente",
+        "error": "Error al descargar el video"
+      },
+      "downloadSearch": {
+        "success": "Resultados de búsqueda descargados correctamente",
+        "error": "Error al descargar los resultados de búsqueda"
       }
     },
     "api": {

@@ -82,29 +82,53 @@
     <div class="px-7 my-4 w-full">
       <div class="border-b border-black10 dark:border-white10 w-full" />
     </div>
-    <div class="flex flex-col w-full pl-8 space-y-2 mt-2">
-      <div class="grid grid-cols-3 gap-2">
-        <div class="text-base mr-2 flex items-center">
-          {{ $t("account.language") }}
+    <div class="flex flex-wrap justify-between w-full">
+      <div class="flex flex-col w-1/2 pl-8 space-y-2 mt-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="text-base mr-2 flex items-center">
+            {{ $t("account.language") }}
+          </div>
+          <div>
+            <LayoutBtnLang side="right" />
+          </div>
         </div>
-        <div>
-          <LayoutBtnLang side="right" />
+        <div class="grid grid-cols-2 gap-2">
+          <div class="text-base mr-2 flex items-center">
+            {{ $t("account.theme") }}
+          </div>
+          <div>
+            <LayoutBtnTheme side="right" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="text-base mr-2 flex items-center">
+            {{ $t("account.videoGrid") }}
+          </div>
+          <div>
+            <LayoutBtnGrid side="right" />
+          </div>
         </div>
       </div>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="flex flex-col w-1/2 space-y-2 mt-2">
         <div class="text-base mr-2 flex items-center">
-          {{ $t("account.theme") }}
+          {{ $t("account.shortcuts") }}
         </div>
-        <div>
-          <LayoutBtnTheme side="right" />
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="text-base mr-2 flex items-center">
+            {{ $t("account.theme") }}
+          </div>
+          <div>
+            <LayoutBtnTheme side="right" />
+          </div>
         </div>
-      </div>
-      <div class="grid grid-cols-3 gap-2">
-        <div class="text-base mr-2 flex items-center">
-          {{ $t("account.videoGrid") }}
-        </div>
-        <div>
-          <LayoutBtnGrid side="right" />
+        <div class="grid grid-cols-2 gap-2">
+          <div class="text-base mr-2 flex items-center">
+            {{ $t("account.videoGrid") }}
+          </div>
+          <div>
+            <LayoutBtnGrid side="right" />
+          </div>
         </div>
       </div>
     </div>

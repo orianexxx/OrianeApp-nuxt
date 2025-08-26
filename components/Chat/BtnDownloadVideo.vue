@@ -15,8 +15,8 @@ defineProps<{
 }>();
 
 const { auth } = useStore();
-const { utils } = useToasts();
-const { downloadVideoSuccess, downloadVideoError } = utils;
+const { chat: chatToasts } = useToasts();
+const { downloadVideoSuccess, downloadVideoError } = chatToasts;
 
 const loading = ref(false);
 
