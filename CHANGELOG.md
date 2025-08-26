@@ -5,6 +5,44 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.4.0] - 2025-01-14
+
+### ♻️ Major Refactoring
+- **Chat Index Component**: Complete architecture overhaul with 64% template size reduction
+- **Search Logic**: Centralized search management with smart deduplication and debouncing
+- **Error Handling**: User-friendly toast notifications replacing console errors
+- **Performance**: Request cancellation, memory leak prevention, and optimized watchers
+
+### ✨ New Features
+- **Loading Messages**: Internationalized loading states with cycling messages
+- **Search Header**: Reusable component with accessibility support
+- **Shimmer Effects**: Text-only shimmer animations for loading states
+- **Request Management**: AbortController support for clean request lifecycle
+
+### 🔧 Technical Improvements
+- **TypeScript**: Comprehensive type definitions for search components
+- **Composables**: `useSearchManager` and `useLoadingMessages` for code reuse
+- **Error Categories**: Smart error categorization (network, rate limit, component)
+- **Retry Logic**: Exponential backoff with 3-attempt retry mechanism
+- **Accessibility**: Full ARIA support and semantic HTML structure
+
+### 🌍 Internationalization
+- **Search Errors**: Complete error message translations (EN/ES/FR)
+- **Loading States**: Multilingual loading message variations
+- **Toast Notifications**: Localized user feedback system
+
+### 🎨 UI/UX Enhancements
+- **Component Architecture**: Extracted reusable SearchHeader component
+- **Template Structure**: Clean, semantic HTML with proper sections
+- **Loading States**: Dynamic search progress indicators
+- **Error Feedback**: Actionable error messages with retry guidance
+
+### 🚀 Performance Optimizations
+- **Search Deduplication**: Prevent duplicate API calls with parameter comparison
+- **Request Debouncing**: 150ms debounce for rapid prop changes
+- **Memory Management**: Comprehensive cleanup on component unmount
+- **Watcher Optimization**: Smart watchers preventing unnecessary re-renders
+
 ## [v0.3.7] - 2025-08-26
 
 ### Features
