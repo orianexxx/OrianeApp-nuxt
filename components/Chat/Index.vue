@@ -2,28 +2,35 @@
   <UContainer class="min-h-screen">
     <NuxtLayout name="header">
       <div class="flex items-center justify-between p-4">
-        <h1
-          v-if="searchType === 'text'"
-          class="font-semibold"
-        >
-          {{ $t('chat.header.textSearchFor', { searchQuery }) }}
-        </h1>
-        <h1
-          v-if="searchType === 'image'"
-          class="font-semibold"
-        >
-          <!-- <NuxtImg
+        <div>
+          <h1
+            v-if="searchType === 'text'"
+            class="font-semibold"
+          >
+            {{ $t('chat.header.textSearchFor', { searchQuery }) }}
+          </h1>
+          <h1
+            v-if="searchType === 'image'"
+            class="font-semibold"
+          >
+            <!-- <NuxtImg
             :src="imageId"
             class="w-10 h-10 rounded-full"
           /> -->
-          {{ $t('chat.header.imageSearch') }}
-        </h1>
-        <h1
-          v-if="searchType === 'video'"
-          class="font-semibold"
-        >
-          {{ $t('chat.header.videoSearch') }}
-        </h1>
+            {{ $t('chat.header.imageSearch') }}
+          </h1>
+          <h1
+            v-if="searchType === 'video'"
+            class="font-semibold"
+          >
+            {{ $t('chat.header.videoSearch') }}
+          </h1>
+        </div>
+        <div>
+          <ChatBtnDownloadSearch
+            :video-id="searchQuery"
+          />
+        </div>
       </div>
     </NuxtLayout>
 

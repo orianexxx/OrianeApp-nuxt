@@ -78,6 +78,10 @@
     "emptyState": {
       "title": "Aucune vidéo trouvée",
       "description": "Essayez d'ajuster vos termes de recherche ou explorez différents mots-clés pour trouver du contenu vidéo pertinent."
+    },
+    "btnDownloadSearch": {
+      "downloadCsv": "Télécharger CSV",
+      "downloadJson": "Télécharger JSON"
     }
   },
   "account": {

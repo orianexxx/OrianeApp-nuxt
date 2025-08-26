@@ -24,8 +24,6 @@ const props = defineProps<{
 const url = getUrlFromVideoId(props.videoId);
 const platform = getPlatformFromVideoId(props.videoId);
 
-const { ui } = useStore();
-
 const hover = ref(false);
 
 const icon = computed(() => {
