@@ -82,6 +82,8 @@
 <script setup lang="ts">
 import type { UploadFile } from '~/components/Home/UploadPreview.vue';
 
+const SEARCH_LIMIT = 250;
+
 interface SearchResult {
   id: string;
   score: number;
@@ -147,7 +149,7 @@ const handleSearch = async () => {
             body: {
               user_id: auth.user.id,
               image_id: uploadedFile.contentId,
-              limit: 50,
+              limit: SEARCH_LIMIT,
             },
             headers: {
               Authorization: `Bearer ${auth.token.accessToken}`,
@@ -160,7 +162,7 @@ const handleSearch = async () => {
             body: {
               user_id: auth.user.id,
               video_id: uploadedFile.contentId,
-              limit: 50,
+              limit: SEARCH_LIMIT,
             },
             headers: {
               Authorization: `Bearer ${auth.token.accessToken}`,
@@ -191,7 +193,7 @@ const handleSearch = async () => {
             body: {
               user_id: auth.user.id,
               image_id: uploadedFile.contentId,
-              limit: 50,
+              limit: SEARCH_LIMIT,
             },
             headers: {
               Authorization: `Bearer ${auth.token.accessToken}`,
@@ -204,7 +206,7 @@ const handleSearch = async () => {
             body: {
               user_id: auth.user.id,
               video_id: uploadedFile.contentId,
-              limit: 50,
+              limit: SEARCH_LIMIT,
             },
             headers: {
               Authorization: `Bearer ${auth.token.accessToken}`,
