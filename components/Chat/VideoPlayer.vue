@@ -1,66 +1,55 @@
 <template>
   <div
-    class="video-wrapper relative bg-black10 dark:bg-white10"
+    class="relative w-full h-full overflow-hidden bg-black10 dark:bg-white10"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
   >
-    <ChatBtnPlatform
-      :video-id="video.video_id"
-      class="absolute top-2 left-2 z-40"
-    />
-    <ChatBtnDownloadVideo
-      :video-id="video.video_id"
-      class="absolute top-2 right-2 z-40"
-    />
     <!-- Loading skeleton for thumbnail -->
     <div
       v-if="thumbnailLoading"
-      class="absolute inset-0 bg-black10 dark:bg-white10
-        flex items-center justify-center overflow-hidden"
+      class="absolute inset-0"
     >
-      <!-- Shimmer effect -->
-      <div class="absolute inset-0 shimmer" />
-
-      <!-- Play button skeleton -->
-      <div
-        class="w-16 h-16 bg-black10 dark:bg-white10 rounded-full opacity-60
-          animate-pulse flex items-center justify-center"
-      >
-        <div
-          class="w-0 h-0 border-l-[8px] border-l-black10 dark:border-l-white10
-          border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent ml-1"
-        />
-      </div>
+      <ChatVideoCardSkeleton
+        :animate="false"
+      />
     </div>
 
     <!-- Thumbnail (highest scored frame) -->
     <img
-      v-show="!isPlaying && !thumbnailLoading"
+      v-show="!thumbnailLoading"
       :src="getVideoThumbnail(video)"
       :alt="`${video.video_id} thumbnail`"
-      class="absolute inset-0 w-full h-full object-cover cursor-pointer"
-      @click="$emit('play')"
+      class="absolute inset-0 w-full h-full object-cover cursor-pointer
+             transition-opacity duration-500"
+      :style="{ opacity: (isPlaying && videoLoaded) ? 0 : 1 }"
       @error="$emit('thumbnailError')"
       @load="$emit('thumbnailLoad')"
     >
 
-    <!-- Play button overlay -->
-    <ChatPlayButton
-      v-if="!isPlaying && !thumbnailLoading"
-      @click="$emit('play')"
-    />
+    <!-- Loading spinner when hovering but video not ready -->
+    <div
+      v-if="isHovered && !videoLoaded"
+      class="absolute inset-0 flex items-center justify-center
+      bg-black10 dark:bg-white10 backdrop-blur-sm z-10"
+    >
+      <CommonSpinner class="w-12 h-12 text-white" />
+    </div>
 
     <video
       v-show="isPlaying"
+      ref="videoRef"
       :key="video.video_id"
-      :src="video.video_path"
+      :data-src="video.video_path"
       :poster="getVideoThumbnail(video)"
-      controls
-      preload="metadata"
+      :controls="false"
+      preload="none"
       muted
+      loop
       playsinline
-      class="w-full h-full object-cover"
-      @loadstart="$emit('videoLoadStart')"
+      class="w-full h-full object-cover transition-opacity duration-500"
+      :style="{ opacity: videoLoaded ? 1 : 0 }"
+      @loadeddata="handleVideoLoaded"
+      @loadedmetadata="handleVideoLoadedMetadata"
       @error="$emit('videoError')"
       @play="$emit('videoPlay')"
       @pause="$emit('videoPause')"
@@ -99,14 +88,13 @@ interface Frame {
   };
 }
 
-defineProps<{
+const props = defineProps<{
   video: VideoResult;
   isPlaying: boolean;
   thumbnailLoading: boolean;
 }>();
 
 defineEmits([
-  'play',
   'videoLoadStart',
   'videoError',
   'videoPlay',
@@ -116,39 +104,68 @@ defineEmits([
 ]);
 
 const isHovered = ref(false);
+const videoRef = ref<HTMLVideoElement>();
+const videoLoaded = ref(false);
+
+// Load video immediately on mount (like BgVideoGrid)
+onMounted(() => {
+  nextTick(() => {
+    if (videoRef.value && videoRef.value.dataset.src) {
+      videoRef.value.src = videoRef.value.dataset.src;
+      videoRef.value.load();
+    }
+  });
+});
+
+const handleVideoLoaded = () => {
+  videoLoaded.value = true;
+
+  // If video should be playing and we just loaded, start playing
+  if (props.isPlaying && videoRef.value) {
+    videoRef.value.play().catch((err) => {
+      console.error('Error playing video after loading:', err);
+    });
+  }
+};
+
+const handleVideoLoadedMetadata = () => {
+  console.log('📊 Video metadata loaded!');
+  // Seek to the most scored frame when video metadata is loaded
+  if (videoRef.value && props.video.frames.length > 0) {
+    const bestFrame = props.video.frames[0]; // First frame has highest score
+    const frameSecond = bestFrame.payload.frame_second;
+    if (frameSecond !== undefined && frameSecond >= 0) {
+      videoRef.value.currentTime = frameSecond;
+    }
+  }
+
+  // If video should be playing, start it now that metadata is loaded
+  if (props.isPlaying && videoRef.value) {
+    videoRef.value.play().catch((err) => {
+      console.error('Error playing video after metadata loaded:', err);
+    });
+  }
+};
+
+// Watch for play state changes
+watch(() => props.isPlaying, (newIsPlaying) => {
+  if (videoRef.value) {
+    if (newIsPlaying) {
+      console.log('🎯 Starting video playback...');
+
+      // Try to play (video should already be loaded from onMounted)
+      videoRef.value.play().catch((err) => {
+        console.error('Error playing video:', err);
+      });
+    } else {
+      console.log('⏸️ Pausing video...');
+      videoRef.value.pause();
+    }
+  }
+});
 
 const getVideoThumbnail = (video: VideoResult): string => {
   // Use the highest scored frame (first frame since they're sorted by score)
   return video.frames[0]?.frame_path || '';
 };
 </script>
-
-<style scoped>
-.video-wrapper {
-  height: 350px; /* Most of the phone height for video */
-  position: relative;
-  overflow: hidden;
-}
-
-/* Shimmer effect for video loading */
-.shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.2) 20%,
-    rgba(255, 255, 255, 0.5) 50%,
-    rgba(255, 255, 255, 0.2) 80%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  animation: shimmer 2s infinite;
-}
-
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-</style>
