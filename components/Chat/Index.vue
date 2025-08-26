@@ -1,48 +1,30 @@
 <template>
   <UContainer class="min-h-screen">
+    <!-- Search Header -->
     <NuxtLayout name="header">
-      <div class="flex items-center justify-between p-4">
-        <div>
-          <h1
-            v-if="searchType === 'text'"
-            class="font-semibold"
-          >
-            {{ $t('chat.header.textSearchFor', { searchQuery }) }}
-          </h1>
-          <h1
-            v-if="searchType === 'image'"
-            class="font-semibold"
-          >
-            <!-- <NuxtImg
-            :src="imageId"
-            class="w-10 h-10 rounded-full"
-          /> -->
-            {{ $t('chat.header.imageSearch') }}
-          </h1>
-          <h1
-            v-if="searchType === 'video'"
-            class="font-semibold"
-          >
-            {{ $t('chat.header.videoSearch') }}
-          </h1>
-        </div>
-        <div>
-          <ChatBtnDownloadSearch
-            :search-type="searchType"
-            :search-query="searchQuery"
-            :video-results="searchResults"
-          />
-        </div>
-      </div>
+      <ChatSearchHeader
+        :search-query="searchQuery"
+        :search-type="searchType"
+        :is-searching="isSearching"
+        :current-loading-message="currentLoadingMessage"
+        :result-count="resultCount"
+        :search-results="searchResults"
+      />
     </NuxtLayout>
 
-    <ChatSearchResults
-      ref="searchResults"
-      :query="searchQuery"
-      :search-type="searchType"
-      :image-id="imageId"
-      :video-id="videoId"
-    />
+    <!-- Search Results Content -->
+    <main
+      role="main"
+      aria-label="Search results"
+    >
+      <ChatSearchResults
+        ref="searchResults"
+        :query="searchQuery"
+        :search-type="searchType"
+        :image-id="imageId"
+        :video-id="videoId"
+      />
+    </main>
   </UContainer>
 </template>
 
@@ -50,134 +32,171 @@
 const props = defineProps<{
   chatId: string;
   searchQuery?: string;
-  searchType?: 'text' | 'image' | 'video';
+  searchType?: SearchType;
   imageId?: string;
   videoId?: string;
 }>();
 
+const { t: $t } = useI18n();
+
 const isSearching = ref(false);
-const searchResults = ref();
+const searchResults = ref<SearchResults>();
+const searchAbortController = ref<AbortController | null>(null);
 
-// Loading messages that cycle
-const loadingMessages = [
-  'Analyzing video content...',
-  'Processing frames...',
-  'Finding the best matches...',
-  'Almost there...',
-];
+// Initialize loading messages composable
+const loadingMessages = useLoadingMessages();
 
-const loadingMessage = ref(loadingMessages[0]);
-let messageInterval: NodeJS.Timeout;
+// Computed properties for SearchHeader component
+const currentLoadingMessage = computed(() => {
+  return loadingMessages.currentMessage.value || $t('chat.searching');
+});
 
-const startLoadingMessages = () => {
-  let index = 0;
-  messageInterval = setInterval(() => {
-    index = (index + 1) % loadingMessages.length;
-    loadingMessage.value = loadingMessages[index];
-  }, 1500);
-};
+const resultCount = computed(() => {
+  return searchResults.value?.videos?.length || 0;
+});
 
-const stopLoadingMessages = () => {
-  if (messageInterval) {
-    clearInterval(messageInterval);
+// Initialize search manager
+const { executeSearch } = useSearchManager(
+  searchResults,
+  isSearching,
+  loadingMessages.start,
+  loadingMessages.stop,
+);
+
+// Enhanced search execution with abort support and deduplication
+const executeSearchWithOptimization = async (params: SearchParams): Promise<void> => {
+  // Abort any ongoing search
+  if (searchAbortController.value) {
+    searchAbortController.value.abort();
+  }
+
+  // Create new abort controller for this search
+  searchAbortController.value = new AbortController();
+
+  try {
+    await executeSearch(params);
+  } catch (error) {
+    // Ignore aborted requests
+    if (error instanceof Error && error.name !== 'AbortError') {
+      throw error;
+    }
+  } finally {
+    searchAbortController.value = null;
   }
 };
 
-// Auto-search when component mounts with search query, image, or video
-onMounted(async () => {
-  if (
-    props.searchQuery
-    || (props.searchType === 'image' && props.imageId)
-    || (props.searchType === 'video' && props.videoId)
-  ) {
-    isSearching.value = true;
-    startLoadingMessages();
+// Reactive search parameters for optimization
+const currentSearchParams = computed((): SearchParams => ({
+  searchQuery: props.searchQuery,
+  searchType: props.searchType,
+  imageId: props.imageId,
+  videoId: props.videoId,
+}));
 
-    try {
-      // Add a small delay for better UX
-      await new Promise(resolve => setTimeout(resolve, 800));
+// Track previous search to avoid duplicate searches
+const previousSearchParams = ref<SearchParams>({});
 
-      // Wait for the SearchResults component to be properly mounted
-      await nextTick();
+// Optimized search execution that prevents duplicates
+const performOptimizedSearch = async (params: SearchParams): Promise<void> => {
+  // Skip if search parameters haven't actually changed
+  const paramsChanged = (
+    params.searchQuery !== previousSearchParams.value.searchQuery
+    || params.searchType !== previousSearchParams.value.searchType
+    || params.imageId !== previousSearchParams.value.imageId
+    || params.videoId !== previousSearchParams.value.videoId
+  );
 
-      // The SearchResults component will handle the actual search
-      if (searchResults.value?.search) {
-        if (props.searchType === 'image' && props.imageId) {
-          await searchResults.value.search('', 'image', props.imageId);
-        } else if (props.searchType === 'video' && props.videoId) {
-          await searchResults.value.search('', 'video', undefined, props.videoId);
-        } else {
-          await searchResults.value.search(props.searchQuery || '');
+  if (!paramsChanged) {
+    return;
+  }
+
+  // Check if we should perform a search at all
+  const shouldSearch = (
+    params.searchQuery?.trim()
+    || (params.searchType === 'image' && params.imageId)
+    || (params.searchType === 'video' && params.videoId)
+  );
+
+  if (!shouldSearch) {
+    return;
+  }
+
+  // Update previous params before executing
+  previousSearchParams.value = { ...params };
+
+  // Execute search with optimization
+  await executeSearchWithOptimization(params);
+};
+
+// Simple debounce implementation for search optimization
+interface DebouncedFunction<T extends unknown[]> {
+  (...args: T): void;
+  cancel: () => void;
+}
+
+const createDebounce = <T extends unknown[]>(
+  fn: (...args: T) => void | Promise<void>,
+  delay: number,
+): DebouncedFunction<T> => {
+  let timeoutId: NodeJS.Timeout | null = null;
+
+  const debounced: DebouncedFunction<T> = Object.assign(
+    (...args: T) => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+
+      timeoutId = setTimeout(() => {
+        fn(...args);
+        timeoutId = null;
+      }, delay);
+    },
+    {
+      cancel: () => {
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
         }
-      } else {
-        console.warn('SearchResults component not ready, retrying...');
-        // Try to call search directly if the component is not ready
-        setTimeout(async () => {
-          if (searchResults.value?.search) {
-            if (props.searchType === 'image' && props.imageId) {
-              await searchResults.value.search('', 'image', props.imageId);
-            } else if (props.searchType === 'video' && props.videoId) {
-              await searchResults.value.search('', 'video', undefined, props.videoId);
-            } else {
-              await searchResults.value.search(props.searchQuery || '');
-            }
-          } else {
-            console.error('SearchResults component still not ready after retry');
-          }
-        }, 500); // Increased timeout to 500ms
-      }
-    } catch (error) {
-      console.error('Search failed:', error);
-      if (error instanceof Error && error.message.includes('429')) {
-        console.error('Error 429');
-        stopLoadingMessages();
-      }
-    } finally {
-      isSearching.value = false;
-      stopLoadingMessages();
-    }
+      },
+    },
+  );
+
+  return debounced;
+};
+
+// Debounced search for rapid prop changes
+const debouncedSearch = createDebounce(performOptimizedSearch, 150);
+
+// Auto-search when component mounts
+onMounted(async () => {
+  await performOptimizedSearch(currentSearchParams.value);
+});
+
+// Optimized watcher that prevents unnecessary searches
+watchEffect(() => {
+  const params = currentSearchParams.value;
+
+  // Only trigger search if component is mounted
+  if (getCurrentInstance()?.isMounted) {
+    debouncedSearch(params);
   }
 });
 
-// Watch for search query, image, or video changes (if navigating with different search)
-watch(
-  [
-    () => props.searchQuery,
-    () => props.searchType,
-    () => props.imageId,
-    () => props.videoId,
-  ],
-  async ([newQuery, newSearchType, newImageId, newVideoId]) => {
-    if (
-      newQuery
-      || (newSearchType === 'image' && newImageId)
-      || (newSearchType === 'video' && newVideoId)
-    ) {
-      if (!isSearching.value) {
-        isSearching.value = true;
-        startLoadingMessages();
-
-        try {
-          await new Promise(resolve => setTimeout(resolve, 800));
-          if (newSearchType === 'image' && newImageId) {
-            await searchResults.value?.search('', 'image', newImageId);
-          } else if (newSearchType === 'video' && newVideoId) {
-            await searchResults.value?.search('', 'video', undefined, newVideoId);
-          } else {
-            await searchResults.value?.search(newQuery || '');
-          }
-        } catch (error) {
-          console.error('Search failed:', error);
-        } finally {
-          isSearching.value = false;
-          stopLoadingMessages();
-        }
-      }
-    }
-  },
-);
-
+// Comprehensive cleanup on component unmount
 onBeforeUnmount(() => {
-  stopLoadingMessages();
+  // Stop loading messages
+  loadingMessages.stop();
+
+  // Abort any ongoing search requests
+  if (searchAbortController.value) {
+    searchAbortController.value.abort();
+    searchAbortController.value = null;
+  }
+
+  // Cancel any pending debounced searches
+  debouncedSearch.cancel();
+
+  // Clear search state
+  isSearching.value = false;
 });
 </script>
