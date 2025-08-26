@@ -112,8 +112,12 @@ export function getUrlFromVideoId(videoId: string): string | null {
 export function getPlatformFromVideoId(videoId: string) {
   if (videoId.includes('instagram')) {
     return 'instagram';
+  } else if (videoId.includes('tiktok')) {
+    return 'tiktok';
   } else if (videoId.includes('youtube')) {
     return 'youtube';
+  } else if (videoId.includes('linkedin')) {
+    return 'linkedin';
   }
   return null;
 }
