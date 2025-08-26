@@ -57,6 +57,20 @@ export const useToasts = () => {
         }),
       },
     },
+    utils: {
+      downloadVideoSuccess: (name: string) => toast.add({
+        title: t('toast.utils.downloadVideo.success'),
+        description: name,
+        icon: 'i-heroicons-cloud-arrow-down-16-solid',
+        color: 'success',
+      }),
+      downloadVideoError: (name: string) => toast.add({
+        title: t('toast.utils.downloadVideo.error'),
+        icon: 'i-heroicons-cloud-arrow-down-16-solid',
+        description: name,
+        color: 'error',
+      }),
+    },
     api: {
       getKeysError: () => toast.add({
         title: t('toast.api.getKeysError'),

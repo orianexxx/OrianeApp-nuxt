@@ -4,17 +4,14 @@
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
   >
-    <NuxtLink
-      :to="getUrlFromVideoId(video.video_id) || ''"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="absolute top-2 right-2 z-40 rounded-full"
-    >
-      <CommonBtnIcon
-        class=" !text-white rounded-full px-1.5"
-        icon="i-hugeicons-link-square-02"
-      />
-    </NuxtLink>
+    <CommonBtnPlatform
+      :video-id="video.video_id"
+      class="absolute top-2 left-2 z-40"
+    />
+    <CommonBtnDownloadVideo
+      :video-id="video.video_id"
+      class="absolute top-2 right-2 z-40"
+    />
     <!-- Loading skeleton for thumbnail -->
     <div
       v-if="thumbnailLoading"

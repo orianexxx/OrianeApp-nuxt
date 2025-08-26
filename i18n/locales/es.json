@@ -112,6 +112,12 @@
       "description": "¿Estás seguro de que quieres restablecer tu contraseña? Recibirás un correo con un código de 6 dígitos."
     }
   },
+  "utils": {
+    "downloadVideo": {
+      "success": "Video descargado correctamente",
+      "error": "Error al descargar el video"
+    }
+  },
   "api": {
     "title": "API",
     "createKey": "Crear nueva clave",

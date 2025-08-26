@@ -13,3 +13,5 @@ interface Debug {
 type LangOptions = LangOption[];
 
 type ThemeMode = 'light' | 'dark' | 'system';
+
+type Pltaform = 'instagram' | 'tiktok' | 'youtube' | 'linkedin';

@@ -19,14 +19,8 @@
             : 'p-3',
     ]"
     :ui="{
-      leadingIcon: 'w-[20px] h-[20px] ' + size === 'xs'
-        ? 'text-[10px]' : size === 'sm'
-          ? 'text-[12px]' : size === 'md'
-            ? 'text-[14px]' : 'text-[16px]',
-      trailingIcon: '!w-[20px] !h-[20px] ' + size === 'xs'
-        ? 'text-[10px]' : size === 'sm'
-          ? 'text-[12px]' : size === 'md'
-            ? 'text-[14px]' : 'text-[16px]',
+      leadingIcon: iconStyle,
+      trailingIcon: iconStyle,
     }"
   >
     <slot />
@@ -34,7 +28,20 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   size?: 'xs' | 'sm' | 'md' | 'lg';
+  color?: 'black' | 'white';
 }>();
+
+const iconStyle = computed(() => {
+  return `w-[20px] h-[20px]
+        ${props.color === 'white' ? 'text-white' : 'text-black'}
+        ${props.size === 'xs'
+          ? 'text-[10px]'
+          : props.size === 'sm'
+            ? 'text-[12px]'
+            : props.size === 'md'
+              ? 'text-[14px]'
+              : 'text-[16px]'}`;
+});
 </script>

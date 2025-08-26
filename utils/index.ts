@@ -109,6 +109,15 @@ export function getUrlFromVideoId(videoId: string): string | null {
   return null;
 }
 
+export function getPlatformFromVideoId(videoId: string) {
+  if (videoId.includes('instagram')) {
+    return 'instagram';
+  } else if (videoId.includes('youtube')) {
+    return 'youtube';
+  }
+  return null;
+}
+
 export function firstLetterToUpperCase(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
