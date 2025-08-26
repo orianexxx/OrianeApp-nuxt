@@ -82,7 +82,15 @@
     "btnDownloadSearch": {
       "downloadCsv": "Descargar CSV",
       "downloadJson": "Descargar JSON"
-    }
+    },
+    "loading": {
+      "searching": "Buscando videos...",
+      "processing": "Procesando prompt...",
+      "finding": "Buscando videos...",
+      "almostThere": "Casi listo..."
+    },
+    "resultsFound": "resultados encontrados",
+    "results": "resultados"
   },
   "account": {
     "title": "Mi cuenta",
@@ -220,6 +228,18 @@
       "downloadSearch": {
         "success": "Resultados de búsqueda descargados correctamente",
         "error": "Error al descargar los resultados de búsqueda"
+      },
+      "search": {
+        "failed": "Búsqueda fallida",
+        "failedDescription": "No se pudo completar tu solicitud de búsqueda. Por favor, inténtalo de nuevo.",
+        "rateLimited": "Demasiadas solicitudes",
+        "rateLimitedDescription": "Has hecho demasiadas solicitudes de búsqueda. Por favor, espera un momento e inténtalo de nuevo.",
+        "componentError": "Componente de búsqueda no disponible",
+        "componentErrorDescription": "El sistema de búsqueda está temporalmente no disponible. Por favor, actualiza la página.",
+        "networkError": "Error de conexión",
+        "networkErrorDescription": "No se puede conectar con los servicios de búsqueda. Por favor, verifica tu conexión.",
+        "retrying": "Reintentando búsqueda",
+        "retryingDescription": "La búsqueda falló, reintentando automáticamente..."
       }
     },
     "api": {

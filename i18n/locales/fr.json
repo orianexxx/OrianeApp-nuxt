@@ -82,7 +82,15 @@
     "btnDownloadSearch": {
       "downloadCsv": "Télécharger CSV",
       "downloadJson": "Télécharger JSON"
-    }
+    },
+    "loading": {
+      "searching": "Recherche de vidéos...",
+      "processing": "Traitement du prompt...",
+      "finding": "Recherche de vidéos...",
+      "almostThere": "C'est presque fini..."
+    },
+    "resultsFound": "résultats trouvés",
+    "results": "résultats"
   },
   "account": {
     "title": "Mon compte",
@@ -220,6 +228,18 @@
       "downloadSearch": {
         "success": "Résultats de recherche téléchargés avec succès",
         "error": "Erreur lors du téléchargement des résultats de recherche"
+      },
+      "search": {
+        "failed": "Recherche échouée",
+        "failedDescription": "Impossible de terminer votre demande de recherche. Veuillez réessayer.",
+        "rateLimited": "Trop de requêtes",
+        "rateLimitedDescription": "Vous avez fait trop de demandes de recherche. Veuillez attendre un moment et réessayer.",
+        "componentError": "Composant de recherche indisponible",
+        "componentErrorDescription": "Le système de recherche est temporairement indisponible. Veuillez actualiser la page.",
+        "networkError": "Erreur de connexion",
+        "networkErrorDescription": "Impossible de se connecter aux services de recherche. Veuillez vérifier votre connexion.",
+        "retrying": "Nouvelle tentative de recherche",
+        "retryingDescription": "La recherche a échoué, nouvelle tentative automatique..."
       }
     },
     "api": {
