@@ -5,6 +5,22 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.7] - 2025-08-26
+
+### Features
+- Add account shortcuts for improved user experience
+- Add search results download functionality (CSV & JSON formats)
+- Add download video button and platform button
+- Add video download endpoint and functionality
+
+### Improvements
+- Enhance Chat components with download capabilities
+- Improve toast notifications system
+- Update internationalization for new features
+
+### Documentation
+- Update CHANGELOG documentation
+
 ## [v0.3.5] - 2025-08-25
 
 ### Features
