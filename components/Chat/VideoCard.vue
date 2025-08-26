@@ -1,28 +1,37 @@
 <template>
   <div
-    class="phone-container border border-black10 dark:border-white10 rounded-2xl
-      overflow-hidden shadow-lg shadow-black10 dark:shadow-white10"
+    class="phone-container overflow-hidden rounded-2xl relative"
     :style="phoneStyles"
+    @mouseenter="videoPlaying = true; isHovered = true"
+    @mouseleave="videoPlaying = false; isHovered = false"
   >
+    <ChatBtnPlatform
+      v-if="isHovered"
+      :video-id="video.video_id"
+      class="absolute top-2 left-2 z-40"
+    />
+    <ChatBtnDownloadVideo
+      v-if="isHovered"
+      :video-id="video.video_id"
+      class="absolute top-2 right-2 z-40"
+    />
     <ChatVideoPlayer
       :video="video"
       :is-playing="videoPlaying"
       :thumbnail-loading="thumbnailLoading"
-      @play="$emit('play', video)"
-      @video-load-start="$emit('videoLoadStart')"
       @video-error="$emit('videoError', $event)"
       @video-play="$emit('videoPlay', video)"
       @video-pause="$emit('videoPause', video)"
       @thumbnail-error="$emit('thumbnailError', video)"
       @thumbnail-load="$emit('thumbnailLoad', video)"
     />
-    <ChatFrameGrid
+    <!-- <ChatFrameGrid
       :video="video"
       :frame-loading="frameLoading"
       @seek-to-frame="$emit('seekToFrame', video, $event)"
       @frame-error="$emit('frameError', $event.frame, $event.event)"
       @frame-load="$emit('frameLoad', $event)"
-    />
+    /> -->
   </div>
 </template>
 
@@ -48,25 +57,21 @@ interface Frame {
 
 const props = defineProps<{
   video: VideoResult;
-  videoPlaying: boolean;
   thumbnailLoading: boolean;
-  frameLoading: Record<string, boolean>;
   phoneWidth: number;
   phoneHeight: number;
 }>();
 
 defineEmits([
-  'play',
-  'videoLoadStart',
   'videoError',
   'videoPlay',
   'videoPause',
   'thumbnailError',
   'thumbnailLoad',
-  'seekToFrame',
-  'frameError',
-  'frameLoad',
 ]);
+
+const isHovered = ref(false);
+const videoPlaying = ref(false);
 
 const phoneStyles = computed(() => ({
   width: `${props.phoneWidth}px`,
@@ -76,12 +81,15 @@ const phoneStyles = computed(() => ({
 
 <style scoped>
 .phone-container {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease;
+  transition: transform 0.2s ease, box-shadow 0.05s ease, opacity 0.3s ease;
 }
 
 .phone-container:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 25px;
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 4px 22px rgba(0,0,0,0.4);
+}
+.dark .phone-container:hover {
+  box-shadow: 0px 4px 22px rgba(255,255,255,0.3);
 }
 
 /* Ensure images fade in smoothly */
