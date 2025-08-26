@@ -114,6 +114,12 @@
     "resetPass": {
       "title": "Reset password",
       "description": "Are you sure you want to reset your password? You will receive an email with a 6-digit code."
+    },
+    "shortcuts": {
+      "title": "Shortcuts",
+      "menu": "Menu",
+      "newSearch": "New search",
+      "light": "Light"
     }
   },
   "api": {

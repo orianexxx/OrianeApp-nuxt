@@ -114,6 +114,12 @@
     "resetPass": {
       "title": "Restablecer contraseña",
       "description": "¿Estás seguro de que quieres restablecer tu contraseña? Recibirás un correo con un código de 6 dígitos."
+    },
+    "shortcuts": {
+      "title": "Atajos",
+      "menu": "Menú",
+      "newSearch": "Nueva búsqueda",
+      "light": "Claro"
     }
   },
   "api": {

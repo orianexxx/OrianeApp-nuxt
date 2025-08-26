@@ -114,6 +114,12 @@
     "resetPass": {
       "title": "Réinitialiser le mot de passe",
       "description": "Êtes-vous sûr de vouloir réinitialiser votre mot de passe ? Vous recevrez un email avec un code à 6 chiffres."
+    },
+    "shortcuts": {
+      "title": "Raccourcis",
+      "menu": "Menu",
+      "newSearch": "Nouvelle recherche",
+      "light": "Clair"
     }
   },
   "api": {

@@ -79,9 +79,11 @@
           : $t("account.forgetSessionDescription") }}
       </span>
     </div>
+
     <div class="px-7 my-4 w-full">
       <div class="border-b border-black10 dark:border-white10 w-full" />
     </div>
+
     <div class="flex flex-wrap justify-between w-full">
       <div class="flex flex-col w-1/2 pl-8 space-y-2 mt-2">
         <div class="grid grid-cols-2 gap-2">
@@ -109,25 +111,48 @@
           </div>
         </div>
       </div>
-      <div class="flex flex-col w-1/2 space-y-2 mt-2">
+
+      <div class="flex flex-col w-1/2 space-y-2 mt-3">
         <div class="text-base mr-2 flex items-center">
-          {{ $t("account.shortcuts") }}
+          {{ $t("account.shortcuts.title") }}
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div class="text-base mr-2 flex items-center">
-            {{ $t("account.theme") }}
+        <div class="grid grid-cols-3 gap-2">
+          <div class="text-sm mr-2 flex items-center">
+            {{ $t("account.shortcuts.menu") }}
           </div>
-          <div>
-            <LayoutBtnTheme side="right" />
+          <div class="!w-32">
+            <UKbd>
+              Ctrl
+            </UKbd> + <UKbd>
+              Space
+            </UKbd>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div class="text-base mr-2 flex items-center">
-            {{ $t("account.videoGrid") }}
+        <div class="grid grid-cols-3 gap-2">
+          <div class="text-sm mr-2 flex items-center">
+            {{ $t("account.shortcuts.newSearch") }}
           </div>
-          <div>
-            <LayoutBtnGrid side="right" />
+          <div class="!w-32">
+            <UKbd>
+              Ctrl
+            </UKbd> + <UKbd>
+              Shift
+            </UKbd> + <UKbd>
+              S
+            </UKbd>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="text-sm mr-2 flex items-center">
+            {{ $t("account.shortcuts.light") }}
+          </div>
+          <div class="!w-32">
+            <UKbd>
+              Ctrl
+            </UKbd> + <UKbd>
+              L
+            </UKbd>
           </div>
         </div>
       </div>
