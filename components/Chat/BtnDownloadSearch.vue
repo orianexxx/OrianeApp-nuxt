@@ -38,7 +38,6 @@ const { downloadSearchSuccess, downloadSearchError } = chatToasts;
 const isHovering = ref(false);
 
 const items = computed<DropdownMenuItem[]>(() => {
-  console.log('videoResults', props.videoResults);
   const hasResults = props.videoResults?.videos
     && props.videoResults.videos.length > 0;
 
@@ -157,16 +156,12 @@ const downloadJson = () => {
   try {
     // Get the actual search results from the SearchResults component
     const searchResultsComponent = props.videoResults;
-    console.log('SearchResults component:', searchResultsComponent);
 
     if (!searchResultsComponent) {
       console.error('SearchResults component not available');
       downloadSearchError('Search component not ready');
       return;
     }
-
-    // Debug logging for component structure (keep for debugging)
-    console.log('Available properties:', Object.keys(searchResultsComponent));
 
     if (!searchResultsComponent.videos) {
       console.error('No videos data exposed from SearchResults component');
