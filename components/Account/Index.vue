@@ -118,7 +118,7 @@
         </div>
 
         <div class="grid grid-cols-3 gap-2">
-          <div class="text-sm mr-2 flex items-center">
+          <div class="text-sm mr-2 flex items-center opacity-60">
             {{ $t("account.shortcuts.menu") }}
           </div>
           <div class="!w-32">
@@ -130,7 +130,7 @@
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <div class="text-sm mr-2 flex items-center">
+          <div class="text-sm mr-2 flex items-center opacity-60">
             {{ $t("account.shortcuts.newSearch") }}
           </div>
           <div class="!w-32">
@@ -144,7 +144,7 @@
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <div class="text-sm mr-2 flex items-center">
+          <div class="text-sm mr-2 flex items-center opacity-60">
             {{ $t("account.shortcuts.light") }}
           </div>
           <div class="!w-32">

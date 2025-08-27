@@ -31,8 +31,14 @@
         <ChatVideoCard
           :video="video"
           :thumbnail-loading="thumbnailLoading[video.video_id] || false"
+          :video-loading="videoLoading[video.video_id] || false"
+          :should-load-video="shouldVideoLoad(video.video_id)"
           :phone-width="phoneWidth"
           :phone-height="phoneHeight"
+          @video-load-start="onVideoLoadStart"
+          @video-loaded="onVideoLoaded"
+          @video-hover="onVideoHover"
+          @video-unhover="onVideoUnhover"
           @thumbnail-error="onThumbnailError"
           @thumbnail-load="onThumbnailLoad"
         />
@@ -64,6 +70,12 @@ const isLoading = ref(false);
 const error = ref<string | null>(null);
 const searchCompleted = ref(false);
 const thumbnailLoading = ref<Record<string, boolean>>({});
+const videoLoading = ref<Record<string, boolean>>({});
+const videoLoaded = ref<Record<string, boolean>>({});
+const currentLoadingIndex = ref(0);
+const loadingQueue = ref<string[]>([]);
+const priorityVideoId = ref<string | null>(null);
+const isLoadingPriorityVideo = ref(false);
 
 // Grid layout configuration
 const numColumns = ref(3);
@@ -119,6 +131,15 @@ const fetchVideos = async (
   searchCompleted.value = false;
   videos.value = []; // Clear previous results
 
+  // Reset all loading states
+  thumbnailLoading.value = {};
+  videoLoading.value = {};
+  videoLoaded.value = {};
+  loadingQueue.value = [];
+  currentLoadingIndex.value = 0;
+  priorityVideoId.value = null;
+  isLoadingPriorityVideo.value = false;
+
   try {
     let response: VideoResult[];
 
@@ -165,15 +186,13 @@ const fetchVideos = async (
       });
     }
 
-    // Initialize thumbnail loading states
-    const thumbLoadingStates: Record<string, boolean> = {};
-
-    response?.forEach((video) => {
-      thumbLoadingStates[video.video_id] = true;
-    });
-
-    thumbnailLoading.value = thumbLoadingStates;
+    // Set videos and initialize loading queue
     videos.value = response || [];
+
+    // Initialize the sequential video loading system
+    if (response && response.length > 0) {
+      initializeVideoLoadingQueue(response);
+    }
   } catch (err: unknown) {
     const errorMessage = err instanceof Error ? err.message : 'Failed to search videos';
     error.value = errorMessage;
@@ -188,12 +207,68 @@ const fetchVideos = async (
       chatToasts.searchFailed();
     }
 
-    // Keep console logging for debugging
     console.error('Failed to fetch videos:', err);
   } finally {
     isLoading.value = false;
     searchCompleted.value = true;
   }
+};
+
+// Sequential video loading functions
+const shouldVideoLoad = (videoId: string): boolean => {
+  // Priority video should always load
+  if (videoId === priorityVideoId.value) {
+    return true;
+  }
+
+  // For normal queue processing
+  const videoIndex = loadingQueue.value.indexOf(videoId);
+  return videoIndex !== -1 && videoIndex <= currentLoadingIndex.value;
+};
+
+const startNextVideoLoading = () => {
+  if (currentLoadingIndex.value < loadingQueue.value.length - 1) {
+    currentLoadingIndex.value++;
+  }
+};
+
+const initializeVideoLoadingQueue = (videoList: VideoResult[]) => {
+  const queue = videoList.map(v => v.video_id);
+  loadingQueue.value = queue;
+  currentLoadingIndex.value = 0; // Start with first video
+
+  // Initialize states
+  const thumbStates: Record<string, boolean> = {};
+  const vidLoadingStates: Record<string, boolean> = {};
+  const vidLoadedStates: Record<string, boolean> = {};
+
+  videoList.forEach((video) => {
+    thumbStates[video.video_id] = true;
+    vidLoadingStates[video.video_id] = false;
+    vidLoadedStates[video.video_id] = false;
+  });
+
+  thumbnailLoading.value = thumbStates;
+  videoLoading.value = vidLoadingStates;
+  videoLoaded.value = vidLoadedStates;
+};
+
+const onVideoLoadStart = (video: VideoResult) => {
+  videoLoading.value[video.video_id] = true;
+};
+
+const onVideoLoaded = (video: VideoResult) => {
+  videoLoading.value[video.video_id] = false;
+  videoLoaded.value[video.video_id] = true;
+
+  // If this was the priority video, clear priority state
+  if (video.video_id === priorityVideoId.value) {
+    priorityVideoId.value = null;
+    isLoadingPriorityVideo.value = false;
+  }
+
+  // Start loading next video in queue
+  startNextVideoLoading();
 };
 
 const onThumbnailError = (video: VideoResult) => {
@@ -203,6 +278,27 @@ const onThumbnailError = (video: VideoResult) => {
 
 const onThumbnailLoad = (video: VideoResult) => {
   thumbnailLoading.value[video.video_id] = false;
+};
+
+// Priority loading for hovered videos
+const onVideoHover = (video: VideoResult) => {
+  const videoId = video.video_id;
+
+  // If video is already loaded or loading, do nothing
+  if (videoLoaded.value[videoId] || videoLoading.value[videoId]) {
+    return;
+  }
+
+  // Set as priority video if not already set
+  if (!priorityVideoId.value && !isLoadingPriorityVideo.value) {
+    priorityVideoId.value = videoId;
+    isLoadingPriorityVideo.value = true;
+  }
+};
+
+const onVideoUnhover = (_video: VideoResult) => {
+  // Keep priority video loading even after unhover
+  // This prevents interrupting the loading process
 };
 
 // Responsive columns

@@ -2,8 +2,8 @@
   <div
     class="phone-container overflow-hidden rounded-2xl relative"
     :style="phoneStyles"
-    @mouseenter="videoPlaying = true; isHovered = true"
-    @mouseleave="videoPlaying = false; isHovered = false"
+    @mouseenter="onMouseEnter"
+    @mouseleave="onMouseLeave"
   >
     <ChatBtnPlatform
       v-if="isHovered"
@@ -19,6 +19,10 @@
       :video="video"
       :is-playing="videoPlaying"
       :thumbnail-loading="thumbnailLoading"
+      :video-loading="videoLoading"
+      :should-load-video="shouldLoadVideo"
+      @video-load-start="$emit('videoLoadStart', video)"
+      @video-loaded="$emit('videoLoaded', video)"
       @video-error="$emit('videoError', $event)"
       @video-play="$emit('videoPlay', video)"
       @video-pause="$emit('videoPause', video)"
@@ -58,20 +62,38 @@ interface Frame {
 const props = defineProps<{
   video: VideoResult;
   thumbnailLoading: boolean;
+  videoLoading: boolean;
+  shouldLoadVideo: boolean;
   phoneWidth: number;
   phoneHeight: number;
 }>();
 
-defineEmits([
+const emit = defineEmits([
+  'videoLoadStart',
+  'videoLoaded',
   'videoError',
   'videoPlay',
   'videoPause',
   'thumbnailError',
   'thumbnailLoad',
+  'videoHover',
+  'videoUnhover',
 ]);
 
 const isHovered = ref(false);
 const videoPlaying = ref(false);
+
+const onMouseEnter = () => {
+  videoPlaying.value = true;
+  isHovered.value = true;
+  emit('videoHover', props.video);
+};
+
+const onMouseLeave = () => {
+  videoPlaying.value = false;
+  isHovered.value = false;
+  emit('videoUnhover', props.video);
+};
 
 const phoneStyles = computed(() => ({
   width: `${props.phoneWidth}px`,

@@ -1,6 +1,6 @@
 <template>
   <header
-    class="flex items-center justify-between pr-4"
+    class="flex w-full items-center justify-between"
     role="banner"
     aria-label="Search results header"
   >
@@ -48,7 +48,7 @@
     </section>
 
     <!-- Actions Section -->
-    <aside class="flex-shrink-0 ml-4">
+    <aside class="flex-shrink-0 ml-4 pr-4">
       <ChatBtnDownloadSearch
         v-if="hasSearchResults"
         :search-type="searchType"

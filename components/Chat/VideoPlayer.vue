@@ -26,9 +26,9 @@
       @load="$emit('thumbnailLoad')"
     >
 
-    <!-- Loading spinner when hovering but video not ready -->
+    <!-- Loading spinner when hovering and video not loaded yet -->
     <div
-      v-if="isHovered && !videoLoaded"
+      v-if="isHovered && (!videoLoaded || props.videoLoading)"
       class="absolute inset-0 flex items-center justify-center
       bg-black10 dark:bg-white10 backdrop-blur-sm z-10"
     >
@@ -92,10 +92,13 @@ const props = defineProps<{
   video: VideoResult;
   isPlaying: boolean;
   thumbnailLoading: boolean;
+  videoLoading: boolean;
+  shouldLoadVideo: boolean;
 }>();
 
-defineEmits([
+const emit = defineEmits([
   'videoLoadStart',
+  'videoLoaded',
   'videoError',
   'videoPlay',
   'videoPause',
@@ -106,19 +109,31 @@ defineEmits([
 const isHovered = ref(false);
 const videoRef = ref<HTMLVideoElement>();
 const videoLoaded = ref(false);
+const videoLoadingState = ref(false);
 
-// Load video immediately on mount (like BgVideoGrid)
-onMounted(() => {
-  nextTick(() => {
-    if (videoRef.value && videoRef.value.dataset.src) {
-      videoRef.value.src = videoRef.value.dataset.src;
-      videoRef.value.load();
-    }
-  });
+// Watch for when video should start loading
+watch(() => props.shouldLoadVideo, (shouldLoad) => {
+  if (shouldLoad && !videoLoaded.value && !videoLoadingState.value && videoRef.value) {
+    startVideoLoading();
+  }
 });
+
+const startVideoLoading = () => {
+  if (!videoRef.value || videoLoadingState.value || videoLoaded.value) return;
+
+  videoLoadingState.value = true;
+  emit('videoLoadStart');
+
+  if (videoRef.value.dataset.src) {
+    videoRef.value.src = videoRef.value.dataset.src;
+    videoRef.value.load();
+  }
+};
 
 const handleVideoLoaded = () => {
   videoLoaded.value = true;
+  videoLoadingState.value = false;
+  emit('videoLoaded');
 
   // If video should be playing and we just loaded, start playing
   if (props.isPlaying && videoRef.value) {
@@ -129,7 +144,6 @@ const handleVideoLoaded = () => {
 };
 
 const handleVideoLoadedMetadata = () => {
-  console.log('📊 Video metadata loaded!');
   // Seek to the most scored frame when video metadata is loaded
   if (videoRef.value && props.video.frames.length > 0) {
     const bestFrame = props.video.frames[0]; // First frame has highest score
@@ -147,18 +161,29 @@ const handleVideoLoadedMetadata = () => {
   }
 };
 
+onMounted(() => {
+  // Check if video should start loading immediately
+  if (props.shouldLoadVideo) {
+    nextTick(() => startVideoLoading());
+  }
+});
+
 // Watch for play state changes
 watch(() => props.isPlaying, (newIsPlaying) => {
   if (videoRef.value) {
     if (newIsPlaying) {
-      console.log('🎯 Starting video playback...');
+      // If video isn't loaded yet, start loading it
+      if (!videoLoaded.value && props.shouldLoadVideo) {
+        startVideoLoading();
+      }
 
-      // Try to play (video should already be loaded from onMounted)
-      videoRef.value.play().catch((err) => {
-        console.error('Error playing video:', err);
-      });
+      // Try to play video if it's already loaded
+      if (videoLoaded.value) {
+        videoRef.value.play().catch((err) => {
+          console.error('Error playing video:', err);
+        });
+      }
     } else {
-      console.log('⏸️ Pausing video...');
       videoRef.value.pause();
     }
   }
