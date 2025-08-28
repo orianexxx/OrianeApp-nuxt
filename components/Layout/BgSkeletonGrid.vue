@@ -2,14 +2,14 @@
   <div class="absolute inset-0 h-screen min-w-screen w-full overflow-hidden bg-black">
     <div
       ref="columnsWrapper"
-      class="grid h-full w-full overflow-hidden"
+      class="flex flex-wrap h-full w-full overflow-hidden"
       :style="gridWrapperStyles"
     >
       <template
         v-for="(col, colIndex) in numColumns"
         :key="col"
       >
-        <div class="video-column relative h-full min-w-0 overflow-hidden">
+        <div class="video-column relative h-full min-w-0 overflow-hidden" :style="getFlexColumnStyle()">
           <div
             class="scrolling-content flex flex-col"
             :class="colIndex % 2 ? 'animate-scroll-down' : 'animate-scroll-up'"
@@ -59,9 +59,16 @@ const phoneVideoItemHeightPx = computed(() => {
 
 const gridWrapperStyles = computed(() => ({
   opacity: props.opacity,
-  gridTemplateColumns: `repeat(${props.numColumns}, minmax(0,1fr))`,
   gap: `${props.itemPadding}px`,
 }));
+
+const getFlexColumnStyle = () => {
+  const columnWidth = `calc((100% - ${(props.numColumns - 1) * props.itemPadding}px) / ${props.numColumns})`;
+  return {
+    width: columnWidth,
+    flexShrink: 0,
+  };
+};
 
 const getColumnStyle = (colIndex: number) => {
   // Create staggered starting positions for each column

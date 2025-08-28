@@ -19,9 +19,8 @@
           text-black dark:text-white z-[9998]"
       >
         <div
-          class="flex items-center justify-start w-52 space-x-3 px-1 transition-all
+          class="flex items-center justify-start w-52 space-x-3 transition-all
             duration-300 ease-in-out"
-          :class="ui.isSidebarOpen ? 'pl-20' : 'pl-0'"
         >
           <LayoutLogo class="p-2" />
           <div class="h-6 border-l border-black10 dark:border-white10" />
@@ -38,22 +37,22 @@
             @click="() => navigateTo('/')"
           />
           <div
-            class="h-[75px] ml-4 border-l border-black10 dark:border-white10"
+            class="h-[75px] ml-3 border-l border-black10 dark:border-white10"
           />
         </div>
         <div
-          class="transition-all duration-[250ms] ease-in-out"
-          :class="ui.isSidebarOpen ? 'pl-32 w-[calc(100vw-20rem)]' : 'pl-0'"
+          class="transition-all duration-300 ease-in-out w-full"
+          :class="ui.isSidebarOpen ? 'pl-36 ' : 'pl-4'"
         >
           <slot />
         </div>
       </header>
+
       <div
         v-else
         class="absolute top-3 left-10 z-50 p-2 shadow shadow-black10
           dark:shadow-white10 rounded-2xl transition-all duration-300 ease-in-out
           bg-white dark:bg-black"
-        :class="ui.isSidebarOpen ? 'ml-32' : 'ml-0'"
       >
         <div class="flex items-center justify-between w-full space-x-3 px-1">
           <LayoutLogo class="p-2" />

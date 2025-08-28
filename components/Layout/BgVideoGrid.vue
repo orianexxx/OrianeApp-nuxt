@@ -28,14 +28,14 @@
       <div
         v-if="!showSkeleton"
         ref="columnsWrapper"
-        class="grid h-full w-full overflow-hidden"
+        class="flex flex-wrap h-full w-full overflow-hidden"
         :style="gridWrapperStyles"
       >
         <template
           v-for="(column, colIndex) in columnsData"
           :key="colIndex"
         >
-          <div class="video-column relative h-full min-w-0 overflow-hidden">
+          <div class="video-column relative h-full min-w-0 overflow-hidden" :style="getFlexColumnStyle()">
             <div
               class="scrolling-content flex flex-col"
               :class="ui.videoGrid.animate ? column.animationClass : ''"
@@ -255,9 +255,16 @@ const layout = () => {
 /* Helpers */
 const gridWrapperStyles = computed(() => ({
   opacity: ui.videoGrid.opacity,
-  gridTemplateColumns: `repeat(${ui.videoGrid.numColumns}, minmax(0,1fr))`,
   gap: `${ui.videoGrid.itemPadding}px`,
 }));
+
+const getFlexColumnStyle = () => {
+  const columnWidth = `calc((100% - ${(ui.videoGrid.numColumns - 1) * ui.videoGrid.itemPadding}px) / ${ui.videoGrid.numColumns})`;
+  return {
+    width: columnWidth,
+    flexShrink: 0,
+  };
+};
 
 const getColumnStyle = (colIndex: number, column: ColumnData) => {
   return {
