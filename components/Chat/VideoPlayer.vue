@@ -54,17 +54,6 @@
       @play="$emit('videoPlay')"
       @pause="$emit('videoPause')"
     />
-
-    <!-- Video overlay info - shows when not hovered -->
-    <!-- Always render overlay with opacity transition to prevent hover conflicts -->
-    <ChatVideoOverlay
-      :video="video"
-      :class="{
-        'opacity-0 pointer-events-none': isHovered && isPlaying,
-        'opacity-100': !isHovered || !isPlaying,
-      }"
-      class="transition-opacity duration-300 ease-in-out"
-    />
   </div>
 </template>
 
@@ -144,12 +133,13 @@ const handleVideoLoaded = () => {
 };
 
 const handleVideoLoadedMetadata = () => {
-  // Seek to the most scored frame when video metadata is loaded
+  // Seek to the most scored frame minus 1 second when video metadata is loaded
   if (videoRef.value && props.video.frames.length > 0) {
     const bestFrame = props.video.frames[0]; // First frame has highest score
     const frameSecond = bestFrame.payload.frame_second;
     if (frameSecond !== undefined && frameSecond >= 0) {
-      videoRef.value.currentTime = frameSecond;
+      // Start from 1 second before the most scored frame, just like selectFrame
+      videoRef.value.currentTime = Math.max(0, frameSecond - 1);
     }
   }
 
@@ -193,4 +183,17 @@ const getVideoThumbnail = (video: VideoResult): string => {
   // Use the highest scored frame (first frame since they're sorted by score)
   return video.frames[0]?.frame_path || '';
 };
+
+const seekToTime = (timeInSeconds: number) => {
+  if (videoRef.value && videoLoaded.value) {
+    // Ensure the time is within valid range
+    const seekTime = Math.max(0, Math.min(timeInSeconds, videoRef.value.duration || 0));
+    videoRef.value.currentTime = seekTime;
+  }
+};
+
+// Expose the seek method to parent components
+defineExpose({
+  seekToTime,
+});
 </script>
