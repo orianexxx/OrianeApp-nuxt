@@ -16,7 +16,13 @@
     <main
       role="main"
       aria-label="Search results"
+      class="pt-8"
     >
+      <div class="w-full pl-12 h-9">
+        <span v-show="resultCount">
+          {{ resultCount }} {{ $t('chat.relevantResults') }}
+        </span>
+      </div>
       <ChatSearchResults
         ref="searchResults"
         :query="searchQuery"

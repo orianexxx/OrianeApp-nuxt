@@ -1,11 +1,11 @@
 <template>
   <header
-    class="flex w-full items-center justify-between"
+    class="flex w-full items-center justify-between pr-4"
     role="banner"
     aria-label="Search results header"
   >
     <!-- Search Information Section -->
-    <section class="flex-1 min-w-0">
+    <section class="flex-1 min-w-0 w-full">
       <!-- Search Title -->
       <div class="-ml-1">
         <h1 :class="['truncate', searchTitleClass]">
@@ -27,7 +27,7 @@
       >
         <!-- Loading State -->
         <div
-          class="text-start text-sm mt-1 -mb-1 opacity-70"
+          class="text-start text-sm mt-1 opacity-70"
           aria-label="Search in progress"
         >
           <span
@@ -48,9 +48,11 @@
     </section>
 
     <!-- Actions Section -->
-    <aside class="flex-shrink-0 ml-4 pr-4">
+    <aside
+      class="flex-shrink-0 mx-4 pr-2 xs:pr-3 sm:pr-9 lg:pr-14"
+    >
       <ChatBtnDownloadSearch
-        v-if="hasSearchResults"
+        v-if="resultCount"
         :search-type="searchType"
         :search-query="searchQuery"
         :video-results="searchResults"
@@ -91,10 +93,6 @@ const searchTitleClass = computed(() => {
 });
 
 const isTextSearch = computed(() => props.searchType === 'text');
-
-const hasSearchResults = computed(() => {
-  return !!props.searchResults;
-});
 </script>
 
 <style scoped>
