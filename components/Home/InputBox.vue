@@ -102,6 +102,7 @@ defineShortcuts({
 const emit = defineEmits(['searchStarted', 'searchCompleted', 'searchError']);
 const { t } = useI18n();
 const { auth } = useStore();
+const { chat: chatToast } = useToasts();
 
 const searchQuery = ref('');
 const isSearching = ref(false);
@@ -247,7 +248,9 @@ const handleSearch = async () => {
     console.error('Search failed:', error);
     const errorMessage = (error as Error).message || 'Search failed. Please try again.';
     emit('searchError', errorMessage);
+    chatToast.searchFailed();
   } finally {
+    searchQuery.value = '';
     isSearching.value = false;
   }
 };
