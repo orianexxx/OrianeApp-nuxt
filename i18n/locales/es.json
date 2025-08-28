@@ -89,8 +89,10 @@
       "finding": "Buscando videos...",
       "almostThere": "Casi listo..."
     },
+    "results": "resultados",
     "resultsFound": "resultados encontrados",
-    "results": "resultados"
+    "relevantResults": "contenidos relevantes encontrados",
+    "loadMoreFrames": "Cargar más frames..."
   },
   "account": {
     "title": "Mi cuenta",
