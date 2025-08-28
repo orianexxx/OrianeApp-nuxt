@@ -18,7 +18,7 @@
     <div class="absolute bottom-2 left-2 z-40">
       <UIcon
         name="i-hugeicons-play"
-        class="h-6 w-6 -mb-1.5 mr-1"
+        class="h-6 w-6 -mb-1.5 mr-1 text-white"
       />
       <span class="text-white">{{ views }}</span>
     </div>

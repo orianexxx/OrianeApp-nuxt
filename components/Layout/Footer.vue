@@ -16,7 +16,7 @@
           © {{ year }} {{ $t('footer.copyright') }}
         </span>
         <span class="sm:block hidden">
-          &nbsp;v.{{ version }}
+          &nbsp;v.{{ version }} <span v-if="versionLabel">({{ versionLabel }})</span>
         </span>
         <UTooltip
           :text="`${$t('footer.copyright')}`"
@@ -35,6 +35,6 @@
 </template>
 
 <script setup lang="ts">
-const { public: { version } } = useRuntimeConfig();
+const { public: { version, versionLabel } } = useRuntimeConfig();
 const year = new Date().getFullYear();
 </script>

@@ -31,7 +31,8 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      version: process.env.NUXT_APP_VERSION || '0.0.1',
+      version: process.env.NUXT_APP_VERSION || '0.0.0',
+      versionLabel: process.env.NUXT_APP_VERSION_LABEL || '',
       logoUrl: process.env.NUXT_LOGO_URL,
       whatsappNumber: process.env.NUXT_WHATSAPP_NUMBER,
       validateAuthEveryMinutes: process.env.NUXT_VALIDATE_AUTH_EVERY_MINUTES || '15',

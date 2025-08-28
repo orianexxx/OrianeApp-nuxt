@@ -3,6 +3,7 @@
     class="relative w-full h-full overflow-hidden bg-black10 dark:bg-white10"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
+    @click="toggleMute"
   >
     <!-- Loading skeleton for thumbnail -->
     <div
@@ -35,6 +36,18 @@
       <CommonSpinner class="w-12 h-12 text-white" />
     </div>
 
+    <!-- Mute/Unmute indicator -->
+    <div
+      v-if="isPlaying && isHovered"
+      class="absolute top-2 right-2 z-20 bg-black/50 rounded-full p-1.5
+        backdrop-blur-sm transition-opacity duration-200"
+    >
+      <UIcon
+        :name="isMuted ? 'i-heroicons-speaker-x-mark' : 'i-heroicons-speaker-wave'"
+        class="w-4 h-4 text-white"
+      />
+    </div>
+
     <video
       v-show="isPlaying"
       ref="videoRef"
@@ -43,7 +56,7 @@
       :poster="getVideoThumbnail(video)"
       :controls="false"
       preload="none"
-      muted
+      :muted="isMuted"
       loop
       playsinline
       class="w-full h-full object-cover transition-opacity duration-500"
@@ -99,6 +112,7 @@ const isHovered = ref(false);
 const videoRef = ref<HTMLVideoElement>();
 const videoLoaded = ref(false);
 const videoLoadingState = ref(false);
+const isMuted = ref(true); // Videos start muted by default
 
 // Watch for when video should start loading
 watch(() => props.shouldLoadVideo, (shouldLoad) => {
@@ -123,6 +137,11 @@ const handleVideoLoaded = () => {
   videoLoaded.value = true;
   videoLoadingState.value = false;
   emit('videoLoaded');
+
+  // Sync muted state with the video element
+  if (videoRef.value) {
+    videoRef.value.muted = isMuted.value;
+  }
 
   // If video should be playing and we just loaded, start playing
   if (props.isPlaying && videoRef.value) {
@@ -189,6 +208,13 @@ const seekToTime = (timeInSeconds: number) => {
     // Ensure the time is within valid range
     const seekTime = Math.max(0, Math.min(timeInSeconds, videoRef.value.duration || 0));
     videoRef.value.currentTime = seekTime;
+  }
+};
+
+const toggleMute = () => {
+  isMuted.value = !isMuted.value;
+  if (videoRef.value) {
+    videoRef.value.muted = isMuted.value;
   }
 };
 

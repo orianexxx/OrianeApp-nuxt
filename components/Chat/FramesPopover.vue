@@ -2,7 +2,7 @@
   <UPopover
     :open="open"
     :ui="{
-      content: 'bg-white dark:bg-black rounded-lg',
+      content: 'bg-transparent dark:bg-transparent rounded-lg',
     }"
     :content="{
       align: 'center',
@@ -15,9 +15,10 @@
     <template #content>
       <div
         ref="scrollContainer"
-        class="flex justify-start gap-1.5 p-2 rounded-lg w-40 h-full
-          bg-black10 dark:bg-white/10 overflow-x-auto overflow-y-hidden
-          custom-scrollbar"
+        class="flex justify-start items-center gap-1.5 p-2 rounded-lg w-40 h-full
+          overflow-x-auto overflow-y-hidden custom-scrollbar
+          !bg-white/60 dark:!bg-black/60 backdrop-blur-sm
+          hover:bg-white/50 dark:hover:!bg-black/50"
         :class="{ '!pb-0.5': hasHorizontalScrollbar }"
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
@@ -46,13 +47,14 @@
         </div>
         <UTooltip
           v-if="showLoadMore"
-          :label="$t('chat.loadMoreFrames')"
+          :text="$t('chat.loadMoreFrames')"
           :delay-duration="0"
           class="flex-shrink-0"
         >
-          <CommonBtnIcon
-            class="text-xs w-20 text-start cursor-pointer"
-            icon="i-hugeicons-plus"
+          <CommonBtnGlass
+            icon="i-hugeicons-plus-sign"
+            class="bg-white/30 dark:bg-black/30 hover:bg-white/40
+              dark:hover:bg-black/40"
             @click="loadMoreFrames"
           />
         </UTooltip>

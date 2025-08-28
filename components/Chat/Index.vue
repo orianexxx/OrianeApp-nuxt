@@ -18,7 +18,10 @@
       aria-label="Search results"
       class="pt-8"
     >
-      <div class="w-full pl-12 h-9">
+      <div
+        class="h-9 pl-12 w-full bg-gradient-to-r from-black/90 dark:from-white/90
+          to-black/10 dark:to-white/10 bg-clip-text text-transparent"
+      >
         <span v-show="resultCount">
           {{ resultCount }} {{ $t('chat.relevantResults') }}
         </span>

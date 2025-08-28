@@ -5,18 +5,45 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.11] - 2025-01-14
+
+### 🔊 Audio Control System
+- **Click-to-Toggle Mute**: Implemented click anywhere on video to toggle mute/unmute functionality
+- **Visual Audio Indicator**: Added mute/unmute icon that appears when hovering over playing videos
+- **Smart Audio State**: Videos start muted by default, with persistent mute preferences per video
+- **Seamless Integration**: Audio controls work perfectly with frame selection and video seeking
+
+### 🎵 Enhanced Video Experience
+- **Audio-Visual Sync**: Real-time synchronization between mute indicator UI and video element
+- **Hover Feedback**: Dynamic speaker icons (🔇 muted / 🔊 unmuted) with smooth transitions  
+- **State Persistence**: Mute preferences preserved when jumping to different frame timestamps
+- **User-Friendly Controls**: Intuitive click-to-control audio without interfering with other interactions
+
 ## [v0.3.10] - 2025-01-14
+
+### 🎯 Interactive Frames Popover System
+- **Horizontal Scrolling**: Fixed horizontal scroll functionality with thin black custom scrollbar
+- **Conditional Padding**: Smart bottom padding that only appears when horizontal scrollbar is present
+- **Single Popover Management**: Only one frames popover can be open at once across all video cards
+- **Smooth Hover Transitions**: Enhanced timing between VideoCard and FramesPopover for seamless interaction
+
+### 💀 Skeleton Loading System
+- **Frame Image Skeletons**: Added skeleton loaders with same dimensions as final images (66px × 37px)
+- **Smooth Transitions**: Images fade in when loaded while skeletons fade out
+- **Individual Loading States**: Each frame tracks its own loading state independently
+- **Theme Support**: Skeleton colors adapt to light/dark mode themes
 
 ### 🎨 Visual Enhancements
 - **Bottom Gradient Shadow**: Added elegant black-to-transparent gradient overlay on video cards for improved text visibility
-- **Text Readability**: Enhanced view count and bottom content visibility with subtle shadow effect
-- **Hover Interaction**: Improved hover handling with delayed hover timeout to allow smooth popover interaction
-- **Visual Polish**: Optimized gradient opacity for perfect balance between aesthetics and readability
+- **Custom Scrollbar Styling**: Thin (4px), black scrollbar with hover effects and complete vertical scrollbar hiding
+- **Glassmorphism Effect**: Semi-transparent backdrop-blur popover backgrounds for modern aesthetic
+- **Responsive Container**: Smart container sizing (160px width) ensuring proper overflow behavior
 
 ### 🔧 Component Improvements
-- **VideoCard Enhancement**: Added CSS pseudo-element gradient overlay with proper z-indexing
-- **Popover Integration**: Fixed missing ID prop for ChatFramesPopover component
-- **Interaction Flow**: Enhanced mouse enter/leave logic with timeout management for better UX
+- **VideoCard Enhancement**: Added CSS pseudo-element gradient overlay with proper z-indexing and timeout management
+- **Popover Architecture**: Complete FramesPopover refactor with useFramesPopover composable for state management  
+- **Interaction Flow**: Enhanced mouse enter/leave logic with coordinated timing for perfect hover experience
+- **Frame Selection**: Clicking frames correctly seeks video to timestamp with proper hover state management
 
 ## [v0.3.9] - 2025-01-14
 

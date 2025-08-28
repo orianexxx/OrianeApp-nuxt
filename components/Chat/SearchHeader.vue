@@ -40,7 +40,7 @@
             v-else
             :aria-label="`Found ${resultCount} search results`"
           >
-            {{ resultCount }} {{ $t('chat.resultsFound') }}
+            {{ resultCount }} {{ $t('chat.results') }}
           </span>
         </div>
         <!-- Results Count -->
