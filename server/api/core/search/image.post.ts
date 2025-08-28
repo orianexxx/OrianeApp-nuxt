@@ -6,10 +6,14 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { cleanUrl } from '~/utils';
 import { handleApiError } from '~/server/utils/handleApiError';
 
+const SEARCH_LIMIT = 50;
+const SEARCH_MAX_LIMIT = 500;
+
 const ImageSearchRequestSchema = z.object({
   user_id: z.string().min(1, 'User ID is required'),
   image_id: z.string().min(1, 'Image ID is required'),
-  limit: z.number().int().positive().max(100).optional().default(50),
+  limit: z.number().int().positive().max(SEARCH_MAX_LIMIT)
+    .optional().default(SEARCH_LIMIT),
 });
 
 const SearchResultSchema = z.object({
