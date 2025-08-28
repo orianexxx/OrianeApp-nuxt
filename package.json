@@ -1,5 +1,6 @@
 {
   "name": "oriane-app",
+  "version": "0.3.10",
   "private": true,
   "type": "module",
   "scripts": {

@@ -39,6 +39,7 @@
       @thumbnail-load="$emit('thumbnailLoad', video)"
     />
     <ChatFramesPopover
+      :id="`frames-popover-${video.video_id}`"
       :is-open="isHovered"
       :frames="video.frames"
       :select-frame="selectFrame"
@@ -90,15 +91,24 @@ const emit = defineEmits([
 
 const isHovered = ref(false);
 const videoPlayerRef = ref();
+let hoverTimeout: NodeJS.Timeout | null = null;
 
 const onMouseEnter = () => {
+  // Clear any pending hover timeout when entering
+  if (hoverTimeout) {
+    clearTimeout(hoverTimeout);
+    hoverTimeout = null;
+  }
   isHovered.value = true;
   emit('videoHover', props.video);
 };
 
 const onMouseLeave = () => {
-  isHovered.value = false;
-  emit('videoUnhover', props.video);
+  // Add delay before setting hover to false to allow user to reach popover
+  hoverTimeout = setTimeout(() => {
+    isHovered.value = false;
+    emit('videoUnhover', props.video);
+  }, 150); // Short delay to bridge the gap to popover
 };
 
 const phoneStyles = computed(() => ({
@@ -132,11 +142,31 @@ const selectFrame = (frame: Frame) => {
     emit('videoHover', props.video);
   }
 };
+
+// Cleanup timeout on unmount
+onUnmounted(() => {
+  if (hoverTimeout) {
+    clearTimeout(hoverTimeout);
+  }
+});
 </script>
 
 <style scoped>
 .phone-container {
   transition: transform 0.2s ease, box-shadow 0.05s ease, opacity 0.3s ease;
+}
+
+/* Bottom gradient shadow for better text visibility */
+.phone-container::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 10;
 }
 
 .phone-container:hover {

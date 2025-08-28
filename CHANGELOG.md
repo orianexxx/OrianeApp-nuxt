@@ -5,6 +5,19 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.10] - 2025-01-14
+
+### 🎨 Visual Enhancements
+- **Bottom Gradient Shadow**: Added elegant black-to-transparent gradient overlay on video cards for improved text visibility
+- **Text Readability**: Enhanced view count and bottom content visibility with subtle shadow effect
+- **Hover Interaction**: Improved hover handling with delayed hover timeout to allow smooth popover interaction
+- **Visual Polish**: Optimized gradient opacity for perfect balance between aesthetics and readability
+
+### 🔧 Component Improvements
+- **VideoCard Enhancement**: Added CSS pseudo-element gradient overlay with proper z-indexing
+- **Popover Integration**: Fixed missing ID prop for ChatFramesPopover component
+- **Interaction Flow**: Enhanced mouse enter/leave logic with timeout management for better UX
+
 ## [v0.3.9] - 2025-01-14
 
 ### 🎯 Interactive Frame Navigation
