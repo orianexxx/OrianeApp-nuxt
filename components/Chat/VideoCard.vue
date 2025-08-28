@@ -15,7 +15,16 @@
       :video-id="video.video_id"
       class="absolute top-2 right-2 z-40"
     />
+    <div class="absolute bottom-2 left-2 z-40">
+      <UIcon
+        name="i-hugeicons-play"
+        class="h-6 w-6 -mb-1.5 mr-1"
+      />
+      <span class="text-white">{{ views }}</span>
+    </div>
+
     <ChatVideoPlayer
+      ref="videoPlayerRef"
       :video="video"
       :is-playing="videoPlaying"
       :thumbnail-loading="thumbnailLoading"
@@ -29,13 +38,11 @@
       @thumbnail-error="$emit('thumbnailError', video)"
       @thumbnail-load="$emit('thumbnailLoad', video)"
     />
-    <!-- <ChatFrameGrid
-      :video="video"
-      :frame-loading="frameLoading"
-      @seek-to-frame="$emit('seekToFrame', video, $event)"
-      @frame-error="$emit('frameError', $event.frame, $event.event)"
-      @frame-load="$emit('frameLoad', $event)"
-    /> -->
+    <ChatFramesPopover
+      :is-open="isHovered"
+      :frames="video.frames"
+      :select-frame="selectFrame"
+    />
   </div>
 </template>
 
@@ -82,6 +89,7 @@ const emit = defineEmits([
 
 const isHovered = ref(false);
 const videoPlaying = ref(false);
+const videoPlayerRef = ref();
 
 const onMouseEnter = () => {
   videoPlaying.value = true;
@@ -99,6 +107,35 @@ const phoneStyles = computed(() => ({
   width: `${props.phoneWidth}px`,
   height: `${props.phoneHeight}px`,
 }));
+
+const getRandomViews = () => {
+  const min = 8_000;
+  const max = 1_350_550;
+  const views = Math.floor(Math.random() * (max - min + 1)) + min;
+  if (views < 1000) {
+    return `${views}K`;
+  } else if (views < 1_000_000) {
+    return `${(views / 1000).toFixed(0)}K`;
+  } else {
+    return `${(views / 1_000_000).toFixed(1)}M`;
+  }
+};
+
+const views = getRandomViews();
+
+const selectFrame = (frame: Frame) => {
+  const targetTime = Math.max(0, frame.payload.frame_second - 1);
+
+  // Seek to the frame timestamp minus 1 second
+  if (videoPlayerRef.value) {
+    videoPlayerRef.value.seekToTime(targetTime);
+
+    // Ensure the video continues playing after seeking
+    if (!videoPlaying.value) {
+      videoPlaying.value = true;
+    }
+  }
+};
 </script>
 
 <style scoped>
@@ -108,11 +145,11 @@ const phoneStyles = computed(() => ({
 
 .phone-container:hover {
   transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 4px 22px rgba(0,0,0,0.4);
+  /* box-shadow: 0 4px 22px rgba(0,0,0,0.4); */
 }
-.dark .phone-container:hover {
+/* .dark .phone-container:hover {
   box-shadow: 0px 4px 22px rgba(255,255,255,0.3);
-}
+} */
 
 /* Ensure images fade in smoothly */
 .phone-container img {
