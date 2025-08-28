@@ -1,6 +1,6 @@
 <template>
   <div
-    class="w-full min-h-screen p-4 flex flex-col justify-center items-center"
+    class="w-full flex flex-col justify-center"
   >
     <!-- Error state -->
     <ChatErrorState
@@ -11,16 +11,14 @@
     <!-- Loading skeleton -->
     <ChatSearchSkeleton
       v-if="isLoading"
-      :skeleton-count="skeletonCount"
       :phone-width="phoneWidth"
       :phone-height="phoneHeight"
-      :num-columns="numColumns"
     />
 
     <!-- Video results grid -->
     <div
       v-else-if="videos.length > 0"
-      class="grid gap-4 justify-items-center transition-opacity duration-300"
+      class="flex flex-wrap gap-4 justify-center transition-opacity duration-300"
       :style="gridStyles"
     >
       <div
@@ -65,7 +63,6 @@ defineProps<{
 const { auth } = useStore();
 
 const videos = ref<VideoResult[]>([]);
-const visibleVideoCount = ref(0);
 const isLoading = ref(false);
 const error = ref<string | null>(null);
 const searchCompleted = ref(false);
@@ -79,42 +76,12 @@ const isLoadingPriorityVideo = ref(false);
 
 // Grid layout configuration
 const numColumns = ref(3);
-const phoneWidth = 250;
-const phoneHeight = 445; // 16:9-ish aspect ratio for phone
-
-// Skeleton transition state
-const skeletonCount = ref(6); // Default number of skeleton cards
+const phoneWidth = 144;
+const phoneHeight = 256; // 16:9-ish aspect ratio for phone
 
 const gridStyles = computed(() => ({
-  gridTemplateColumns: `repeat(${numColumns.value}, ${phoneWidth}px)`,
-  gap: '16px',
+  // Flex wrap will naturally create responsive columns based on item width
 }));
-
-// Update skeleton count based on grid layout
-watch(numColumns, (newColumns) => {
-  skeletonCount.value = newColumns * 2; // 2 rows of skeleton cards
-});
-
-// Start synchronized skeleton-to-video transition when videos are loaded
-watch(videos, async (newVideos) => {
-  if (newVideos.length > 0 && !isLoading.value) {
-    await startSynchronizedTransition();
-  }
-});
-
-// Watch for loading state changes
-watch(isLoading, (newLoading) => {
-  if (newLoading) {
-    // Reset states when new search starts
-    visibleVideoCount.value = 0;
-    skeletonCount.value = numColumns.value * 2;
-  }
-});
-
-// Simplified transition - no longer needed since we removed complex transitions
-const startSynchronizedTransition = async () => {
-  // Videos are shown immediately when loaded
-};
 
 const fetchVideos = async (
   searchQuery: string,
@@ -267,8 +234,13 @@ const onVideoLoaded = (video: VideoResult) => {
     isLoadingPriorityVideo.value = false;
   }
 
-  // Start loading next video in queue
-  startNextVideoLoading();
+  // Continue with sequential loading
+  // Check if the loaded video is the one we're currently supposed to be loading
+  if (loadingQueue.value[currentLoadingIndex.value] === video.video_id) {
+    startNextVideoLoading();
+  }
+  // If it was a priority video that jumped ahead, don't advance the index yet
+  // The next video will be loaded when the queue reaches its position naturally
 };
 
 const onThumbnailError = (video: VideoResult) => {
@@ -289,8 +261,16 @@ const onVideoHover = (video: VideoResult) => {
     return;
   }
 
-  // Set as priority video if not already set
-  if (!priorityVideoId.value && !isLoadingPriorityVideo.value) {
+  // Move hovered video to the front of the queue for priority loading
+  const currentIndex = loadingQueue.value.indexOf(videoId);
+  if (currentIndex > currentLoadingIndex.value) {
+    // Remove video from its current position
+    loadingQueue.value.splice(currentIndex, 1);
+
+    // Insert at the current loading position
+    loadingQueue.value.splice(currentLoadingIndex.value, 0, videoId);
+
+    // Set as priority video
     priorityVideoId.value = videoId;
     isLoadingPriorityVideo.value = true;
   }
