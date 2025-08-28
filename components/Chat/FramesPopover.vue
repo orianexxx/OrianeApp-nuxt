@@ -14,7 +14,7 @@
     <div />
     <template #content>
       <div
-        class="flex justify-start gap-1.5 p-1.5 px-2 rounded-lg w-38 h-[40px]
+        class="flex justify-start gap-1.5 p-1.5 px-2 not-first:rounded-lg w-38 h-[40px]
           bg-black20 dark:bg-white20 overflow-x-scroll"
         @mouseenter="isHovered = true"
         @mouseleave="isHovered = false"
