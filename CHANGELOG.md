@@ -5,6 +5,41 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.9] - 2025-01-14
+
+### 🎯 Interactive Frame Navigation
+- **Frame Selection**: Click any frame to jump video to `frame_second - 1` and continue playing
+- **Smart Seeking**: Video automatically starts from `best_frame_second - 1` on first hover
+- **Frames Popover**: New interactive frames popover component for seamless video navigation
+- **Video Player Enhancement**: Advanced seeking functionality with smooth timestamp transitions
+
+### ⚡ Priority Loading System
+- **Smart Queue Management**: Hovered unloaded videos jump to front of loading queue
+- **Sequential Preservation**: Priority videos load immediately while maintaining sequential order
+- **Hover Optimization**: Instant video loading prioritization for improved user experience
+- **Loading Intelligence**: Queue reordering system for optimal video loading performance
+
+### 🎨 UI/UX Enhancements
+- **Video Cards**: Improved video card components with enhanced interaction patterns
+- **Search Interface**: Better search UI components with refined header and skeleton loading
+- **Layout Components**: Updated background grids and header design improvements
+- **Component Cleanup**: Removed unused frame and play button components for cleaner architecture
+
+### 🌐 Internationalization Updates
+- **Multi-language Support**: Updated translations for English, Spanish, and French locales
+- **Localized Content**: Enhanced multilingual support across video interaction features
+
+### 🔍 Search API Improvements
+- **Image Search**: Enhanced image search API endpoint functionality
+- **Video Search**: Improved video search API with better performance and results
+- **Backend Optimization**: Server-side search enhancements for faster response times
+
+### ⚙️ Technical Improvements
+- **Configuration Updates**: Updated environment configuration and dependency management
+- **Code Organization**: Better component architecture with cleaner separation of concerns
+- **Performance**: Optimized video loading and seeking operations for smoother playback
+- **Memory Management**: Enhanced component lifecycle management and cleanup
+
 ## [v0.3.8] - 2025-01-14
 
 ### ♻️ Major Refactoring
@@ -377,6 +412,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Version History Summary
 
+- **v0.3.9**: 🎯 **Interactive Video Navigation** - Frame selection with smart seeking, priority loading system for hovered videos, enhanced video player functionality, and comprehensive UI improvements
 - **v0.3.8**: 🚀 **Major Refactoring Release** - Complete Chat Index architecture overhaul with 64% size reduction, new composables, enhanced error handling, and performance optimizations
 - **v0.3.7**: 📥 **Download & Export Features** - Search results export (CSV/JSON), video download system, and enhanced toast notifications  
 - **v0.3.5**: 🎬 **Video Platform Enhancement** - Smart platform detection, download UI improvements, and optimized search endpoints
