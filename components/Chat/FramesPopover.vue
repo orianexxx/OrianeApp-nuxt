@@ -14,8 +14,8 @@
     <div />
     <template #content>
       <div
-        class="flex flex-wrap justify-start gap-1.5 p-1.5
-          rounded-lg w-38 dark:bg-white10"
+        class="flex justify-start gap-1.5 p-1.5 px-2 rounded-lg w-38 h-[40px]
+          bg-black20 dark:bg-white20 overflow-x-scroll"
         @mouseenter="isHovered = true"
         @mouseleave="isHovered = false"
       >
@@ -23,7 +23,7 @@
           v-for="frame in framesToShow"
           :key="frame.id"
           :src="frame.frame_path"
-          class="h-[60px] w-[30px] object-cover rounded-md cursor-pointer"
+          class="h-[66px] w-[37px] object-cover rounded-md cursor-pointer"
           @click="selectFrame(frame)"
         />
         <div
