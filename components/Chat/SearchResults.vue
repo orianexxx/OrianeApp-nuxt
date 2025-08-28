@@ -193,9 +193,17 @@ const shouldVideoLoad = (videoId: string): boolean => {
   return videoIndex !== -1 && videoIndex <= currentLoadingIndex.value;
 };
 
-const startNextVideoLoading = () => {
-  if (currentLoadingIndex.value < loadingQueue.value.length - 1) {
+const advanceSequentialLoading = () => {
+  // Skip any videos that are already loaded (from priority loading)
+  while (currentLoadingIndex.value < loadingQueue.value.length - 1) {
     currentLoadingIndex.value++;
+    const nextVideoId = loadingQueue.value[currentLoadingIndex.value];
+
+    // If the next video in sequence isn't loaded yet, we found our next target
+    if (!videoLoaded.value[nextVideoId]) {
+      break;
+    }
+    // If it's already loaded, continue to the next one
   }
 };
 
@@ -237,10 +245,10 @@ const onVideoLoaded = (video: VideoResult) => {
   // Continue with sequential loading
   // Check if the loaded video is the one we're currently supposed to be loading
   if (loadingQueue.value[currentLoadingIndex.value] === video.video_id) {
-    startNextVideoLoading();
+    // Move to next video in sequence, skipping any already loaded videos
+    advanceSequentialLoading();
   }
-  // If it was a priority video that jumped ahead, don't advance the index yet
-  // The next video will be loaded when the queue reaches its position naturally
+  // If it was a priority video, sequential loading continues independently
 };
 
 const onThumbnailError = (video: VideoResult) => {
@@ -261,16 +269,9 @@ const onVideoHover = (video: VideoResult) => {
     return;
   }
 
-  // Move hovered video to the front of the queue for priority loading
-  const currentIndex = loadingQueue.value.indexOf(videoId);
-  if (currentIndex > currentLoadingIndex.value) {
-    // Remove video from its current position
-    loadingQueue.value.splice(currentIndex, 1);
-
-    // Insert at the current loading position
-    loadingQueue.value.splice(currentLoadingIndex.value, 0, videoId);
-
-    // Set as priority video
+  // Don't reorder queue - just set as priority for parallel loading
+  // Sequential loading continues in background while priority video loads immediately
+  if (!priorityVideoId.value && !isLoadingPriorityVideo.value) {
     priorityVideoId.value = videoId;
     isLoadingPriorityVideo.value = true;
   }
