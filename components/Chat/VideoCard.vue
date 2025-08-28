@@ -26,7 +26,7 @@
     <ChatVideoPlayer
       ref="videoPlayerRef"
       :video="video"
-      :is-playing="videoPlaying"
+      :is-playing="isPlaying"
       :thumbnail-loading="thumbnailLoading"
       :video-loading="videoLoading"
       :should-load-video="shouldLoadVideo"
@@ -71,6 +71,7 @@ const props = defineProps<{
   thumbnailLoading: boolean;
   videoLoading: boolean;
   shouldLoadVideo: boolean;
+  isPlaying: boolean;
   phoneWidth: number;
   phoneHeight: number;
 }>();
@@ -88,17 +89,14 @@ const emit = defineEmits([
 ]);
 
 const isHovered = ref(false);
-const videoPlaying = ref(false);
 const videoPlayerRef = ref();
 
 const onMouseEnter = () => {
-  videoPlaying.value = true;
   isHovered.value = true;
   emit('videoHover', props.video);
 };
 
 const onMouseLeave = () => {
-  videoPlaying.value = false;
   isHovered.value = false;
   emit('videoUnhover', props.video);
 };
@@ -130,10 +128,8 @@ const selectFrame = (frame: Frame) => {
   if (videoPlayerRef.value) {
     videoPlayerRef.value.seekToTime(targetTime);
 
-    // Ensure the video continues playing after seeking
-    if (!videoPlaying.value) {
-      videoPlaying.value = true;
-    }
+    // Frame selection should trigger hover to start playing the video
+    emit('videoHover', props.video);
   }
 };
 </script>

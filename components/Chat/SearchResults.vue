@@ -31,6 +31,7 @@
           :thumbnail-loading="thumbnailLoading[video.video_id] || false"
           :video-loading="videoLoading[video.video_id] || false"
           :should-load-video="shouldVideoLoad(video.video_id)"
+          :is-playing="currentlyPlayingVideoId === video.video_id"
           :phone-width="phoneWidth"
           :phone-height="phoneHeight"
           @video-load-start="onVideoLoadStart"
@@ -73,6 +74,7 @@ const currentLoadingIndex = ref(0);
 const loadingQueue = ref<string[]>([]);
 const priorityVideoId = ref<string | null>(null);
 const isLoadingPriorityVideo = ref(false);
+const currentlyPlayingVideoId = ref<string | null>(null);
 
 // Grid layout configuration
 const numColumns = ref(3);
@@ -106,6 +108,7 @@ const fetchVideos = async (
   currentLoadingIndex.value = 0;
   priorityVideoId.value = null;
   isLoadingPriorityVideo.value = false;
+  currentlyPlayingVideoId.value = null; // Stop any playing video
 
   try {
     let response: VideoResult[];
@@ -260,11 +263,14 @@ const onThumbnailLoad = (video: VideoResult) => {
   thumbnailLoading.value[video.video_id] = false;
 };
 
-// Priority loading for hovered videos
+// Priority loading and playback management for hovered videos
 const onVideoHover = (video: VideoResult) => {
   const videoId = video.video_id;
 
-  // If video is already loaded or loading, do nothing
+  // Start playing this video (stops any other playing video)
+  currentlyPlayingVideoId.value = videoId;
+
+  // If video is already loaded or loading, no need to prioritize loading
   if (videoLoaded.value[videoId] || videoLoading.value[videoId]) {
     return;
   }
@@ -278,6 +284,9 @@ const onVideoHover = (video: VideoResult) => {
 };
 
 const onVideoUnhover = (_video: VideoResult) => {
+  // Stop all video playback when no video is hovered
+  currentlyPlayingVideoId.value = null;
+
   // Keep priority video loading even after unhover
   // This prevents interrupting the loading process
 };
