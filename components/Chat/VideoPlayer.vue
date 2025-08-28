@@ -138,9 +138,10 @@ const handleVideoLoaded = () => {
   videoLoadingState.value = false;
   emit('videoLoaded');
 
-  // Sync muted state with the video element
+  // Ensure video starts muted when loaded
   if (videoRef.value) {
-    videoRef.value.muted = isMuted.value;
+    isMuted.value = true;
+    videoRef.value.muted = true;
   }
 
   // If video should be playing and we just loaded, start playing
@@ -152,6 +153,12 @@ const handleVideoLoaded = () => {
 };
 
 const handleVideoLoadedMetadata = () => {
+  // Ensure video is muted when metadata loads
+  if (videoRef.value) {
+    isMuted.value = true;
+    videoRef.value.muted = true;
+  }
+
   // Seek to the most scored frame minus 1 second when video metadata is loaded
   if (videoRef.value && props.video.frames.length > 0) {
     const bestFrame = props.video.frames[0]; // First frame has highest score
@@ -181,6 +188,10 @@ onMounted(() => {
 watch(() => props.isPlaying, (newIsPlaying) => {
   if (videoRef.value) {
     if (newIsPlaying) {
+      // Reset to muted when starting to play (ensures new hovers start muted)
+      isMuted.value = true;
+      videoRef.value.muted = true;
+
       // If video isn't loaded yet, start loading it
       if (!videoLoaded.value && props.shouldLoadVideo) {
         startVideoLoading();
@@ -194,6 +205,9 @@ watch(() => props.isPlaying, (newIsPlaying) => {
       }
     } else {
       videoRef.value.pause();
+      // Reset to muted when stopping (ensures clean state for next play)
+      isMuted.value = true;
+      videoRef.value.muted = true;
     }
   }
 });
