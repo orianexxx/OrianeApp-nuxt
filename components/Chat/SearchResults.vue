@@ -17,12 +17,12 @@
 
     <!-- Video results grid -->
     <div
-      v-else-if="videos.length > 0"
+      v-else-if="displayedVideos.length > 0"
       class="flex flex-wrap gap-4 justify-center transition-opacity duration-300"
       :style="gridStyles"
     >
       <div
-        v-for="(video, index) in videos"
+        v-for="(video, index) in displayedVideos"
         :key="video.video_id"
         :style="{ transitionDelay: `${index * 100}ms` }"
       >
@@ -41,6 +41,25 @@
           @thumbnail-error="onThumbnailError"
           @thumbnail-load="onThumbnailLoad"
         />
+      </div>
+
+      <!-- Infinite scroll trigger -->
+      <div
+        v-if="hasMoreVideos"
+        ref="scrollTrigger"
+        class="w-full h-20 flex justify-center items-center"
+      >
+        <div
+          v-if="isLoadingMore"
+          class="flex items-center gap-2 text-gray-500"
+        >
+          <div
+            class="animate-spin rounded-full h-5 w-5 border-2
+              border-black10 border-t-black10 dark:border-white10
+              dark:border-t-white10"
+          />
+          <span>Loading more videos...</span>
+        </div>
       </div>
     </div>
 
@@ -64,6 +83,7 @@ defineProps<{
 const { auth } = useStore();
 
 const videos = ref<VideoResult[]>([]);
+const displayedVideos = ref<VideoResult[]>([]);
 const isLoading = ref(false);
 const error = ref<string | null>(null);
 const searchCompleted = ref(false);
@@ -76,6 +96,20 @@ const priorityVideoId = ref<string | null>(null);
 const isLoadingPriorityVideo = ref(false);
 const currentlyPlayingVideoId = ref<string | null>(null);
 
+// Pagination state
+const videosPerPage = 12;
+const currentPage = ref(0);
+const isLoadingMore = ref(false);
+
+// Infinite scroll
+const scrollTrigger = ref<HTMLElement | null>(null);
+const intersectionObserver = ref<IntersectionObserver | null>(null);
+
+// Computed properties for pagination
+const hasMoreVideos = computed(() => {
+  return videos.value.length > displayedVideos.value.length;
+});
+
 // Grid layout configuration
 const numColumns = ref(3);
 const phoneWidth = 144;
@@ -84,6 +118,81 @@ const phoneHeight = 256; // 16:9-ish aspect ratio for phone
 const gridStyles = computed(() => ({
   // Flex wrap will naturally create responsive columns based on item width
 }));
+
+// Pagination functions
+const updateDisplayedVideos = () => {
+  const endIndex = (currentPage.value + 1) * videosPerPage;
+  displayedVideos.value = videos.value.slice(0, endIndex);
+};
+
+const loadMoreVideos = async () => {
+  if (!hasMoreVideos.value || isLoadingMore.value) return;
+
+  isLoadingMore.value = true;
+
+  // Simulate loading delay for better UX (shorter for infinite scroll)
+  await new Promise(resolve => setTimeout(resolve, 150));
+
+  const previousLength = displayedVideos.value.length;
+  currentPage.value++;
+  updateDisplayedVideos();
+
+  // Update loading queue with new videos
+  const newVideos = displayedVideos.value.slice(previousLength);
+  if (newVideos.length > 0) {
+    // Add new video IDs to loading queue
+    const newVideoIds = newVideos.map(v => v.video_id);
+    loadingQueue.value.push(...newVideoIds);
+
+    // Initialize states for new videos
+    newVideos.forEach((video) => {
+      thumbnailLoading.value[video.video_id] = true;
+      videoLoading.value[video.video_id] = false;
+      videoLoaded.value[video.video_id] = false;
+    });
+  }
+
+  isLoadingMore.value = false;
+};
+
+// Infinite scroll functions
+const setupInfiniteScroll = () => {
+  if (intersectionObserver.value) {
+    intersectionObserver.value.disconnect();
+  }
+
+  intersectionObserver.value = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0];
+      if (entry.isIntersecting && hasMoreVideos.value && !isLoadingMore.value) {
+        loadMoreVideos();
+      }
+    },
+    {
+      root: null,
+      rootMargin: '100px', // Load when 100px before reaching the element
+      threshold: 0,
+    },
+  );
+
+  if (scrollTrigger.value) {
+    intersectionObserver.value.observe(scrollTrigger.value);
+  }
+};
+
+const cleanupInfiniteScroll = () => {
+  if (intersectionObserver.value) {
+    intersectionObserver.value.disconnect();
+    intersectionObserver.value = null;
+  }
+};
+
+const resetPagination = () => {
+  currentPage.value = 0;
+  displayedVideos.value = [];
+  isLoadingMore.value = false;
+  cleanupInfiniteScroll();
+};
 
 const fetchVideos = async (
   searchQuery: string,
@@ -99,6 +208,9 @@ const fetchVideos = async (
   error.value = null;
   searchCompleted.value = false;
   videos.value = []; // Clear previous results
+
+  // Reset pagination
+  resetPagination();
 
   // Reset all loading states
   thumbnailLoading.value = {};
@@ -156,12 +268,18 @@ const fetchVideos = async (
       });
     }
 
-    // Set videos and initialize loading queue
+    // Set videos and initialize pagination
     videos.value = response || [];
 
-    // Initialize the sequential video loading system
-    if (response && response.length > 0) {
-      initializeVideoLoadingQueue(response);
+    // Initialize displayed videos with first page
+    if (videos.value.length > 0) {
+      updateDisplayedVideos();
+      initializeVideoLoadingQueue(displayedVideos.value);
+
+      // Setup infinite scroll after videos are displayed
+      nextTick(() => {
+        setupInfiniteScroll();
+      });
     }
   } catch (err: unknown) {
     const errorMessage = err instanceof Error ? err.message : 'Failed to search videos';
@@ -312,6 +430,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateColumns);
+  cleanupInfiniteScroll();
 });
 
 // Expose search function and data for parent components

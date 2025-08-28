@@ -5,6 +5,33 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.12] - 2025-01-14
+
+### 🎯 Progressive Search & Quality Filtering
+- **Smart Threshold Filtering**: Implemented THRESHOLD_SCORE (0.3) across all search endpoints to ensure high-quality results
+- **Progressive Fetching**: Dynamic search limits progression (200 → 400 → 600 → 800 → 1000) until quality results found
+- **Early Termination**: Efficient search stopping when frames above threshold are discovered, reducing API calls
+- **Consistent Search Behavior**: Unified search logic across text, image, and video endpoints for predictable performance
+
+### ♾️ Infinite Scroll Pagination
+- **Seamless Loading**: Infinite scroll implementation in SearchResults component showing 12 videos initially
+- **Lazy Loading**: Automatic loading of 12 more videos when scrolling near bottom (100px trigger zone)
+- **Intersection Observer**: Efficient scroll detection using modern browser APIs instead of scroll events
+- **Loading States**: Smooth loading indicators and state management for seamless user experience
+- **Queue Integration**: Smart integration with existing video loading queue system for new paginated content
+
+### 🚀 Search Performance Optimizations
+- **Quality-First Results**: All search endpoints now prioritize high-scoring results over quantity
+- **Reduced API Calls**: Progressive search reduces unnecessary API requests when quality results are found early
+- **Unified Search Limits**: Standardized search limits (200 base, 1000 max) across all search types
+- **Efficient Pagination**: Client-side pagination with optimized loading patterns for better performance
+
+### 🔧 Technical Improvements
+- **Code Consistency**: Aligned search endpoint implementations with shared constants and logic patterns
+- **Memory Management**: Proper cleanup of intersection observers and pagination states
+- **Loading Animation**: Enhanced loading indicators with spinner animations and progress feedback
+- **State Management**: Robust pagination state handling with reset functionality for new searches
+
 ## [v0.3.11] - 2025-01-14
 
 ### 🔊 Audio Control System

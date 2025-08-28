@@ -6,7 +6,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { cleanUrl } from '~/utils';
 import { handleApiError } from '~/server/utils/handleApiError';
 
-const SEARCH_LIMIT = 250;
+const THRESHOLD_SCORE = 0.3;
+const SEARCH_LIMIT = 200;
 const SEARCH_MAX_LIMIT = 1_000;
 
 const VideoSearchRequestSchema = z.object({
@@ -109,26 +110,55 @@ export default defineEventHandler(
 
     const startTime = Date.now();
     try {
-      // Call external search API for video search
-      const response = await $fetch<VideoSearchResponse[]>(
-        cleanUrl(`${searchApiUrl}/search-by-user-content/user-video`),
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-API-Key': searchApiKey,
-          },
-          body: {
-            user_id: validatedBody.user_id,
-            video_id: validatedBody.video_id,
-            limit: validatedBody.limit,
-          },
-        },
-      );
+      // Progressive search: try increasing limits until we find frames above threshold
+      let validatedResponse: VideoSearchResponse[] = [];
+      let hasFramesAboveThreshold = false;
+      const iterations = Math.ceil(SEARCH_MAX_LIMIT / SEARCH_LIMIT);
 
-      const validatedResponse = z
-        .array(VideoSearchResponseSchema)
-        .parse(response);
+      for (let i = 1; i <= iterations; i++) {
+        const searchLimit = SEARCH_LIMIT * i;
+
+        // Call external search API for video search
+        const response = await $fetch<VideoSearchResponse[]>(
+          cleanUrl(`${searchApiUrl}/search-by-user-content/user-video`),
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-API-Key': searchApiKey,
+            },
+            body: {
+              user_id: validatedBody.user_id,
+              video_id: validatedBody.video_id,
+              limit: searchLimit,
+            },
+          },
+        );
+
+        const currentResponse = z
+          .array(VideoSearchResponseSchema)
+          .parse(response);
+
+        // Filter frame results by threshold for each video
+        const filteredResponse = currentResponse.map(videoResult => ({
+          ...videoResult,
+          frame_results: videoResult.frame_results.filter(
+            frame => frame.score >= THRESHOLD_SCORE,
+          ),
+        })).filter(videoResult => videoResult.frame_results.length > 0);
+
+        // Check if we found any frames above threshold
+        if (filteredResponse.length > 0) {
+          validatedResponse = filteredResponse;
+          hasFramesAboveThreshold = true;
+          break;
+        }
+      }
+
+      // If no frames above threshold found after all attempts, use empty array
+      if (!hasFramesAboveThreshold) {
+        validatedResponse = [];
+      }
 
       const endTime = Date.now();
       const responseTime = (endTime - startTime) / 1000;

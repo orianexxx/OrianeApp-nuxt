@@ -6,7 +6,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { cleanUrl } from '~/utils';
 import { handleApiError } from '~/server/utils/handleApiError';
 
-const SEARCH_LIMIT = 250;
+const THRESHOLD_SCORE = 0.3;
+const SEARCH_LIMIT = 200;
 const SEARCH_MAX_LIMIT = 1_000;
 
 const TextSearchRequestSchema = z.object({
@@ -99,25 +100,50 @@ export default defineEventHandler(
 
     const startTime = Date.now();
     try {
-      // Call external search API
-      const response = await $fetch<SearchResult[]>(
-        cleanUrl(`${searchApiUrl}/search-by/text/`),
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-API-Key': searchApiKey,
-          },
-          body: {
-            prompt: validatedBody.prompt,
-            limit: validatedBody.limit,
-          },
-        },
-      );
+      // Progressive search: try increasing limits until we find frames above threshold
+      let validatedResponse: SearchResult[] = [];
+      let framesAboveThreshold: SearchResult[] = [];
+      const iterations = Math.ceil(SEARCH_MAX_LIMIT / SEARCH_LIMIT);
 
-      const validatedResponse = z
-        .array(SearchResultSchema)
-        .parse(response);
+      for (let i = 1; i <= iterations; i++) {
+        const searchLimit = SEARCH_LIMIT * i;
+
+        // Call external search API with current limit
+        const response = await $fetch<SearchResult[]>(
+          cleanUrl(`${searchApiUrl}/search-by/text/`),
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-API-Key': searchApiKey,
+            },
+            body: {
+              prompt: validatedBody.prompt,
+              limit: searchLimit,
+            },
+          },
+        );
+
+        validatedResponse = z
+          .array(SearchResultSchema)
+          .parse(response);
+
+        // Filter frames above threshold
+        framesAboveThreshold = validatedResponse.filter(
+          frame => frame.score >= THRESHOLD_SCORE,
+        );
+
+        // If we found frames above threshold, stop searching
+        if (framesAboveThreshold.length > 0) {
+          validatedResponse = framesAboveThreshold;
+          break;
+        }
+      }
+
+      // If no frames above threshold found after all attempts, use empty array
+      if (framesAboveThreshold.length === 0) {
+        validatedResponse = [];
+      }
 
       const endTime = Date.now();
       const responseTime = (endTime - startTime) / 1000;
