@@ -42,7 +42,7 @@
         </div>
         <div
           class="transition-all duration-300 ease-in-out w-full"
-          :class="ui.isSidebarOpen ? 'pl-36 ' : 'pl-4'"
+          :class="ui.isSidebarOpen ? 'pl-38' : 'pl-4'"
         >
           <slot />
         </div>

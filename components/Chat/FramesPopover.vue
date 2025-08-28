@@ -7,18 +7,17 @@
     :content="{
       align: 'center',
       side: 'bottom',
-      sideOffset: 2,
+      sideOffset: 6,
     }"
-    arrow
+    :arrow="false"
   >
     <div />
     <template #content>
       <div
         ref="scrollContainer"
-        class="flex justify-start items-center gap-1.5 p-2 rounded-lg w-40 h-full
+        class="flex justify-start items-center gap-1.5 p-2 rounded-lg w-52 h-full
           overflow-x-auto overflow-y-hidden custom-scrollbar
-          !bg-white/60 dark:!bg-black/60 backdrop-blur-sm
-          hover:bg-white/50 dark:hover:!bg-black/50"
+          !bg-nobel75 dark:!bg-onyx75 backdrop-blur-sm"
         :class="{ '!pb-0.5': hasHorizontalScrollbar }"
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"

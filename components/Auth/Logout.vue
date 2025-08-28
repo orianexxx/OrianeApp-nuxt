@@ -3,20 +3,22 @@
     class="flex flex-col items-center justify-center w-screen h-screen
       bg-white dark:bg-black text-black dark:text-white"
   >
-    <div class="text-lg">
+    <div class="text-lg opacity-80">
       {{ $t('auth.loggingOut') }}
     </div>
     <div
-      v-if="auth.user?.firstName"
-      class="text-lg"
+      v-if="userName"
+      class="text-lg opacity-90"
     >
-      {{ auth.user.firstName }}
+      {{ userName }}
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 const { auth } = useStore();
+
+const userName = auth.user.firstName || '';
 
 onMounted(() => {
   setTimeout(() => {
