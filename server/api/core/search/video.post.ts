@@ -1,23 +1,26 @@
-import { defineEventHandler, readBody, createError } from 'h3';
-import type { H3Event } from 'h3';
-import { z } from 'zod';
-import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { cleanUrl } from '~/utils';
-import { handleApiError } from '~/server/utils/handleApiError';
+import { GetObjectCommand, S3Client }                from '@aws-sdk/client-s3';
+import { getSignedUrl }                              from '@aws-sdk/s3-request-presigner';
+import type { H3Event }                              from 'h3';
+import { createError, defineEventHandler, readBody } from 'h3';
+import { z }                                         from 'zod';
+import { adminDbClient }                             from "~/server/database/client";
+import getInstagramVideosMetadata
+                                                     from "~/server/database/functions/admin/getInstagramVideosMetadata";
+import { handleApiError }                            from '~/server/utils/handleApiError';
+import { cleanUrl }                                  from '~/utils';
 
 const THRESHOLD_SCORE = 0.3;
 const SEARCH_LIMIT = 200;
 const SEARCH_MAX_LIMIT = 1_000;
 
-const VideoSearchRequestSchema = z.object({
+const InputVideoSearchRequestSchema = z.object({
   user_id: z.string().min(1, 'User ID is required'),
   video_id: z.string().min(1, 'Video ID is required'),
   limit: z.number().int().positive().max(SEARCH_MAX_LIMIT)
     .optional().default(SEARCH_LIMIT),
 });
 
-const VideoFrameResultSchema = z.object({
+const InputVideoFrameResultSchema = z.object({
   frame_id: z.string(),
   frame_number: z.number(),
   frame_second: z.number(),
@@ -25,33 +28,90 @@ const VideoFrameResultSchema = z.object({
   payload: z.record(z.unknown()),
 });
 
-const VideoSearchResponseSchema = z.object({
+const SearchApiResultSchema = z.object({
   video_id: z.string(),
   total_frames: z.number(),
-  frame_results: z.array(VideoFrameResultSchema),
+  frame_results: z.array(InputVideoFrameResultSchema),
 });
 
-type VideoSearchRequest = z.infer<typeof VideoSearchRequestSchema>;
-type VideoSearchResponse = z.infer<typeof VideoSearchResponseSchema>;
-type SearchResult = z.infer<typeof VideoFrameResultSchema>;
+type InputVideoSearchRequest = z.infer<typeof InputVideoSearchRequestSchema>;
+type InputVideoSearchResponse = z.infer<typeof SearchApiResultSchema>;
+type SearchApiResult = z.infer<typeof InputVideoFrameResultSchema>;
 
 // Frame with S3 paths
-interface FrameWithPaths extends SearchResult {
+interface FrameWithPaths extends SearchApiResult {
   frame_path: string;
 }
 
+type AdminDbResult = {
+    platform: string;
+    code: string;
+    duration: number;
+    publish_date: string;
+    caption: string;
+    audio_id: string;
+    audio_title: string;
+    audio_url: string;
+    ig_play_count: number;
+    like_count: number;
+    comment_count: number;
+    reshare_count: number;
+    favorites_count: number;
+    engagement_rate_per_views: number;
+    engagement_rate_per_followers: number;
+    location: string;
+    user_id: string;
+    username: string;
+    profile_url: string;
+    full_name: string;
+    is_verified: boolean;
+    followers_count: number;
+    following_count: number;
+    posts_count: number;
+    biography: string;
+    profile_pic: string;
+}
+
 // Grouped response schema
-type GroupedSearchResult = {
-  video_id: string;
-  avg_score: number;
-  max_score: number;
-  video_path: string;
-  frames: FrameWithPaths[];
-  responsed_in: number;
+type ResponseGroupedSearchResult = {
+    platform: string;
+    video_code: string;
+    video_id: string;
+    video_url: string;
+    thumbnail_url: string;
+    duration: number;
+    publish_date: string;
+    caption: string;
+    audio_title: string;
+    audio_id: string;
+    audio_url: string;
+    nb_views: number;
+    nb_likes: number;
+    nb_comments: number;
+    nb_shares: number;
+    nb_saves: number;
+    engagement_rate_per_views: number;
+    engagement_rate_per_followers: number;
+    location: string;
+    account_id: string;
+    account_username: string;
+    account_profile_url: string;
+    account_name: string;
+    account_verified: boolean;
+    account_follower_count: number;
+    account_following_count: number;
+    account_total_posts_count: number;
+    account_bio: string;
+    account_profile_picture_url: string;
+    avg_score: number;
+    max_score: number;
+    video_path: string;
+    frames: FrameWithPaths[];
+    responsed_in: number;
 };
 
 export default defineEventHandler(
-  async (event: H3Event): Promise<GroupedSearchResult[]> => {
+  async (event: H3Event): Promise<ResponseGroupedSearchResult[]> => {
     // Authentication guard - check if user is authenticated
     if (!event.context.auth) {
       throw createError({
@@ -97,9 +157,9 @@ export default defineEventHandler(
 
     // Parse and validate request body
     const body = await readBody(event);
-    let validatedBody: VideoSearchRequest;
+    let validatedBody: InputVideoSearchRequest;
     try {
-      validatedBody = VideoSearchRequestSchema.parse(body);
+      validatedBody = InputVideoSearchRequestSchema.parse(body);
     } catch (err) {
       throw createError({
         statusCode: 400,
@@ -111,7 +171,7 @@ export default defineEventHandler(
     const startTime = Date.now();
     try {
       // Progressive search: try increasing limits until we find frames above threshold
-      let validatedResponse: VideoSearchResponse[] = [];
+      let searchApiValidatedResponse: InputVideoSearchResponse[] = [];
       let hasFramesAboveThreshold = false;
       const iterations = Math.ceil(SEARCH_MAX_LIMIT / SEARCH_LIMIT);
 
@@ -119,7 +179,7 @@ export default defineEventHandler(
         const searchLimit = SEARCH_LIMIT * i;
 
         // Call external search API for video search
-        const response = await $fetch<VideoSearchResponse[]>(
+        const response = await $fetch<InputVideoSearchResponse[]>(
           cleanUrl(`${searchApiUrl}/search-by-user-content/user-video`),
           {
             method: 'POST',
@@ -136,7 +196,7 @@ export default defineEventHandler(
         );
 
         const currentResponse = z
-          .array(VideoSearchResponseSchema)
+          .array(SearchApiResultSchema)
           .parse(response);
 
         // Filter frame results by threshold for each video
@@ -149,7 +209,7 @@ export default defineEventHandler(
 
         // Check if we found any frames above threshold
         if (filteredResponse.length > 0) {
-          validatedResponse = filteredResponse;
+          searchApiValidatedResponse = filteredResponse;
           hasFramesAboveThreshold = true;
           break;
         }
@@ -157,15 +217,21 @@ export default defineEventHandler(
 
       // If no frames above threshold found after all attempts, use empty array
       if (!hasFramesAboveThreshold) {
-        validatedResponse = [];
+        searchApiValidatedResponse = [];
       }
+
+      const adminDbResponse = await adminDbClient.raw<AdminDbResult>(
+          getInstagramVideosMetadata,
+          [searchApiValidatedResponse.map(res => res.payload.video_code)]
+      );
+      const adminDbKeyMap = new Map(adminDbResponse.map(r => [`${r.platform}/${r.code}`, r]));
 
       const endTime = Date.now();
       const responseTime = (endTime - startTime) / 1000;
 
       // Transform video search response to match text/image search format
       const transformedResults: Promise<
-        GroupedSearchResult[] | null>[] = validatedResponse.map(
+        ResponseGroupedSearchResult[] | null>[] = searchApiValidatedResponse.map(
         async (videoResult) => {
           if (videoResult.frame_results.length === 0) {
             return null;
@@ -189,7 +255,7 @@ export default defineEventHandler(
           }
 
           // Transform each video group
-          const videoGroups: GroupedSearchResult[] = [];
+          const videoGroups: ResponseGroupedSearchResult[] = [];
 
           for (const [videoCode, frames] of framesByVideo) {
             // Use the first frame to get platform and video info
@@ -198,10 +264,10 @@ export default defineEventHandler(
               platform?: string;
               [key: string]: unknown;
             };
-            const platform = firstFramePayload.platform;
+            const platform = firstFramePayload.platform?.toLowerCase();
 
             // Convert frame results to search results format
-            const searchResults: SearchResult[] = frames.map((frame) => {
+            const searchResults: SearchApiResult[] = frames.map((frame) => {
               const framePayload = frame.payload as {
                 frame_number?: number;
                 frame_second?: number;
@@ -280,13 +346,55 @@ export default defineEventHandler(
               }),
             );
 
+            const adminDbVideoMetadata = adminDbKeyMap.get(videoId);
+
+            // Sign Thumbnail URL
+            const thumbnailCmd = new GetObjectCommand({
+                Bucket: s3.videos,
+                Key: `${adminDbVideoMetadata?.platform}/${adminDbVideoMetadata?.code}/image.jpg`,
+                ResponseContentType: 'image/png',
+            });
+            const thumbnailPath = await getSignedUrl(
+                s3Client,
+                thumbnailCmd,
+                { expiresIn: 3600 },
+            );
+
             videoGroups.push({
-              video_id: videoCode,
-              avg_score: avgScore,
-              max_score: maxScore,
-              video_path: videoPath,
-              frames: framesWithPaths,
-              responsed_in: responseTime,
+                platform: adminDbVideoMetadata?.platform,
+                video_code: adminDbVideoMetadata?.code,
+                video_id: `${adminDbVideoMetadata?.platform}/${adminDbVideoMetadata?.code}`,
+                video_url: videoPath,
+                thumbnail_url: thumbnailPath,
+                duration: adminDbVideoMetadata?.duration,
+                publish_date: adminDbVideoMetadata?.publish_date,
+                caption: adminDbVideoMetadata?.caption,
+                audio_id: adminDbVideoMetadata?.audio_id,
+                audio_title: adminDbVideoMetadata?.audio_title,
+                audio_url: adminDbVideoMetadata?.audio_url,
+                nb_views: adminDbVideoMetadata?.ig_play_count,
+                nb_likes: adminDbVideoMetadata?.like_count,
+                nb_comments: adminDbVideoMetadata?.comment_count,
+                nb_shares: adminDbVideoMetadata?.reshare_count,
+                nb_saves: adminDbVideoMetadata?.favorites_count,
+                engagement_rate_per_views: adminDbVideoMetadata?.engagement_rate_per_views,
+                engagement_rate_per_followers: adminDbVideoMetadata?.engagement_rate_per_followers,
+                location: adminDbVideoMetadata?.location,
+                account_id: adminDbVideoMetadata?.user_id,
+                account_username: adminDbVideoMetadata?.username,
+                account_profile_url: adminDbVideoMetadata?.profile_url,
+                account_name: adminDbVideoMetadata?.full_name,
+                account_verified: adminDbVideoMetadata?.is_verified,
+                account_follower_count: adminDbVideoMetadata?.followers_count,
+                account_following_count: adminDbVideoMetadata?.following_count,
+                account_total_posts_count: adminDbVideoMetadata?.posts_count,
+                account_bio: adminDbVideoMetadata?.biography,
+                account_profile_picture_url: adminDbVideoMetadata?.profile_pic,
+                avg_score: avgScore,
+                max_score: maxScore,
+                video_path: videoPath,
+                frames: framesWithPaths,
+                responsed_in: responseTime,
             });
           }
 
@@ -296,7 +404,7 @@ export default defineEventHandler(
 
       // Resolve, flatten, drop nulls, sort by max_score desc
       const results = (await Promise.all(transformedResults))
-        .filter((r): r is GroupedSearchResult[] => r !== null)
+        .filter((r): r is ResponseGroupedSearchResult[] => r !== null)
         .flat()
         .sort((a, b) => b.max_score - a.max_score);
 

@@ -1,12 +1,12 @@
-import { defineEventHandler, createError } from 'h3';
-import type { H3Event } from 'h3';
-import { dbClient } from '~/server/database/client';
+import type { H3Event }                    from 'h3';
+import { createError, defineEventHandler } from 'h3';
+import { appDbClient }                     from '~/server/database/client';
 
 export default defineEventHandler(async (event: H3Event): Promise<ApiKeysResponse> => {
   try {
     const userId = event.context.auth.user.id;
 
-    const keys = await dbClient.find('api_keys', {
+    const keys = await appDbClient.find('api_keys', {
       user_id: userId,
     });
 

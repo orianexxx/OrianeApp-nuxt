@@ -1,9 +1,7 @@
-import type { H3Event } from 'h3';
-import { dbClient } from '~/server/database/client';
-import getCreditTransactions from
-  '~/server/database/functions/credits/getCreditTransactions';
-import countCreditTransactions from
-  '~/server/database/functions/credits/countCreditTransactions';
+import type { H3Event }        from 'h3';
+import { appDbClient }         from '~/server/database/client';
+import countCreditTransactions from '~/server/database/functions/credits/countCreditTransactions';
+import getCreditTransactions   from '~/server/database/functions/credits/getCreditTransactions';
 
 interface ApiError extends Error {
   statusCode?: number;
@@ -14,7 +12,7 @@ export default defineEventHandler(async (event: H3Event) => {
     const userId = event.context.auth.user.id;
 
     // Get the organization_id from the user's profile
-    const profile = await dbClient.findOne('users', { id: userId });
+    const profile = await appDbClient.findOne('users', { id: userId });
     if (!profile?.organization_id) {
       throw createError({
         statusCode: 404,
@@ -29,14 +27,14 @@ export default defineEventHandler(async (event: H3Event) => {
     const offset = (page - 1) * limit;
 
     // Get total count
-    const countResult = await dbClient.raw<{ count: number }>(
+    const countResult = await appDbClient.raw<{ count: number }>(
       countCreditTransactions,
       [profile.organization_id],
     );
     const total = Number(countResult[0]?.count || 0);
 
     // Get transactions with pagination
-    const transactions = await dbClient.raw(
+    const transactions = await appDbClient.raw(
       getCreditTransactions,
       [profile.organization_id, limit, offset],
     );

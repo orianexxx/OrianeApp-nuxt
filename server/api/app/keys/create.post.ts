@@ -1,12 +1,8 @@
-import { randomBytes } from 'crypto';
-import {
-  defineEventHandler,
-  createError,
-  readBody,
-} from 'h3';
-import type { H3Event } from 'h3';
-import { dbClient } from '~/server/database/client';
-import { encrypt } from '~/server/utils/crypt';
+import { randomBytes }                                from 'crypto';
+import type { H3Event }                               from 'h3';
+import { createError, defineEventHandler, readBody, } from 'h3';
+import { appDbClient }                                from '~/server/database/client';
+import { encrypt }                                    from '~/server/utils/crypt';
 
 export default defineEventHandler(async (
   event: H3Event,
@@ -26,7 +22,7 @@ export default defineEventHandler(async (
       expiresAt = new Date(Date.now() + body.expires_in_days * msPerDay);
     }
 
-    const key = await dbClient.insert('api_keys', {
+    const key = await appDbClient.insert('api_keys', {
       user_id: userId,
       identifier,
       secret_hash: secretHash,

@@ -1,37 +1,50 @@
 import { Pool, type QueryResultRow } from 'pg';
 
-let writePool: Pool | null = null;
-let readPool: Pool | null = null;
+const pools = {
+    app: {
+        read: Pool | null,
+        write: Pool | null,
+    },
+    admin: {
+        read: Pool | null,
+        write: Pool | null,
+    },
+}
 
-export function getPool(useWrite = false) {
-  if (!writePool || !readPool) {
-    const { db } = useRuntimeConfig();
+export function getPool(useWrite = false, target: keyof typeof pools = "app"): Pool {
+  if (!pools[target].read || !pools[target].write) {
+    const { databases } = useRuntimeConfig();
+    const db = databases[target];
     const common = {
       host: db.host,
       port: Number(db.port),
       database: db.name,
       user: db.user,
-      password: db.pass,
+      password: db.password,
       ssl: { rejectUnauthorized: false },
     };
-    readPool = new Pool(common);
-    writePool = new Pool({ ...common, host: db.host });
+    pools[target].read = new Pool(common);
+    pools[target].write = new Pool({ ...common, host: db.host });
   }
-  return useWrite ? writePool! : readPool!;
+  return useWrite ? pools[target].write! : pools[target].read!;
 }
 
 export async function query<T extends QueryResultRow>(
   sql: string,
   params: unknown[] = [],
   useWrite = false,
+  target: keyof typeof pools = "app"
 ): Promise<T[]> {
-  const pool = getPool(useWrite);
+  const pool = getPool(useWrite, target);
   const { rows } = await pool.query<T>(sql, params);
   return rows;
 }
 
-export async function transaction<T>(fn: (tx: Pool) => Promise<T>): Promise<T> {
-  const pool = getPool(true);
+export async function transaction<T>(
+    fn: (tx: Pool) => Promise<T>,
+    target: keyof typeof pools = "app"
+): Promise<T> {
+  const pool = getPool(true, target);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');

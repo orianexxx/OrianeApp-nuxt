@@ -1,20 +1,20 @@
 <template>
   <div
-    @mouseenter="isHovering = true"
+      @mouseenter="isHovering = true"
   >
     <UDropdownMenu
-      v-model:open="isHovering"
-      :items="items"
-      :content="{
+        v-model:open="isHovering"
+        :items="items"
+        :content="{
         align: 'center',
         side: 'bottom',
         sideOffset: 8,
       }"
-      arrow
+        arrow
     >
       <CommonBtnIcon
-        icon="i-hugeicons-download-01"
-        class="bg-black10 hover:!bg-black20 dark:bg-white10 dark:hover:!bg-white20
+          icon="i-hugeicons-download-01"
+          class="bg-black10 hover:!bg-black20 dark:bg-white10 dark:hover:!bg-white20
         w-9 h-9 transition-all duration-300 ease-in-out"
       />
     </UDropdownMenu>
@@ -39,7 +39,7 @@ const isHovering = ref(false);
 
 const items = computed<DropdownMenuItem[]>(() => {
   const hasResults = props.videoResults?.videos
-    && props.videoResults.videos.length > 0;
+      && props.videoResults.videos.length > 0;
 
   return [
     {
@@ -85,45 +85,72 @@ const downloadCsv = () => {
 
     // Create CSV headers
     const headers = [
-      'datetime',
-      'platform',
-      'code',
-      'url',
-      'number_of_frames',
-      'max_score',
-      'avg_score',
+      'Platform',
+      'Video Code',
+      'Video URL',
+      'Thumbnail URL',
+      'Duration (seconds)',
+      'Publish Date',
+      'Caption / Description',
+      'Audio Title',
+      'Audio ID',
+      'Audio URL',
+      'Nb Views',
+      'Nb Likes',
+      'Nb Comments',
+      'Nb Shares',
+      'Nb Saves / Favorites',
+      'Engagement Rate per views',
+      'Engagement Rate per followers',
+      'Location',
+      'Account ID',
+      'Account Username',
+      'Account Profile URL',
+      'Account Name (display name)',
+      'Account Verified',
+      'Account Follower Count',
+      'Account Following Count',
+      'Account Total posts Count',
+      'Account Bio',
+      'Account Profile Picture URL',
     ];
 
     // Create CSV rows
-    const rows = videos.map((video) => {
-      const [platform, code] = video.video_id.split('/');
-      const url = getUrlFromVideoId(video.video_id) || '';
-
-      // Try to get datetime from the first frame's created_at, or use current time
-      let datetime = new Date().toISOString();
-      if (video.frames.length > 0 && video.frames[0].payload?.created_at) {
-        const createdAt = Number(video.frames[0].payload.created_at);
-        datetime = new Date(createdAt * 1000).toISOString();
-      }
-
-      const maxScore = (video.max_score * 100).toFixed(2);
-      const avgScore = (video.avg_score * 100).toFixed(2);
-
-      return [
-        datetime,
-        platform,
-        code,
-        url,
-        video.frames?.length || 0,
-        maxScore,
-        avgScore,
-      ];
-    });
+    const rows = videos.map((video) => [
+      video.platform,
+      video.video_code,
+      getUrlFromVideoId(video.video_id),
+      video.thumbnail_url,
+      video.duration,
+      video.publish_date,
+      video.caption,
+      video.audio_id,
+      video.audio_title,
+      video.audio_url,
+      video.nb_views,
+      video.nb_likes,
+      video.nb_comments,
+      video.nb_shares,
+      video.nb_saves,
+      video.engagement_rate_per_views,
+      video.engagement_rate_per_followers,
+      video.location,
+      video.account_id,
+      video.account_username,
+      video.account_profile_url,
+      video.account_name,
+      video.account_verified,
+      video.account_follower_count,
+      video.account_following_count,
+      video.account_total_posts_count,
+      video.account_bio,
+      video.account_profile_picture_url
+    ]);
 
     // Combine headers and rows
     const csvContent = [headers, ...rows]
-      .map(row => row.map(cell => `"${cell}"`).join(','))
-      .join('\n');
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
 
     // Create blob with CSV data
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

@@ -1,22 +1,17 @@
 import {
-  CognitoIdentityProviderClient,
-  InitiateAuthCommand,
   AuthFlowType,
-  NotAuthorizedException,
-  UserNotFoundException,
-  UserNotConfirmedException,
-  PasswordResetRequiredException,
+  CognitoIdentityProviderClient,
   GetUserCommand,
-} from '@aws-sdk/client-cognito-identity-provider';
-import {
-  defineEventHandler,
-  readBody,
-  setCookie,
-  createError,
-} from 'h3';
-import type { H3Event } from 'h3';
-import { calculateSecretHash, parseIdTokenPayload } from '~/server/utils/auth';
-import { dbClient } from '~/server/database/client';
+  InitiateAuthCommand,
+  NotAuthorizedException,
+  PasswordResetRequiredException,
+  UserNotConfirmedException,
+  UserNotFoundException,
+}                                                                from '@aws-sdk/client-cognito-identity-provider';
+import type { H3Event }                                          from 'h3';
+import { createError, defineEventHandler, readBody, setCookie, } from 'h3';
+import { appDbClient }                                           from '~/server/database/client';
+import { calculateSecretHash, parseIdTokenPayload }              from '~/server/utils/auth';
 
 // In-memory cache for user lookups to avoid repeated database calls
 interface UserCacheEntry {
@@ -37,7 +32,7 @@ async function getUserFromCacheOrDb(cognitoSub: string): Promise<DbUser | null> 
   }
 
   // If not in cache or expired, fetch from database
-  const dbUser = await dbClient.findOne<DbUser>('users', {
+  const dbUser = await appDbClient.findOne<DbUser>('users', {
     cognito_sub: cognitoSub,
   });
 
@@ -178,7 +173,7 @@ export default defineEventHandler(
 
           if (!dbUser) {
             // Create new user if not exists
-            dbUser = await dbClient.insert<DbUser>('users', {
+            dbUser = await appDbClient.insert<DbUser>('users', {
               // Assume DB auto-generates id (UUID) if not provided
               organization_id: null,
               cognito_sub: userId,
@@ -193,7 +188,7 @@ export default defineEventHandler(
             updateUserInCache(userId, dbUser);
           } else {
             // Update last_login for existing user
-            dbUser = await dbClient.patch<DbUser>('users', 'id', dbUser.id, {
+            dbUser = await appDbClient.patch<DbUser>('users', 'id', dbUser.id, {
               last_login: new Date(),
             });
 

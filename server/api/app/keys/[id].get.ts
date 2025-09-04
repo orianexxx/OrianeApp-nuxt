@@ -1,6 +1,6 @@
-import { defineEventHandler, createError, getRouterParam } from 'h3';
-import type { H3Event } from 'h3';
-import { dbClient } from '~/server/database/client';
+import type { H3Event }                                    from 'h3';
+import { createError, defineEventHandler, getRouterParam } from 'h3';
+import { appDbClient }                                     from '~/server/database/client';
 
 export default defineEventHandler(async (event: H3Event) => {
   try {
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event: H3Event) => {
       });
     }
 
-    const key = await dbClient.findOne('api_keys', {
+    const key = await appDbClient.findOne('api_keys', {
       id: keyId,
       user_id: userId,
     });

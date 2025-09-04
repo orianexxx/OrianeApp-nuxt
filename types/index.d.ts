@@ -30,7 +30,35 @@ interface Frame {
 }
 
 interface VideoResult {
+  platform: string;
+  video_code: string;
   video_id: string;
+  video_url: string;
+  thumbnail_url: string;
+  duration: number;
+  publish_date: string;
+  caption: string;
+  audio_title: string;
+  audio_id: string;
+  audio_url: string;
+  nb_views: number;
+  nb_likes: number;
+  nb_comments: number;
+  nb_shares: number;
+  nb_saves: number;
+  engagement_rate_per_views: number;
+  engagement_rate_per_followers: number;
+  location: string;
+  account_id: string;
+  account_username: string;
+  account_profile_url: string;
+  account_name: string;
+  account_verified: boolean;
+  account_follower_count: number;
+  account_following_count: number;
+  account_total_posts_count: number;
+  account_bio: string;
+  account_profile_picture_url: string;
   avg_score: number;
   max_score: number;
   video_path: string;

@@ -1,7 +1,7 @@
-import { CognitoJwtVerifier } from 'aws-jwt-verify';
+import { CognitoJwtVerifier }   from 'aws-jwt-verify';
+import type { H3Event }         from 'h3';
 import { getHeader, sendError } from 'h3';
-import type { H3Event } from 'h3';
-import { dbClient } from '~/server/database/client';
+import { appDbClient }          from '~/server/database/client';
 
 const config = useRuntimeConfig();
 
@@ -50,11 +50,11 @@ export default defineEventHandler(async (event: H3Event) => {
         clientId: config.cognito.clientId,
       });
 
-      let dbUser = await dbClient.findOne<{ id: string }>('users', {
+      let dbUser = await appDbClient.findOne<{ id: string }>('users', {
         cognito_sub: payload.sub,
       });
       if (!dbUser) {
-        dbUser = await dbClient.insert<{ id: string }>('users', {
+        dbUser = await appDbClient.insert<{ id: string }>('users', {
           cognito_sub: payload.sub,
           email: payload.email ?? null,
           last_login: new Date(),

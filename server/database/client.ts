@@ -1,10 +1,16 @@
 import type { Pool, QueryResultRow } from 'pg';
-import { query, transaction } from '~/server/database/connection';
+import { query, transaction }        from '~/server/database/connection';
 
 /**
  * DBClient provides basic CRUD operations and raw SQL querying.
  */
 export class DBClient {
+  target: "app" | "admin";
+
+  constructor(target: typeof target = "app") {
+    this.target = target;
+  }
+
   /**
    * Executes a raw SQL query.
    */
@@ -12,7 +18,7 @@ export class DBClient {
     sql: string,
     params: unknown[] = [],
   ): Promise<T[]> {
-    return query<T>(sql, params);
+    return query<T>(sql, params, false, this.target);
   }
 
   /**
@@ -29,7 +35,7 @@ export class DBClient {
     const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
     const sql = `INSERT INTO ${
       table} (${columns.join(', ')}) VALUES (${placeholders}) RETURNING *`;
-    const [row] = await query<T>(sql, values, true);
+    const [row] = await query<T>(sql, values, true, this.target);
     return row;
   }
 
@@ -45,7 +51,7 @@ export class DBClient {
     keyValue: unknown,
   ): Promise<void> {
     const sql = `DELETE FROM ${table} WHERE ${keyField} = $1`;
-    await query(sql, [keyValue], true);
+    await query(sql, [keyValue], true, this.target);
   }
 
   /**
@@ -67,7 +73,7 @@ export class DBClient {
     const sql = `UPDATE ${table} SET ${
       setClause} WHERE ${keyField} = $${columns.length + 1} RETURNING *`;
     const params = [...values, keyValue];
-    const [row] = await query<T>(sql, params, true);
+    const [row] = await query<T>(sql, params, true, this.target);
     return row;
   }
 
@@ -102,7 +108,7 @@ export class DBClient {
       ? 'WHERE ' + keys.map((k, i) => `${k} = $${i + 1}`).join(' AND ')
       : '';
     const sql = `SELECT * FROM ${table} ${clause}`;
-    return query<T>(sql, values);
+    return query<T>(sql, values, false, this.target);
   }
 
   /**
@@ -122,8 +128,9 @@ export class DBClient {
   async transaction<T>(
     fn: (tx: ReturnType<typeof transaction>) => Promise<T>,
   ): Promise<T> {
-    return transaction(fn as unknown as (tx: Pool) => Promise<T>);
+    return transaction(fn as unknown as (tx: Pool) => Promise<T>, this.target);
   }
 }
 
-export const dbClient = new DBClient();
+export const appDbClient = new DBClient("app");
+export const adminDbClient = new DBClient("admin");

@@ -1,8 +1,8 @@
-import { timingSafeEqual } from 'crypto';
+import { timingSafeEqual }                         from 'crypto';
+import type { H3Event }                            from 'h3';
 import { defineEventHandler, getHeader, readBody } from 'h3';
-import type { H3Event } from 'h3';
-import { dbClient } from '~/server/database/client';
-import { decrypt } from '~/server/utils/crypt';
+import { appDbClient }                             from '~/server/database/client';
+import { decrypt }                                 from '~/server/utils/crypt';
 
 function constantTimeEquals(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
@@ -38,7 +38,7 @@ export default defineEventHandler(async (event: H3Event): Promise<TestKeyRespons
     return { success: false };
   }
 
-  const key = await dbClient.findOne<{
+  const key = await appDbClient.findOne<{
     id: string;
     user_id: string;
     secret_hash: string;
@@ -63,7 +63,7 @@ export default defineEventHandler(async (event: H3Event): Promise<TestKeyRespons
     return { success: false };
   }
 
-  dbClient.patch('api_keys', 'id', key.id, { last_used: new Date() }).catch(() => {});
+  appDbClient.patch('api_keys', 'id', key.id, { last_used: new Date() }).catch(() => {});
 
   return { success: true };
 });
