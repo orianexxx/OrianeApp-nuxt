@@ -60,7 +60,6 @@ type AdminDbResult = {
     following_count: number;
     posts_count: number;
     biography: string;
-    profile_pic: string;
 }
 
 // Grouped response schema
@@ -117,7 +116,7 @@ export default defineEventHandler(
 
     // S3 configuration
     const { s3 } = runtimeConfig;
-    if (!s3?.videos || !s3?.frames || !s3?.region
+    if (!s3?.videos || !s3?.frames || !s3.handles || !s3?.region
       || !s3?.accessKeyId || !s3?.secretAccessKey) {
       throw createError({
         statusCode: 500,
@@ -311,6 +310,18 @@ export default defineEventHandler(
             { expiresIn: 3600 },
         );
 
+        // Sign profile picture URL
+        const profilePictureCmd = new GetObjectCommand({
+            Bucket: s3.handles,
+            Key: `${adminDbVideoMetadata?.platform}/${adminDbVideoMetadata?.username}/pfp.jpg`,
+            ResponseContentType: 'image/png',
+        });
+        const profilePicturePath = await getSignedUrl(
+            s3Client,
+            profilePictureCmd,
+            { expiresIn: 3600 },
+        );
+
 	    return {
 		    platform: adminDbVideoMetadata?.platform,
 		    video_code: adminDbVideoMetadata?.code,
@@ -340,7 +351,7 @@ export default defineEventHandler(
 		    account_following_count: adminDbVideoMetadata?.following_count,
 		    account_total_posts_count: adminDbVideoMetadata?.posts_count,
 		    account_bio: adminDbVideoMetadata?.biography,
-		    account_profile_picture_url: adminDbVideoMetadata?.profile_pic,
+		    account_profile_picture_url: profilePicturePath,
 		    avg_score: avgScore,
 		    max_score: maxScore,
 		    video_path: videoPath,

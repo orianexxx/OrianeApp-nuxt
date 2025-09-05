@@ -52,6 +52,7 @@ export default defineNuxtConfig({
       app: process.env.NUXT_S3_APP,
       videos: process.env.NUXT_S3_VIDEOS,
       frames: process.env.NUXT_S3_FRAMES,
+      handles: process.env.NUXT_S3_HANDLES,
       region: process.env.NUXT_S3_REGION,
       accessKeyId: process.env.NUXT_S3_ACCESS_KEY,
       secretAccessKey: process.env.NUXT_S3_SECRET_ACCESS_KEY,

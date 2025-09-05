@@ -33,8 +33,7 @@ SELECT
   p.followers_count,
   p.following_count,
   p.posts_count,
-  p.biography,
-  p.profile_pic
+  p.biography
 FROM insta_content AS c
 INNER JOIN insta_profiles AS p ON p.user_id = c.user_id
 WHERE c.code = ANY($1);
