@@ -5,6 +5,33 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.13] - 2025-01-14
+
+### 📊 Enhanced CSV Export Data
+- **Comprehensive Video Metadata**: Enriched CSV exports with extensive video metadata including engagement metrics, account information, and audio details
+- **Social Media Analytics**: Added engagement rates (per views and followers), view counts, likes, comments, shares, and saves data
+- **Account Information**: Complete account profiles with username, display name, verification status, follower counts, bio, and profile pictures
+- **Audio Metadata**: Detailed audio information including audio ID, title, and URL for enhanced content analysis
+- **Platform-Specific Data**: Enhanced platform detection and metadata extraction for Instagram, TikTok, YouTube, and LinkedIn videos
+
+### 🔧 API & Backend Improvements
+- **Search Endpoint Enhancement**: Updated all search endpoints (text, image, video) to return enriched metadata for comprehensive CSV exports
+- **Database Integration**: Enhanced database queries to fetch complete video metadata from admin database
+- **Type System Updates**: Updated TypeScript interfaces to support new enriched data fields
+- **Response Optimization**: Improved API response structure for better data consistency across all search types
+
+### 📈 Data Export Features
+- **25+ CSV Columns**: Expanded CSV export from basic video info to comprehensive dataset with 25+ data points
+- **Engagement Metrics**: Added calculated engagement rates and interaction statistics for content analysis
+- **Account Analytics**: Complete creator profile data for influencer and brand analysis
+- **Content Insights**: Enhanced video descriptions, captions, and location data for content research
+
+### 🎯 Business Intelligence
+- **Marketing Analytics**: Rich dataset for social media marketing campaign analysis and competitor research
+- **Content Strategy**: Comprehensive video performance metrics for content strategy optimization
+- **Influencer Research**: Complete creator profiles with follower counts and engagement data for partnership decisions
+- **Platform Comparison**: Cross-platform video performance analysis with standardized metrics
+
 ## [v0.3.12] - 2025-01-14
 
 ### 🎯 Progressive Search & Quality Filtering
