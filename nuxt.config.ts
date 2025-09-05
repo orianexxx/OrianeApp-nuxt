@@ -72,8 +72,8 @@ export default defineNuxtConfig({
         name: process.env.NUXT_ADMIN_DB_NAME,
         user: process.env.NUXT_ADMIN_DB_USER,
         password: process.env.NUXT_ADMIN_DB_PASSWORD,
-      }
-    }
+      },
+    },
   },
   experimental: {
     viewTransition: true,
