@@ -373,6 +373,274 @@ export default defineEventHandler(async (event: H3Event) => {
           },
         },
       },
+      '/api/core/search/image': {
+        post: {
+          summary: 'Image-based Search (by user image)',
+          description: 'Search for relevant videos using a previously ingested user image',
+          tags: ['Search'],
+          security: [{ BearerAuth: [] }, { ApiKeyAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['image_id'],
+                  properties: {
+                    image_id: { type: 'string', description: 'Previously ingested image ID' },
+                    limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: 'Search results',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      success: { type: 'boolean', example: true },
+                      data: {
+                        type: 'array',
+                        items: { $ref: '#/components/schemas/SearchResult' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            400: { description: 'Bad request - invalid parameters' },
+            401: { description: 'Authentication required' },
+          },
+        },
+      },
+      '/api/core/search/video': {
+        post: {
+          summary: 'Video-based Search (by user video)',
+          description: 'Search within a specific user video using its ingested ID',
+          tags: ['Search'],
+          security: [{ BearerAuth: [] }, { ApiKeyAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['video_id'],
+                  properties: {
+                    video_id: { type: 'string', description: 'Previously ingested video ID' },
+                    limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: 'Search results',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      success: { type: 'boolean', example: true },
+                      data: {
+                        type: 'array',
+                        items: { $ref: '#/components/schemas/SearchResult' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            400: { description: 'Bad request - invalid parameters' },
+            401: { description: 'Authentication required' },
+          },
+        },
+      },
+      '/api/core/ingest/image': {
+        post: {
+          summary: 'Ingest user image(s)',
+          description: 'Upload one or more images for ingestion under the authenticated user',
+          tags: ['Content'],
+          security: [{ BearerAuth: [] }, { ApiKeyAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              'multipart/form-data': {
+                schema: {
+                  oneOf: [
+                    {
+                      type: 'object',
+                      properties: {
+                        file: { type: 'string', format: 'binary' },
+                      },
+                      required: ['file'],
+                    },
+                    {
+                      type: 'object',
+                      properties: {
+                        files: {
+                          type: 'array',
+                          items: { type: 'string', format: 'binary' },
+                        },
+                      },
+                      required: ['files'],
+                    },
+                  ],
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: 'Ingestion result summary',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      success: { type: 'boolean' },
+                      message: { type: 'string' },
+                      data: {
+                        type: 'object',
+                        properties: {
+                          totalFiles: { type: 'integer' },
+                          successfulFiles: { type: 'integer' },
+                          failedFiles: { type: 'integer' },
+                          files: {
+                            type: 'array',
+                            items: {
+                              type: 'object',
+                              properties: {
+                                filename: { type: 'string' },
+                                success: { type: 'boolean' },
+                                contentId: { type: 'string' },
+                                error: { type: 'string', nullable: true },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            400: { description: 'Bad request - invalid content type or no files' },
+            401: { description: 'Authentication required' },
+            405: { description: 'Method not allowed' },
+          },
+        },
+      },
+      '/api/core/ingest/video': {
+        post: {
+          summary: 'Ingest user video(s)',
+          description: 'Upload one or more videos for ingestion under the authenticated user',
+          tags: ['Content'],
+          security: [{ BearerAuth: [] }, { ApiKeyAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              'multipart/form-data': {
+                schema: {
+                  oneOf: [
+                    {
+                      type: 'object',
+                      properties: {
+                        file: { type: 'string', format: 'binary' },
+                      },
+                      required: ['file'],
+                    },
+                    {
+                      type: 'object',
+                      properties: {
+                        files: {
+                          type: 'array',
+                          items: { type: 'string', format: 'binary' },
+                        },
+                      },
+                      required: ['files'],
+                    },
+                  ],
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: 'Ingestion result summary',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      success: { type: 'boolean' },
+                      message: { type: 'string' },
+                      data: {
+                        type: 'object',
+                        properties: {
+                          totalFiles: { type: 'integer' },
+                          successfulFiles: { type: 'integer' },
+                          failedFiles: { type: 'integer' },
+                          files: {
+                            type: 'array',
+                            items: {
+                              type: 'object',
+                              properties: {
+                                filename: { type: 'string' },
+                                success: { type: 'boolean' },
+                                contentId: { type: 'string' },
+                                error: { type: 'string', nullable: true },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            400: { description: 'Bad request - invalid content type or no files' },
+            401: { description: 'Authentication required' },
+            405: { description: 'Method not allowed' },
+          },
+        },
+      },
+      '/api/core/ingest/text': {
+        post: {
+          summary: 'Ingest text content',
+          description: 'Create a text item for the authenticated user',
+          tags: ['Content'],
+          security: [{ BearerAuth: [] }, { ApiKeyAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['text'],
+                  properties: {
+                    text: { type: 'string', minLength: 1 },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: 'Text ingested',
+            },
+            400: { description: 'Invalid request body' },
+            401: { description: 'Authentication required' },
+            405: { description: 'Method not allowed' },
+          },
+        },
+      },
       '/api/core/content/add': {
         post: {
           summary: 'Upload Content',
