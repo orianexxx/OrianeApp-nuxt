@@ -4,8 +4,8 @@
 
 import { defineEventHandler, createError, getHeader } from 'h3';
 import type { H3Event } from 'h3';
-import { parseMultipart } from '~/server/utils/multipart';
-import { callSearchApi } from '~/server/utils/searchApi';
+import { parseMultipart } from '../../../utils/multipart';
+import { callSearchApi } from '../../../utils/searchApi';
 
 export default defineEventHandler(async (event: H3Event) => {
   try {
