@@ -1,7 +1,7 @@
-import { CognitoJwtVerifier }   from 'aws-jwt-verify';
-import type { H3Event }         from 'h3';
+import { CognitoJwtVerifier } from 'aws-jwt-verify';
+import type { H3Event } from 'h3';
 import { getHeader, sendError } from 'h3';
-import { appDbClient }          from '~/server/database/client';
+import { appDbClient } from '~/server/database/client';
 
 const config = useRuntimeConfig();
 
@@ -22,8 +22,10 @@ const PUBLIC_API_ROUTES = [
   '/api/app/auth/forgot-password',
   '/api/app/auth/refresh-token',
   '/api/test/search-api-debug',
+  '/api/test/search-debug',
   '/api/test/env-check',
   '/api/test/upload-test',
+  '/api/app/assets/video-grid',
 ];
 
 export default defineEventHandler(async (event: H3Event) => {

@@ -50,18 +50,16 @@ export default defineEventHandler(async (event: H3Event) => {
 
     if (isBatch) {
       for (const file of videos) {
-        const blob = new Blob([file.data], { type: file.contentType });
+        const blob = new Blob([file.data as BlobPart], { type: file.contentType });
         formData.append('files', blob, file.filename);
       }
     } else {
       const file = videos[0];
-      const blob = new Blob([file.data], { type: file.contentType });
+      const blob = new Blob([file.data as BlobPart], { type: file.contentType });
       formData.append('file', blob, file.filename);
     }
 
-    const path = isBatch
-      ? `/add-content/video/batch/${userId}`
-      : `/add-content/video/${userId}`;
+    const path = '/ingest/video';
 
     // Forward to external API
     const apiResponse = await callSearchApi(event, path, {
@@ -73,7 +71,7 @@ export default defineEventHandler(async (event: H3Event) => {
     if (isBatch) {
       const batch = apiResponse as {
         message?: string;
-        successful_uploads?: Array<{ filename?: string; video_id?: string; }>;
+        successful_uploads?: Array<{ filename?: string; video_id?: string }>;
         failed_uploads?: Array<{ filename?: string; error?: string }>;
       };
 
@@ -113,7 +111,7 @@ export default defineEventHandler(async (event: H3Event) => {
 
       return {
         success: true,
-        message: batch.message || `Successfully processed ${successfulFiles} file(s)` ,
+        message: batch.message || `Successfully processed ${successfulFiles} file(s)`,
         data: {
           totalFiles: videos.length,
           successfulFiles,
@@ -135,7 +133,9 @@ export default defineEventHandler(async (event: H3Event) => {
 
     return {
       success: true,
-      message: single.message || (ok ? 'Video uploaded successfully' : 'Video upload finished with issues'),
+      message: single.message || (ok
+        ? 'Video uploaded successfully'
+        : 'Video upload finished with issues'),
       data: {
         totalFiles: 1,
         successfulFiles: ok ? 1 : 0,
@@ -155,7 +155,7 @@ export default defineEventHandler(async (event: H3Event) => {
   } catch (error) {
     // Re-throw H3 errors
     if (error && typeof error === 'object' && 'statusCode' in error) {
-      throw error as any;
+      throw error as { statusCode: number; statusMessage: string };
     }
 
     throw createError({

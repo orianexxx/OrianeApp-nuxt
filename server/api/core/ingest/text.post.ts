@@ -41,7 +41,7 @@ export default defineEventHandler(async (event: H3Event) => {
       });
     }
 
-    const response = await callSearchApi(event, `/add-content/text/${userId}`, {
+    const response = await callSearchApi(event, '/ingest/text', {
       method: 'POST',
       body: { text },
       headers: { 'Content-Type': 'application/json' },

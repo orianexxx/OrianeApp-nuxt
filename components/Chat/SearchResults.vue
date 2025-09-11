@@ -278,6 +278,11 @@ const fetchVideos = async (
       response = textResponse.data;
     }
 
+    // Debug logging to understand response structure
+    console.log('Search response:', response);
+    console.log('Response type:', typeof response);
+    console.log('Response length:', Array.isArray(response) ? response.length : 'not array');
+
     // Set videos and initialize pagination
     videos.value = response || [];
 
