@@ -145,74 +145,100 @@ const handleSearch = async () => {
       if (uploadedFile.contentId) {
         if (uploadedFile.type.startsWith('image/')) {
           // Image search
-          results = await $fetch<SearchResult[]>('/api/core/search/image', {
-            method: 'POST',
-            body: {
-              user_id: auth.user.id,
-              image_id: uploadedFile.contentId,
-              limit: SEARCH_LIMIT,
-            },
-            headers: {
-              Authorization: `Bearer ${auth.token.accessToken}`,
-            },
-          });
+          {
+            const resp = await $fetch<{ success: boolean; data: SearchResult[] }>(
+              '/api/core/search/image',
+              {
+                method: 'POST',
+                body: {
+                  image_id: uploadedFile.contentId,
+                  limit: SEARCH_LIMIT,
+                },
+                headers: {
+                  Authorization: `Bearer ${auth.token.accessToken}`,
+                },
+              },
+            );
+            results = resp?.data || [];
+          }
         } else if (uploadedFile.type.startsWith('video/')) {
           // Video search
-          results = await $fetch<SearchResult[]>('/api/core/search/video', {
-            method: 'POST',
-            body: {
-              user_id: auth.user.id,
-              video_id: uploadedFile.contentId,
-              limit: SEARCH_LIMIT,
-            },
-            headers: {
-              Authorization: `Bearer ${auth.token.accessToken}`,
-            },
-          });
+          {
+            const resp = await $fetch<{ success: boolean; data: SearchResult[] }>(
+              '/api/core/search/video',
+              {
+                method: 'POST',
+                body: {
+                  video_id: uploadedFile.contentId,
+                  limit: SEARCH_LIMIT,
+                },
+                headers: {
+                  Authorization: `Bearer ${auth.token.accessToken}`,
+                },
+              },
+            );
+            results = resp?.data || [];
+          }
         }
       }
     } else if (query && !hasUploadedFiles) {
       // Text search when only query is provided
-      results = await $fetch<SearchResult[]>('/api/core/search/text', {
-        method: 'POST',
-        body: {
-          prompt: query,
-          limit: 10,
-        },
-        headers: {
-          Authorization: `Bearer ${auth.token.accessToken}`,
-        },
-      });
+      {
+        const resp = await $fetch<{ success: boolean; data: SearchResult[] }>(
+          '/api/core/search/text',
+          {
+            method: 'POST',
+            body: {
+              prompt: query,
+              limit: 10,
+            },
+            headers: {
+              Authorization: `Bearer ${auth.token.accessToken}`,
+            },
+          },
+        );
+        results = resp?.data || [];
+      }
     } else if (query && hasUploadedFiles) {
       // Both query and files - prioritize file search for now
       const uploadedFile = uploadedFiles.value[0];
       if (uploadedFile.contentId) {
         if (uploadedFile.type.startsWith('image/')) {
           // Image search
-          results = await $fetch<SearchResult[]>('/api/core/search/image', {
-            method: 'POST',
-            body: {
-              user_id: auth.user.id,
-              image_id: uploadedFile.contentId,
-              limit: SEARCH_LIMIT,
-            },
-            headers: {
-              Authorization: `Bearer ${auth.token.accessToken}`,
-            },
-          });
+          {
+            const resp = await $fetch<{ success: boolean; data: SearchResult[] }>(
+              '/api/core/search/image',
+              {
+                method: 'POST',
+                body: {
+                  image_id: uploadedFile.contentId,
+                  limit: SEARCH_LIMIT,
+                },
+                headers: {
+                  Authorization: `Bearer ${auth.token.accessToken}`,
+                },
+              },
+            );
+            results = resp?.data || [];
+          }
         } else if (uploadedFile.type.startsWith('video/')) {
           // Video search
-          results = await $fetch<SearchResult[]>('/api/core/search/video', {
-            method: 'POST',
-            body: {
-              user_id: auth.user.id,
-              video_id: uploadedFile.contentId,
-              limit: SEARCH_LIMIT,
-            },
-            headers: {
-              Authorization: `Bearer ${auth.token.accessToken}`,
-            },
-          });
+          {
+            const resp = await $fetch<{ success: boolean; data: SearchResult[] }>(
+              '/api/core/search/video',
+              {
+                method: 'POST',
+                body: {
+                  video_id: uploadedFile.contentId,
+                  limit: SEARCH_LIMIT,
+                },
+                headers: {
+                  Authorization: `Bearer ${auth.token.accessToken}`,
+                },
+              },
+            );
+            results = resp?.data || [];
+          }
         }
       }
     }
@@ -403,8 +429,8 @@ const handleFileUpload = async (event: Event) => {
 
     // Determine endpoint based on file type
     const endpoint = file.type.startsWith('image/')
-      ? '/api/core/content/add-image'
-      : '/api/core/content/add-video';
+      ? '/api/core/ingest/image'
+      : '/api/core/ingest/video';
 
     const response = await $fetch(endpoint, {
       method: 'POST',
