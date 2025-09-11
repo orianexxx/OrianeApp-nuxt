@@ -62,10 +62,15 @@ export default defineEventHandler(async (event: H3Event) => {
     const path = '/ingest/image';
 
     // Forward to external API
+    console.log('Forwarding to SEARCH_API:', path);
+    console.log('FormData keys:', Array.from(formData.keys()));
+    
     const apiResponse = await callSearchApi(event, path, {
       method: 'POST',
       body: formData,
     });
+    
+    console.log('SEARCH_API response:', apiResponse);
 
     // Normalize response
     if (isBatch) {
