@@ -12,7 +12,7 @@ export default defineNuxtConfig({
   imports: {
     dirs: ['~/utils'],
   },
-  devtools: { enabled: false },
+  devtools: { enabled: true },
   app: {
     head: {
       title: 'Oriane App',

@@ -227,45 +227,55 @@ const fetchVideos = async (
 
     if (searchType === 'image') {
       // Image search
-      response = await $fetch<VideoResult[]>('/api/core/search/image', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${auth.token.accessToken}`,
-          'Content-Type': 'application/json',
+      const imageResponse = await $fetch<{ success: boolean; data: VideoResult[] }>(
+        '/api/core/search/image',
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${auth.token.accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: {
+            image_id: imageId,
+            limit: SEARCH_LIMIT,
+          },
         },
-        body: {
-          user_id: auth.user.id,
-          image_id: imageId,
-          limit: SEARCH_LIMIT,
-        },
-      });
+      );
+      response = imageResponse.data;
     } else if (searchType === 'video') {
       // Video search
-      response = await $fetch<VideoResult[]>('/api/core/search/video', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${auth.token.accessToken}`,
-          'Content-Type': 'application/json',
+      const videoResponse = await $fetch<{ success: boolean; data: VideoResult[] }>(
+        '/api/core/search/video',
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${auth.token.accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: {
+            video_id: videoId,
+            limit: SEARCH_LIMIT,
+          },
         },
-        body: {
-          user_id: auth.user.id,
-          video_id: videoId,
-          limit: SEARCH_LIMIT,
-        },
-      });
+      );
+      response = videoResponse.data;
     } else {
       // Text search
-      response = await $fetch<VideoResult[]>('/api/core/search/text', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${auth.token.accessToken}`,
-          'Content-Type': 'application/json',
+      const textResponse = await $fetch<{ success: boolean; data: VideoResult[] }>(
+        '/api/core/search/text',
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${auth.token.accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: {
+            prompt: searchQuery,
+            limit: SEARCH_LIMIT,
+          },
         },
-        body: {
-          prompt: searchQuery,
-          limit: SEARCH_LIMIT,
-        },
-      });
+      );
+      response = textResponse.data;
     }
 
     // Set videos and initialize pagination
