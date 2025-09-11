@@ -5,6 +5,38 @@ All notable changes to the Oriane App project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.15] - 2025-09-05
+
+### 🔐 Enhanced Security & Infrastructure
+- **Docker Configuration**: Added comprehensive `.dockerignore` file for optimized Docker builds
+- **Environment Management**: Improved environment variable handling with proper `.env` file exclusions
+- **Database Setup**: Enhanced database setup script with better configuration management
+- **Build Optimization**: Streamlined Docker build process with reduced image size and faster builds
+
+### 📊 Advanced CSV Export & Data Enrichment
+- **Signed Profile URLs**: Implemented signed S3 URLs for profile picture downloads in CSV exports
+- **Enhanced Metadata**: Expanded CSV data with comprehensive video metadata and engagement analytics
+- **Profile Picture Security**: Added secure, time-limited URLs for profile picture access in exports
+- **Data Integrity**: Improved data validation and sanitization for CSV export functionality
+
+### 🔧 Backend Architecture Improvements
+- **Search API Enhancement**: Updated all search endpoints (text, image, video) with enriched metadata support
+- **Database Integration**: Enhanced database client with improved connection management and error handling
+- **Authentication Middleware**: Strengthened authentication middleware with better session management
+- **API Key Management**: Improved API key handling with enhanced security and validation
+
+### 🚀 Performance & Reliability
+- **Connection Pooling**: Optimized database connection pooling for better performance under load
+- **Error Handling**: Enhanced error handling across all API endpoints with better user feedback
+- **Response Optimization**: Improved API response structure for faster data processing
+- **Memory Management**: Better memory usage patterns in database operations
+
+### 🛠️ Development Experience
+- **Configuration Updates**: Enhanced environment configuration with better defaults and validation
+- **Type Safety**: Improved TypeScript definitions for better development experience
+- **Code Organization**: Better separation of concerns in database and API layers
+- **Documentation**: Updated configuration documentation and setup guides
+
 ## [v0.3.13] - 2025-01-14
 
 ### 📊 Enhanced CSV Export Data
@@ -506,6 +538,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Version History Summary
 
+- **v0.3.15**: 🔐 **Security & Infrastructure** - Enhanced Docker configuration, signed S3 URLs for CSV exports, improved database architecture, and comprehensive security improvements
+- **v0.3.13**: 📊 **Enhanced CSV Export Data** - Comprehensive video metadata, social media analytics, account information, and audio details for enriched data exports
+- **v0.3.12**: 🎯 **Progressive Search & Infinite Scroll** - Smart threshold filtering, progressive fetching, infinite scroll pagination, and quality-first search results
+- **v0.3.11**: 🔊 **Audio Control System** - Click-to-toggle mute functionality, visual audio indicators, and enhanced video experience with audio-visual sync
+- **v0.3.10**: 🎯 **Interactive Frames Popover** - Horizontal scrolling frames, skeleton loading system, and enhanced visual design with glassmorphism effects
 - **v0.3.9**: 🎯 **Interactive Video Navigation** - Frame selection with smart seeking, priority loading system for hovered videos, enhanced video player functionality, and comprehensive UI improvements
 - **v0.3.8**: 🚀 **Major Refactoring Release** - Complete Chat Index architecture overhaul with 64% size reduction, new composables, enhanced error handling, and performance optimizations
 - **v0.3.7**: 📥 **Download & Export Features** - Search results export (CSV/JSON), video download system, and enhanced toast notifications  

@@ -70,7 +70,7 @@
         v-model="auth.rememberMe"
         color="neutral"
       />
-      <div class="text-md flex items-center ml-1">
+      <div class="text-md flex items-center ml-1 pt-1">
         {{ $t("account.rememberSession") }}
       </div>
       <span class="text-sm opacity-60 pt-[4px]">

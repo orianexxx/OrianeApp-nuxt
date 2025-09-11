@@ -3,8 +3,8 @@ import { getHeader, getRouterParam } from 'h3';
 import type { H3Event } from 'h3';
 import { parseMultipart } from '~/server/utils/multipart';
 import { callSearchApi } from '~/server/utils/searchApi';
-import addContentHandler from '~/server/api/core/content/add.post';
-import getContentHandler from '~/server/api/core/content/[id].get';
+import addContentHandler from '~/server/api/core/bkp/content/add.post';
+import getContentHandler from '~/server/api/core/bkp/content/[id].get';
 
 // Mock external dependencies
 vi.mock('~/server/utils/multipart');
@@ -442,7 +442,7 @@ describe('POST /api/core/content/add-image', () => {
       mockCallSearchApi.mockResolvedValueOnce(mockApiResponse);
 
       const addImageHandler = (
-        await import('~/server/api/core/content/add-image.post')
+        await import('~/server/api/core/bkp/content/add-image.post')
       ).default;
       const response = await addImageHandler(mockEvent);
 
@@ -465,7 +465,7 @@ describe('POST /api/core/content/add-image', () => {
     it('should reject non-POST requests', async () => {
       const mockEvent = createMockEvent({ method: 'GET' });
       const addImageHandler = (
-        await import('~/server/api/core/content/add-image.post')
+        await import('~/server/api/core/bkp/content/add-image.post')
       ).default;
 
       await expect(addImageHandler(mockEvent)).rejects.toThrow(
@@ -483,7 +483,7 @@ describe('POST /api/core/content/add-image', () => {
         return undefined;
       });
       const addImageHandler = (
-        await import('~/server/api/core/content/add-image.post')
+        await import('~/server/api/core/bkp/content/add-image.post')
       ).default;
 
       await expect(addImageHandler(mockEvent)).rejects.toThrow(
@@ -497,7 +497,7 @@ describe('POST /api/core/content/add-image', () => {
     it('should reject request without authentication', async () => {
       const mockEvent = createMockEvent({ context: {} });
       const addImageHandler = (
-        await import('~/server/api/core/content/add-image.post')
+        await import('~/server/api/core/bkp/content/add-image.post')
       ).default;
 
       await expect(addImageHandler(mockEvent)).rejects.toThrow(
@@ -516,7 +516,7 @@ describe('POST /api/core/content/add-image', () => {
         otherFiles: [],
       });
       const addImageHandler = (
-        await import('~/server/api/core/content/add-image.post')
+        await import('~/server/api/core/bkp/content/add-image.post')
       ).default;
 
       await expect(addImageHandler(mockEvent)).rejects.toThrow(
@@ -535,7 +535,7 @@ describe('POST /api/core/content/add-image', () => {
         otherFiles: [],
       });
       const addImageHandler = (
-        await import('~/server/api/core/content/add-image.post')
+        await import('~/server/api/core/bkp/content/add-image.post')
       ).default;
 
       await expect(addImageHandler(mockEvent)).rejects.toThrow(
@@ -554,7 +554,7 @@ describe('POST /api/core/content/add-image', () => {
         otherFiles: [],
       });
       const addImageHandler = (
-        await import('~/server/api/core/content/add-image.post')
+        await import('~/server/api/core/bkp/content/add-image.post')
       ).default;
 
       await expect(addImageHandler(mockEvent)).rejects.toThrow(
@@ -587,7 +587,7 @@ describe('POST /api/core/content/add-video', () => {
       mockCallSearchApi.mockResolvedValueOnce(mockApiResponse);
 
       const addVideoHandler = (
-        await import('~/server/api/core/content/add-video.post')
+        await import('~/server/api/core/bkp/content/add-video.post')
       ).default;
       const response = await addVideoHandler(mockEvent);
 
@@ -610,7 +610,7 @@ describe('POST /api/core/content/add-video', () => {
     it('should reject non-POST requests', async () => {
       const mockEvent = createMockEvent({ method: 'GET' });
       const addVideoHandler = (
-        await import('~/server/api/core/content/add-video.post')
+        await import('~/server/api/core/bkp/content/add-video.post')
       ).default;
 
       await expect(addVideoHandler(mockEvent)).rejects.toThrow(
@@ -628,7 +628,7 @@ describe('POST /api/core/content/add-video', () => {
         return undefined;
       });
       const addVideoHandler = (
-        await import('~/server/api/core/content/add-video.post')
+        await import('~/server/api/core/bkp/content/add-video.post')
       ).default;
 
       await expect(addVideoHandler(mockEvent)).rejects.toThrow(
@@ -642,7 +642,7 @@ describe('POST /api/core/content/add-video', () => {
     it('should reject request without authentication', async () => {
       const mockEvent = createMockEvent({ context: {} });
       const addVideoHandler = (
-        await import('~/server/api/core/content/add-video.post')
+        await import('~/server/api/core/bkp/content/add-video.post')
       ).default;
 
       await expect(addVideoHandler(mockEvent)).rejects.toThrow(
@@ -661,7 +661,7 @@ describe('POST /api/core/content/add-video', () => {
         otherFiles: [],
       });
       const addVideoHandler = (
-        await import('~/server/api/core/content/add-video.post')
+        await import('~/server/api/core/bkp/content/add-video.post')
       ).default;
 
       await expect(addVideoHandler(mockEvent)).rejects.toThrow(
@@ -680,7 +680,7 @@ describe('POST /api/core/content/add-video', () => {
         otherFiles: [],
       });
       const addVideoHandler = (
-        await import('~/server/api/core/content/add-video.post')
+        await import('~/server/api/core/bkp/content/add-video.post')
       ).default;
 
       await expect(addVideoHandler(mockEvent)).rejects.toThrow(
@@ -699,7 +699,7 @@ describe('POST /api/core/content/add-video', () => {
         otherFiles: [],
       });
       const addVideoHandler = (
-        await import('~/server/api/core/content/add-video.post')
+        await import('~/server/api/core/bkp/content/add-video.post')
       ).default;
 
       await expect(addVideoHandler(mockEvent)).rejects.toThrow(

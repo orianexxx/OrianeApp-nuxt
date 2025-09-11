@@ -24,20 +24,62 @@
     <!-- Search suggestions -->
     <div class="mt-4 text-sm opacity-70">
       <p class="mb-2">
-        Try searching for:
+        {{ $t('chat.emptyState.suggestions') }}
       </p>
       <div class="flex flex-wrap gap-2 justify-center">
         <span class="px-2 py-1 rounded-full text-xs">
-          objects
+          {{ $t('chat.emptyState.suggestionsItems.0') }}
         </span>
         <span class="px-2 py-1 rounded-full text-xs">
-          actions
+          {{ $t('chat.emptyState.suggestionsItems.1') }}
         </span>
         <span class="px-2 py-1 rounded-full text-xs">
-          scenes
+          {{ $t('chat.emptyState.suggestionsItems.2') }}
         </span>
         <span class="px-2 py-1 rounded-full text-xs">
-          people
+          {{ $t('chat.emptyState.suggestionsItems.3') }}
+        </span>
+      </div>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.4') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.5') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.6') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.7') }}
+        </span>
+      </div>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.8') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.9') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.10') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.11') }}
+        </span>
+      </div>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.12') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.13') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.14') }}
+        </span>
+        <span class="px-2 py-1 rounded-full text-xs">
+          {{ $t('chat.emptyState.suggestionsItems.15') }}
         </span>
       </div>
     </div>

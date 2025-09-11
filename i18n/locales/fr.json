@@ -77,7 +77,27 @@
     },
     "emptyState": {
       "title": "Aucune vidéo trouvée",
-      "description": "Essayez d'ajuster vos termes de recherche ou explorez différents mots-clés pour trouver du contenu vidéo pertinent."
+      "description": "Essayez d'ajuster vos termes de recherche ou explorez différents mots-clés pour trouver du contenu vidéo pertinent.",
+      "suggestions": "Essayez de rechercher:", 
+      "suggestionsItems": [
+        "objets",
+        "actions",
+        "scènes",
+        "personnes",
+        "animaux",
+        "véhicules",
+        "nourriture",
+        "boissons",
+        "électronique",
+        "mobilier",
+        "vêtements",
+        "sports",
+        "musique",
+        "art",
+        "livres",
+        "films",
+        "télévision"
+      ]
     },
     "btnDownloadSearch": {
       "downloadCsv": "Télécharger CSV",
