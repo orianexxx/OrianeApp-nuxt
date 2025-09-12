@@ -24,6 +24,7 @@ const PUBLIC_API_ROUTES = [
   '/api/test/search-api-debug',
   '/api/test/search-debug',
   '/api/test/env-check',
+  '/api/test/s3-check',
   '/api/test/upload-test',
   '/api/app/assets/video-grid',
 ];

@@ -4,6 +4,7 @@
 
 import { defineEventHandler, createError, getHeader } from 'h3';
 import type { H3Event } from 'h3';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { parseMultipart } from '../../../utils/multipart';
 import { callSearchApi } from '../../../utils/searchApi';
 
@@ -38,6 +39,54 @@ export default defineEventHandler(async (event: H3Event) => {
     // Parse multipart form data
     const { images } = await parseMultipart(event);
 
+    // Upload to S3 app bucket if configured
+    const runtimeConfig = useRuntimeConfig(event);
+    const { s3 } = runtimeConfig as {
+      s3?: {
+        app?: string;
+        region?: string;
+        accessKeyId?: string;
+        secretAccessKey?: string;
+      }
+    };
+
+    let s3Client: S3Client | null = null;
+    const canUseS3 = Boolean(
+      s3?.app && s3?.region && s3?.accessKeyId && s3?.secretAccessKey,
+    );
+
+    if (canUseS3) {
+      s3Client = new S3Client({
+        region: s3!.region!,
+        credentials: {
+          accessKeyId: s3!.accessKeyId!,
+          secretAccessKey: s3!.secretAccessKey!,
+        },
+      });
+
+      // Upload each image under s3://<app>/<userId>/img/<filename>
+      for (const file of images) {
+        const safeName = file.filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const key = `${userId}/img/${safeName}`;
+        try {
+          await s3Client.send(new PutObjectCommand({
+            Bucket: s3!.app!,
+            Key: key,
+            Body: file.data,
+            ContentType: file.contentType,
+          }));
+          console.log('Uploaded to S3 app bucket:', { bucket: s3!.app!, key });
+        } catch (e) {
+          console.error('Failed to upload image to S3 app bucket:', e);
+          // Do not hard fail in case of missing perms; continue to search API to avoid blocking
+          // You can uncomment below if you prefer strict failure
+          // throw createError({ statusCode: 500, statusMessage: 'Failed to upload image to storage' });
+        }
+      }
+    } else {
+      console.warn('S3 app bucket not fully configured; skipping S3 upload for ingest/image');
+    }
+
     if (!images || images.length === 0) {
       throw createError({
         statusCode: 400,
@@ -59,17 +108,20 @@ export default defineEventHandler(async (event: H3Event) => {
       formData.append('file', blob, file.filename);
     }
 
-    const path = '/ingest/image';
+    // Build path expected by external API (single vs batch) and include userId
+    const path = isBatch
+      ? `/add-content/image/batch/${userId}`
+      : `/add-content/image/${userId}`;
 
     // Forward to external API
     console.log('Forwarding to SEARCH_API:', path);
     console.log('FormData keys:', Array.from(formData.keys()));
-    
+
     const apiResponse = await callSearchApi(event, path, {
       method: 'POST',
       body: formData,
     });
-    
+
     console.log('SEARCH_API response:', apiResponse);
 
     // Normalize response
@@ -134,7 +186,13 @@ export default defineEventHandler(async (event: H3Event) => {
     };
 
     const file = images[0];
-    const ok = single.status === 'success' || single.status === 'completed';
+
+    const normalizedStatus = (single.status || '').toString().toLowerCase();
+    const ok = Boolean(single.image_id)
+      || normalizedStatus === 'success'
+      || normalizedStatus === 'completed'
+      || normalizedStatus === 'ok'
+      || normalizedStatus === 'done';
 
     return {
       success: true,
@@ -148,7 +206,7 @@ export default defineEventHandler(async (event: H3Event) => {
             filename: file.filename,
             success: ok,
             contentId: single.image_id || undefined,
-            error: ok ? undefined : single.message || 'Upload failed',
+            error: ok ? undefined : (single.message ? `Upload failed: ${single.message}` : 'Upload failed'),
             size: file.size,
             contentType: file.contentType,
           },

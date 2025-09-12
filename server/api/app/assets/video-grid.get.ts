@@ -63,23 +63,21 @@ export default defineEventHandler(async (event: H3Event) => {
 
   try {
     // -------------------------------------------------------------------------
-    // 4) List objects – we pull a little more than `limit` because we may drop
-    //    non‑video objects afterwards.
+    // 4) Fetch a larger sample of objects and sort them properly
     // -------------------------------------------------------------------------
     const { Contents = [] } = await s3Client.send(
       new ListObjectsV2Command({
         Bucket: s3.videos,
-        MaxKeys: limit * 4,
+        MaxKeys: Math.min(limit * 10, 1000), // Fetch more objects but cap at 1000
       }),
     );
 
     // -------------------------------------------------------------------------
-    // 5) Keep only objects with a recognised video extension and extract metadata
+    // 5) Keep only objects with a recognised video extension and sort by date
     // -------------------------------------------------------------------------
-    const videoObjects = Contents.filter(
-      obj => obj.Key && SUPPORTED_VIDEO_EXT.test(obj.Key!),
-    )
-      // newest first
+    const videoObjects = Contents
+      .filter(obj => obj.Key && SUPPORTED_VIDEO_EXT.test(obj.Key!))
+      // Sort by LastModified (newest first)
       .sort((a, b) => {
         const aTime = a.LastModified?.getTime() ?? 0;
         const bTime = b.LastModified?.getTime() ?? 0;
@@ -155,9 +153,8 @@ export default defineEventHandler(async (event: H3Event) => {
         }
       }),
     );
-    // Shuffle results array
-    const shuffledResults = results.filter(Boolean).sort(() => Math.random() - 0.5);
-    return shuffledResults;
+    // Return results in chronological order (newest first)
+    return results.filter(Boolean);
   } catch (err) {
     console.error('Error fetching videos from S3', err);
     throw createError({

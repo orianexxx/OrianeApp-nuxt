@@ -24,7 +24,7 @@ const InputVideoSearchRequestSchema = z.object({
 type InputVideoSearchRequest = z.infer<typeof InputVideoSearchRequestSchema>;
 
 export default defineEventHandler(
-  async (event: H3Event): Promise<ResponseGroupedSearchResult[]> => {
+  async (event: H3Event): Promise<{ success: boolean; data: ResponseGroupedSearchResult[] }> => {
     // Method guard
     if (event.method !== 'POST') {
       throw createError({
@@ -106,11 +106,12 @@ export default defineEventHandler(
         .array(SearchApiResultSchema)
         .parse(searchResults);
 
-      return await processSearchResults(
+      const results = await processSearchResults(
         searchApiValidatedResponse,
         s3,
         startTime,
       );
+      return { success: true, data: results };
     } catch (error: unknown) {
       console.error('Search error:', error);
       throw createError({

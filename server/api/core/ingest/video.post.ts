@@ -59,7 +59,10 @@ export default defineEventHandler(async (event: H3Event) => {
       formData.append('file', blob, file.filename);
     }
 
-    const path = '/ingest/video';
+    // Build path expected by external API (single vs batch) and include userId
+    const path = isBatch
+      ? `/add-content/video/batch/${userId}`
+      : `/add-content/video/${userId}`;
 
     // Forward to external API
     const apiResponse = await callSearchApi(event, path, {
@@ -129,7 +132,13 @@ export default defineEventHandler(async (event: H3Event) => {
     };
 
     const file = videos[0];
-    const ok = single.status === 'success' || single.status === 'completed';
+
+    const normalizedStatus = (single.status || '').toString().toLowerCase();
+    const ok = Boolean(single.video_id)
+      || normalizedStatus === 'success'
+      || normalizedStatus === 'completed'
+      || normalizedStatus === 'ok'
+      || normalizedStatus === 'done';
 
     return {
       success: true,
@@ -145,7 +154,7 @@ export default defineEventHandler(async (event: H3Event) => {
             filename: file.filename,
             success: ok,
             contentId: single.video_id || undefined,
-            error: ok ? undefined : single.message || 'Upload failed',
+            error: ok ? undefined : (single.message ? `Upload failed: ${single.message}` : 'Upload failed'),
             size: file.size,
             contentType: file.contentType,
           },
